@@ -1,2 +1,1 @@
-from .message import Message
-from .room import Room
+from .models import Message, Room

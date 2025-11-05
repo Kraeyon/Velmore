@@ -1,0 +1,81 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Rooms - Velmoda Arts{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">VM</div>
+            <div class="logo-text">
+                <strong>VELMODA ARTS</strong><br>
+                <span>{% if user.is_staff %}ADMIN CONSOLE{% else %}& PRINTING SERVICES{% endif %}</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            {% if user.is_staff %}
+                <a href="{% url 'chat:admin_dashboard' %}" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    Admin Dashboard
+                </a>
+                <a href="{% url 'chat:chat_home' %}" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    All Messages
+                </a>
+                <a href="{% url 'chat:room_list' %}" class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    All Rooms
+                </a>
+            {% else %}
+                <a href="{% url 'chat:user_dashboard' %}" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    My Dashboard
+                </a>
+                <a href="{% url 'chat:chat_home' %}" class="nav-item">
+                    <span class="nav-icon">💬</span>
+                    Chat
+                </a>
+                <a href="{% url 'chat:room_list' %}" class="nav-item active">
+                    <span class="nav-icon">🏠</span>
+                    My Rooms
+                </a>
+            {% endif %}
+        </nav>
+        
+        <button class="logout-btn" onclick="document.getElementById('logout-form').submit();">
+            <span class="nav-icon">🚪</span>
+            Logout
+        </button>
+        <form id="logout-form" method="post" action="{% url 'chat:logout' %}" style="display: none;">
+            {% csrf_token %}
+        </form>
+    </aside>
+    
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>Chat Rooms</h1>
+        </header>
+        
+        <div class="card">
+            <h2>Available Rooms</h2>
+            <p style="color: #666; margin-bottom: 20px;">Create and join chat rooms for different topics.</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                {% if rooms %}
+                    {% for room in rooms %}
+                        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #F5B800;">
+                            <h3 style="margin-bottom: 10px; color: #1a1a1a;">{{ room.name }}</h3>
+                            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">{{ room.description }}</p>
+                            <small style="color: #999;">Created {{ room.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="grid-column: 1/-1; text-align: center; color: #999; padding: 40px;">No rooms available yet. Create your first room!</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

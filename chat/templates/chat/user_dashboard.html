@@ -1,0 +1,133 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard - Velmoda Arts{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">VM</div>
+            <div class="logo-text">
+                <strong>VELMODA ARTS</strong><br>
+                <span>& PRINTING SERVICES</span>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <a href="{% url 'chat:user_dashboard' %}" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                My Dashboard
+            </a>
+            <a href="{% url 'chat:chat_home' %}" class="nav-item">
+                <span class="nav-icon">💬</span>
+                Chat
+            </a>
+            <a href="{% url 'chat:room_list' %}" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                My Rooms
+            </a>
+        </nav>
+        
+        <button class="logout-btn" onclick="document.getElementById('logout-form').submit();">
+            <span class="nav-icon">🚪</span>
+            Logout
+        </button>
+        <form id="logout-form" method="post" action="{% url 'chat:logout' %}" style="display: none;">
+            {% csrf_token %}
+        </form>
+    </aside>
+    
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <h1>Welcome, {{ user.username }}!</h1>
+            <div class="header-actions">
+                <div class="user-icon">🔔</div>
+                <div class="user-icon">👤</div>
+            </div>
+        </header>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">💬</div>
+                <div class="stat-content">
+                    <div class="stat-label">My Messages</div>
+                    <div class="stat-value">{{ recent_messages.count }}</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon yellow">🏠</div>
+                <div class="stat-content">
+                    <div class="stat-label">My Rooms</div>
+                    <div class="stat-value">{{ my_rooms.count }}</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-content">
+                    <div class="stat-label">Active Chats</div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="dashboard-grid">
+            <div class="card recent-orders">
+                <h2>Recent Messages</h2>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px;">
+                    {% if recent_messages %}
+                        {% for message in recent_messages %}
+                            <div style="padding: 12px; margin-bottom: 10px; background: white; border-radius: 6px; border-left: 4px solid #007bff;">
+                                <strong>You:</strong>
+                                <p style="margin: 5px 0 0 0;">{{ message.content }}</p>
+                                <small style="color: #999;">{{ message.timestamp|date:"M d, Y H:i" }}</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p style="text-align: center; color: #999; padding: 20px;">No messages yet. Start chatting!</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card quick-actions">
+                <h2>Quick Actions</h2>
+                <a href="{% url 'chat:chat_home' %}" class="action-btn" style="text-decoration: none;">
+                    <span class="btn-icon">💬</span>
+                    Start Chatting
+                </a>
+                <a href="{% url 'chat:room_list' %}" class="action-btn" style="text-decoration: none;">
+                    <span class="btn-icon">➕</span>
+                    Create New Room
+                </a>
+                <button class="action-btn">
+                    <span class="btn-icon">📋</span>
+                    View History
+                </button>
+                <button class="action-btn">
+                    <span class="btn-icon">⚙️</span>
+                    Settings
+                </button>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>My Rooms</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px;">
+                {% if my_rooms %}
+                    {% for room in my_rooms %}
+                        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #F5B800;">
+                            <h3 style="margin-bottom: 10px; color: #1a1a1a;">{{ room.name }}</h3>
+                            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">{{ room.description }}</p>
+                            <small style="color: #999;">Created {{ room.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="grid-column: 1/-1; text-align: center; color: #999; padding: 40px;">No rooms yet. Create your first room!</p>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Register - Velmoda Arts{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-sidebar">
+        <div class="logo">
+            <div class="logo-icon">VM</div>
+            <div class="logo-text">
+                <strong>VELMODA ARTS</strong><br>
+                <span>& PRINTING SERVICES</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="auth-main">
+        <div class="auth-box">
+            <h1>Create Account</h1>
+            <p class="subtitle">Join us today</p>
+            
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% if form.username.errors %}
+                        <span class="field-error">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                    {% if form.username.help_text %}
+                        <span class="help-text">{{ form.username.help_text }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}">Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}
+                        <span class="field-error">{{ form.password1.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}
+                        <span class="field-error">{{ form.password2.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if form.password1.help_text %}
+                    <div class="password-requirements">
+                        {{ form.password1.help_text }}
+                    </div>
+                {% endif %}
+                
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+            
+            <p class="auth-switch">
+                Already have an account? <a href="{% url 'chat:login' %}">Sign in</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
