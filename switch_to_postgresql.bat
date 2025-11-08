@@ -13,10 +13,10 @@ echo.
 pause
 echo.
 echo Installing PostgreSQL driver...
-"C:/Users/Kristofer Gerard/Desktop/School/appdev/venv/Scripts/pip.exe" install psycopg2-binary
+venv\Scripts\pip.exe install psycopg2-binary
 echo.
 echo Running migrations...
-"C:/Users/Kristofer Gerard/Desktop/School/appdev/venv/Scripts/python.exe" manage.py migrate
+venv\Scripts\python.exe manage.py migrate
 echo.
 echo ================================
 echo PostgreSQL setup complete!

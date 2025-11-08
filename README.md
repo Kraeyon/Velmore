@@ -46,31 +46,81 @@ appdev/
 
 ## 🚀 Quick Start
 
-### 1. Install Dependencies
+### For First-Time Setup (New Clone)
+
+**Windows - Just run this:**
+```bash
+setup.bat
+```
+
+This will automatically:
+- Create virtual environment
+- Install all dependencies
+- Set up the database
+
+**Then create test accounts:**
+```bash
+setup_test_accounts.bat
+```
+
+**Start the server:**
+```bash
+start_server.bat
+```
+
+---
+
+### Manual Setup (All Platforms)
+
+### 1. Create Virtual Environment
+
+```bash
+# Windows
+python -m venv venv
+
+# Mac/Linux
+python3 -m venv venv
+```
+
+### 2. Activate Virtual Environment
+
+```bash
+# Windows
+venv\Scripts\activate
+
+# Mac/Linux
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 2. Set Up Environment (Optional)
+### 4. Set Up Environment (Optional)
 
 Copy `.env.example` to `.env` and customize if needed:
 ```bash
+# Windows
 copy .env.example .env
+
+# Mac/Linux
+cp .env.example .env
 ```
 
 Default uses SQLite - no configuration needed!
 
-### 3. Apply Database Migrations
+### 5. Apply Database Migrations
 
 ```bash
 python manage.py makemigrations
 python manage.py migrate
 ```
 
-### 4. Create Test Accounts
+### 6. Create Test Accounts
 
-**Option A:** Run the setup script (creates admin + test user):
+**Option A:** Run the setup script (Windows):
 ```bash
 setup_test_accounts.bat
 ```
@@ -80,7 +130,7 @@ setup_test_accounts.bat
 python manage.py createsuperuser
 ```
 
-### 5. Start Development Server
+### 7. Start Development Server
 
 ```bash
 python manage.py runserver

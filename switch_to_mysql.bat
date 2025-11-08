@@ -13,10 +13,10 @@ echo.
 pause
 echo.
 echo Installing MySQL driver...
-"C:/Users/Kristofer Gerard/Desktop/School/appdev/venv/Scripts/pip.exe" install mysqlclient
+venv\Scripts\pip.exe install mysqlclient
 echo.
 echo Running migrations...
-"C:/Users/Kristofer Gerard/Desktop/School/appdev/venv/Scripts/python.exe" manage.py migrate
+venv\Scripts\python.exe manage.py migrate
 echo.
 echo ================================
 echo MySQL setup complete!
