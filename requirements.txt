@@ -1,5 +1,16 @@
+# Core Django
 Django>=5.2.7
-# Add these when you're ready for AI integration:
-# openai
-# langchain
-# python-dotenv
+
+# Database Drivers (install the one you need)
+psycopg2-binary>=2.9.9     # For PostgreSQL
+mysqlclient>=2.2.0         # For MySQL (Windows users may need: pip install mysqlclient-binary)
+
+# Production Web Server
+gunicorn>=21.2.0           # For deploying on Linux/Unix servers
+whitenoise>=6.6.0          # For serving static files in production
+
+# Future AI Integration
+# Uncomment these when ready to add AI chat:
+# openai>=1.3.0
+# langchain>=0.0.350
+# python-dotenv>=1.0.0
