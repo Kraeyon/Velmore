@@ -1,15 +1,31 @@
+# Environment & Secrets
 .env
+
+# Python
 *.pyc
 __pycache__/
+
+# Database
 *.sqlite3
 db.sqlite3
+
+# Django
 staticfiles/
 media/
 *.log
+
+# IDEs
 .DS_Store
-venv/
 .vscode/
+.idea/
 *.swp
 *.swo
 *~
-.idea/
+
+# Virtual Environment
+venv/
+env/
+
+# Temporary Files
+tempCodeRunnerFile.*
+*.tmp
