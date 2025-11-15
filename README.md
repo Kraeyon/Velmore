@@ -2,6 +2,20 @@
 
 A modern, production-ready web application for managing printing services with built-in chat functionality and AI integration (coming soon).
 
+---
+
+## 🚨 JUST CLONED THIS REPO? START HERE!
+
+If you just cloned or pulled this repository and scripts aren't working, you need to set up your environment first:
+
+```bash
+setup.bat
+```
+
+See **[FIRST_TIME_SETUP.md](FIRST_TIME_SETUP.md)** for troubleshooting.
+
+---
+
 ## ✨ Features
 
 - ✅ **User Authentication**: Beautiful login and registration UI with yellow-themed design
