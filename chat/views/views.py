@@ -11,7 +11,7 @@ def user_login(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
             return redirect('chat:admin_dashboard')
-        return redirect('chat:user_dashboard')
+        return redirect('chat:user_dashboard') 
     
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
