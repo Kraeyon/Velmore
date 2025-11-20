@@ -1,24 +1,24 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import views
+from chat.views import account_login
 
 app_name = 'chat'
 
 urlpatterns = [
     # Redirect to appropriate dashboard
-    path('', views.dashboard, name='dashboard'),
+    path('', account_login.dashboard, name='dashboard'),
     
     # Auth
-    path('login/', views.user_login, name='login'),
-    path('register/', views.user_register, name='register'),
+    path('login/', account_login.user_login, name='login'),
+    path('register/', account_login.user_register, name='register'),
     path('logout/', LogoutView.as_view(), name='logout'),
     
     # User dashboard and features
-    path('my-dashboard/', views.user_dashboard, name='user_dashboard'),
-    path('chat/', views.chat_home, name='chat_home'),
-    path('rooms/', views.room_list, name='room_list'),
+    path('my-dashboard/', account_login.user_dashboard, name='user_dashboard'),
+    path('chat/', account_login.chat_home, name='chat_home'),
+    path('rooms/', account_login.room_list, name='room_list'),
     
     # Admin dashboard
-    path('admin-dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('admin-dashboard/', account_login.admin_dashboard, name='admin_dashboard'),
 ]
