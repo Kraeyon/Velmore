@@ -32,11 +32,21 @@ echo.
 REM Step 3: Install all packages
 echo Step 3: Installing Python packages...
 echo (This may take a minute...)
-venv\Scripts\pip.exe install -r requirements.txt --quiet
+venv\Scripts\pip.exe install --trusted-host pypi.org --trusted-host files.pythonhosted.org -r requirements.txt --quiet
 if errorlevel 1 (
-    echo ERROR: Package installation failed
-    pause
-    exit /b 1
+    echo.
+    echo WARNING: Installation had issues, retrying with verbose output...
+    venv\Scripts\pip.exe install --trusted-host pypi.org --trusted-host files.pythonhosted.org -r requirements.txt
+    if errorlevel 1 (
+        echo ERROR: Package installation failed
+        echo.
+        echo Common fixes:
+        echo 1. Check your internet connection
+        echo 2. Run: fix_ssl.bat
+        echo 3. Disable antivirus temporarily
+        pause
+        exit /b 1
+    )
 )
 echo + All packages installed successfully
 echo.
