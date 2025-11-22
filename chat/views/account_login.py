@@ -63,16 +63,6 @@ def dashboard(request):
         return redirect('chat:admin_dashboard')
     return redirect('chat:landing')
 
-@login_required
-def user_dashboard(request):
-    user_messages = Message.objects.filter(user=request.user).order_by('-timestamp')[:5]
-    user_rooms = Room.objects.filter(created_by=request.user)
-    context = {
-        'recent_messages': user_messages,
-        'my_rooms': user_rooms,
-    }
-    return render(request, 'chat/user_dashboard.html', context)
-
 @staff_member_required
 def admin_dashboard(request):
     total_users = User.objects.count()
@@ -87,13 +77,3 @@ def admin_dashboard(request):
         'recent_messages': recent_messages,
     }
     return render(request, 'chat/admin_dashboard.html', context)
-
-@login_required
-def chat_home(request):
-    messages = Message.objects.all()
-    return render(request, 'chat/home.html', {'messages': messages})
-
-@login_required
-def room_list(request):
-    rooms = Room.objects.all()
-    return render(request, 'chat/rooms.html', {'rooms': rooms})
