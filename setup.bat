@@ -1,6 +1,6 @@
 @echo off
 echo ================================
-echo Velmoda Arts - First Time Setup
+echo Velmore Arts - First Time Setup
 echo ================================
 echo.
 echo This will set up your development environment

@@ -15,13 +15,13 @@
 
 ### 1. Install PostgreSQL & Create Database
 ```sql
-CREATE DATABASE velmoda_db;
+CREATE DATABASE velmore_arts_db;
 ```
 
 ### 2. Update `.env`
 ```env
 DATABASE_ENGINE=postgresql
-DB_NAME=velmoda_db
+DB_NAME=velmore_arts_db
 DB_USER=postgres
 DB_PASSWORD=your_password
 DB_HOST=localhost

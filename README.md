@@ -1,4 +1,4 @@
-# Velmoda Arts - Django Chat Application
+# Velmore Arts - Django Chat Application
 
 A Django-based chat application with user authentication, admin/user dashboards, and room management.
 
@@ -147,5 +147,5 @@ Professional yellow/black theme:
 
 ---
 
-**Built for Velmoda Arts & Printing Services**
+**Built for Velmore Arts & Printing Services**
 
