@@ -62,16 +62,39 @@ body {
 .auth-main {
     flex: 1;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 40px;
     overflow-y: auto;
+    position: relative;
+}
+
+.auth-back-home {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #999;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.3s;
+    opacity: 0.6;
+}
+
+.auth-back-home:hover {
+    color: #F5B800;
+    opacity: 1;
+    transform: translateX(-3px);
 }
 
 .auth-box {
     width: 100%;
     max-width: 450px;
     padding: 20px 0;
+    margin: auto 0;
 }
 
 .auth-box h1 {

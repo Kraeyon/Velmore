@@ -10,18 +10,15 @@ from chat.models import Message, Room
 from chat.forms import CustomUserCreationForm
 
 def landing_page(request):
-    """Landing page for non-authenticated users"""
-    if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect('chat:admin_dashboard')
-        return redirect('chat:user_dashboard')
+    """Landing page - now accessible for all users"""
+    # No redirect - show landing page with personalized nav for logged-in users
     return render(request, 'chat/landing.html')
 
 def user_login(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
             return redirect('chat:admin_dashboard')
-        return redirect('chat:user_dashboard') 
+        return redirect('chat:landing')
     
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
@@ -33,7 +30,7 @@ def user_login(request):
                 login(request, user)
                 if user.is_staff:
                     return redirect('chat:admin_dashboard')
-                return redirect('chat:user_dashboard')
+                return redirect('chat:landing')
     else:
         form = AuthenticationForm()
     
@@ -43,7 +40,7 @@ def user_register(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
             return redirect('chat:admin_dashboard')
-        return redirect('chat:user_dashboard')
+        return redirect('chat:landing')
     
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -51,7 +48,7 @@ def user_register(request):
             user = form.save()
             login(request, user)
             messages.success(request, f'Welcome {user.first_name}! Your account has been created successfully.')
-            return redirect('chat:user_dashboard')
+            return redirect('chat:landing')
         else:
             messages.error(request, 'Please correct the errors below.')
     else:
@@ -64,7 +61,7 @@ def dashboard(request):
     # Redirect to appropriate dashboard based on user type
     if request.user.is_staff:
         return redirect('chat:admin_dashboard')
-    return redirect('chat:user_dashboard')
+    return redirect('chat:landing')
 
 @login_required
 def user_dashboard(request):

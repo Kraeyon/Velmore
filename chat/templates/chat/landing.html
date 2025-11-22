@@ -22,7 +22,22 @@
                 <a href="#" class="nav-link">Products</a>
                 <a href="#" class="nav-link">Pricing</a>
                 <a href="#about" class="nav-link">About</a>
-                <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <span class="user-icon">👤</span>
+                            <span>{{ user.username }}</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="{% url 'chat:logout' %}" class="dropdown-item">
+                                <span>🚪</span> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                {% endif %}
             </div>
         </div>
     </nav>
@@ -252,5 +267,23 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        // User menu dropdown toggle
+        const userMenuBtn = document.querySelector('.user-menu-btn');
+        const userDropdown = document.querySelector('.user-dropdown');
+        
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+        }
+    </script>
 </body>
 </html>
