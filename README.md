@@ -4,55 +4,76 @@ A Django-based chat application with user authentication, admin/user dashboards,
 
 ---
 
-## 🚀 Quick Start (After Cloning)
+# Velmore Arts - Django Chat Application
 
-### PostgreSQL Setup (REQUIRED)
+A Django-based chat application with PostgreSQL database, user authentication, and admin/user dashboards.
 
-This project now uses **PostgreSQL** as the primary database. SQLite is disabled.
+---
 
-#### Step 1: Import Database Schema
-1. Open **pgAdmin**
-2. Create database: `postgres` or `Velmore_APPDEV`
-3. Import: `Velmore_APPDEV.sql` using Query Tool
-4. Verify tables are created
+## 🚀 Quick Start (5 Minutes)
 
-#### Step 2: Run Setup Script
+### For Team Members Cloning This Repo:
 
-```bash
-setup_postgresql.bat
+**1. Clone and Navigate**
+```powershell
+git clone <repository-url>
+cd appdev
+```
+
+**2. Run Setup Script**
+```powershell
+.\setup.bat
 ```
 
 This will:
-- Install PostgreSQL driver (psycopg2-binary)
-- Create `.env` file for your credentials
-- Test database connection
-- Sync Django migrations
+- Create virtual environment
+- Install all packages (Django, psycopg2, python-dotenv, etc.)
+- Create `.env` file (you'll need to add your PostgreSQL password)
+- Guide you through database import
+- Test connection
+- Run migrations
 - Create test accounts
 
-#### Step 3: Start Server
-
-```bash
-start_server.bat           # Start server at http://localhost:8000
+**3. Start Server**
+```powershell
+.\start_server.bat
 ```
 
-**Manual Setup (Alternative):**
+Visit: **http://localhost:8000/login/**
 
-```bash
-# 1. Copy environment file
-copy .env.example .env
+---
 
-# 2. Edit .env with your PostgreSQL password
-# DB_PASSWORD=your_password_here
+## 🔑 Test Accounts
 
-# 3. Install dependencies
-pip install -r requirements.txt
+**Admin:** `admin` / `admin123` → Admin Dashboard  
+**User:** `testuser` / `user123` → User Dashboard
 
-# 4. Migrate database
-python manage.py migrate --fake-initial
+---
 
-# 5. Create test accounts
-python create_test_users.py
+## 🗄️ Database Setup Details
+
+### Prerequisites
+- PostgreSQL 17+ installed
+- pgAdmin running
+
+### Import Database Schema
+1. Open **pgAdmin**
+2. Right-click `postgres` database → **Query Tool**
+3. Open File → Select **`Velmore_APPDEV.sql`**
+4. Click **Execute** (F5)
+5. Verify tables created under **Schemas → public → Tables**
+
+### Configure Environment
+Edit **`.env`** file with your PostgreSQL credentials:
 ```
+DB_NAME=postgres
+DB_USER=postgres
+DB_PASSWORD=your_actual_password_here
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+⚠️ **Never commit the `.env` file** - it's in `.gitignore`
 
 ---
 
@@ -102,58 +123,88 @@ appdev/
 
 ## 🗄️ Database
 
-**Current:** PostgreSQL (Required)
+**PostgreSQL Database** (Required)
 
-- Database script: `Velmore_APPDEV.sql`
-- Import using pgAdmin Query Tool
-- Configure credentials in `.env` file
-
-**See:** [POSTGRESQL_SETUP.md](POSTGRESQL_SETUP.md) for detailed setup guide
-
-Tables included:
-- Customer & AdminStaff management
-- Products & Orders
-- Payments & Invoices
-- AI Chat interactions
-- Support tickets
-
----
-
-## 🛠️ Useful Commands
-
-```bash
-# Create superuser manually
-venv\Scripts\python.exe manage.py createsuperuser
-
-# Run migrations
-venv\Scripts\python.exe manage.py migrate
-
-# Collect static files (for production)
-venv\Scripts\python.exe manage.py collectstatic
-
-# Run on different port
-venv\Scripts\python.exe manage.py runserver 8080
-```
+Tables included in `Velmore_APPDEV.sql`:
+- `adminstaff` - Admin accounts
+- `customer` - Customer accounts  
+- `product` - Product catalog
+- `order` & `orderitem` - Order management
+- `invoice` & `payment` - Financial records
+- `aichatinteraction` - AI chat history
+- `customersupportticket` - Support system
+- `designtemplate` - Design files
+- `productreview` - Reviews
 
 ---
 
 ## 🔧 Troubleshooting
 
-**SSL Certificate Error during setup?**  
-The `setup.bat` handles this automatically with `--trusted-host` flags.
+### ❌ "No module named 'dotenv'" or "No module named 'whitenoise'"
 
-**"Virtual environment not found"?**  
-Run `setup.bat` first to create the venv folder.
+**Solution: Install packages in virtual environment**
 
-**Port 8000 already in use?**  
-```bash
-venv\Scripts\python.exe manage.py runserver 8080
+```powershell
+# Make sure you're in the project folder
+cd appdev
+
+# Install all required packages
+.\venv\Scripts\pip.exe install -r requirements.txt
 ```
 
-**Need to reset everything?**  
-```bash
-# Delete venv and db.sqlite3, then:
-setup.bat
+**Or install individually:**
+```powershell
+.\venv\Scripts\pip.exe install python-dotenv whitenoise psycopg2-binary
+```
+
+**Important:** Always use `.\venv\Scripts\pip.exe` not just `pip`!
+
+### ❌ "Database connection failed"
+1. Check PostgreSQL service is running (Windows Services)
+2. Verify password in `.env` file
+3. Test: `.\venv\Scripts\python.exe test_postgresql.py`
+
+### ❌ "Table doesn't exist"
+```powershell
+.\venv\Scripts\python.exe manage.py migrate --fake-initial
+```
+
+### ❌ Port 8000 already in use
+```powershell
+.\venv\Scripts\python.exe manage.py runserver 8080
+```
+
+---
+
+## � Daily Development Workflow
+
+```powershell
+# Pull latest changes
+git pull
+
+# Update packages (if requirements changed)
+.\venv\Scripts\pip.exe install -r requirements.txt
+
+# Start server
+.\start_server.bat
+```
+
+---
+
+## 🗂️ Project Structure
+
+```
+appdev/
+├── setup.bat              # One-time setup script
+├── start_server.bat       # Start development server
+├── Velmore_APPDEV.sql     # PostgreSQL database schema
+├── .env.example           # Environment template
+├── .env                   # Your local config (not in Git)
+├── requirements.txt       # Python dependencies
+├── manage.py              # Django CLI
+├── mysite/                # Django settings
+├── chat/                  # Main app (models, views, templates)
+└── static/                # CSS, JS, images
 ```
 
 ---
