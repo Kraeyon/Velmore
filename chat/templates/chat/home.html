@@ -4,6 +4,20 @@
 {% block title %}Chat - Velmore Arts{% endblock %}
 
 {% block content %}
+<style>
+    .message-box {
+        padding: 12px;
+        margin-bottom: 10px;
+        background: white;
+        border-radius: 6px;
+    }
+    .message-box.user-message {
+        border-left: 4px solid #007bff;
+    }
+    .message-box.ai-message {
+        border-left: 4px solid #F5B800;
+    }
+</style>
 <div class="dashboard-container">
     <aside class="sidebar">
         <div class="logo">
@@ -65,7 +79,7 @@
             <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
                 {% if messages %}
                     {% for message in messages %}
-                        <div style="padding: 12px; margin-bottom: 10px; background: white; border-radius: 6px; border-left: 4px solid {% if message.is_ai_response %}#F5B800{% else %}#007bff{% endif %};">
+                        <div class="message-box {% if message.is_ai_response %}ai-message{% else %}user-message{% endif %}">
                             <strong>{{ message.user.username }}{% if message.is_ai_response %} (AI){% endif %}:</strong>
                             <p style="margin: 5px 0 0 0;">{{ message.content }}</p>
                             <small style="color: #999;">{{ message.timestamp|date:"M d, Y H:i" }}</small>
