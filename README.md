@@ -6,19 +6,52 @@ A Django-based chat application with user authentication, admin/user dashboards,
 
 ## 🚀 Quick Start (After Cloning)
 
-### Just cloned this repo? Run this:
+### PostgreSQL Setup (REQUIRED)
+
+This project now uses **PostgreSQL** as the primary database. SQLite is disabled.
+
+#### Step 1: Import Database Schema
+1. Open **pgAdmin**
+2. Create database: `postgres` or `Velmore_APPDEV`
+3. Import: `Velmore_APPDEV.sql` using Query Tool
+4. Verify tables are created
+
+#### Step 2: Run Setup Script
 
 ```bash
-setup.bat
+setup_postgresql.bat
 ```
 
-**That's it!** This creates your virtual environment, installs dependencies, and sets up the database.
+This will:
+- Install PostgreSQL driver (psycopg2-binary)
+- Create `.env` file for your credentials
+- Test database connection
+- Sync Django migrations
+- Create test accounts
 
-Then:
+#### Step 3: Start Server
 
 ```bash
-setup_test_accounts.bat    # Creates admin and test user
 start_server.bat           # Start server at http://localhost:8000
+```
+
+**Manual Setup (Alternative):**
+
+```bash
+# 1. Copy environment file
+copy .env.example .env
+
+# 2. Edit .env with your PostgreSQL password
+# DB_PASSWORD=your_password_here
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Migrate database
+python manage.py migrate --fake-initial
+
+# 5. Create test accounts
+python create_test_users.py
 ```
 
 ---
@@ -67,11 +100,22 @@ appdev/
 
 ---
 
-## 🗄️ Database Options
+## 🗄️ Database
 
-**Default:** SQLite (perfect for development)
+**Current:** PostgreSQL (Required)
 
-**For production:** See [DEPLOYMENT.md](DEPLOYMENT.md) for PostgreSQL setup
+- Database script: `Velmore_APPDEV.sql`
+- Import using pgAdmin Query Tool
+- Configure credentials in `.env` file
+
+**See:** [POSTGRESQL_SETUP.md](POSTGRESQL_SETUP.md) for detailed setup guide
+
+Tables included:
+- Customer & AdminStaff management
+- Products & Orders
+- Payments & Invoices
+- AI Chat interactions
+- Support tickets
 
 ---
 
