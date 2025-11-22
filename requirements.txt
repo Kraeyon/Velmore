@@ -1,6 +1,9 @@
 # Core Django
 Django>=5.2.7
 
+# Environment Variables
+python-dotenv>=1.0.0
+
 # Database Drivers (install the one you need)
 psycopg2-binary>=2.9.9     # For PostgreSQL
 mysqlclient>=2.2.0         # For MySQL (Windows users may need: pip install mysqlclient-binary)

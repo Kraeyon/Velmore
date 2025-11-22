@@ -5,13 +5,18 @@ echo ========================================
 echo.
 
 echo Step 1: Checking PostgreSQL driver...
-pip show psycopg2-binary >nul 2>&1
+venv\Scripts\pip.exe show psycopg2-binary >nul 2>&1
 if %errorlevel% neq 0 (
     echo Installing psycopg2-binary...
-    pip install psycopg2-binary
+    venv\Scripts\pip.exe install psycopg2-binary
 ) else (
     echo ✓ psycopg2-binary is already installed
 )
+echo.
+
+echo Installing python-dotenv and whitenoise...
+venv\Scripts\pip.exe install python-dotenv whitenoise --quiet
+echo ✓ Required packages installed
 echo.
 
 echo Step 2: Setting up environment file...
@@ -46,7 +51,7 @@ pause
 echo.
 
 echo Step 4: Testing database connection...
-python manage.py check --database default
+venv\Scripts\python.exe test_postgresql.py
 if %errorlevel% neq 0 (
     echo.
     echo ❌ Database connection failed!
@@ -65,11 +70,11 @@ echo.
 
 echo Step 5: Syncing Django migrations...
 echo (Using --fake since tables were imported from SQL)
-python manage.py migrate --fake-initial
+venv\Scripts\python.exe manage.py migrate --fake-initial
 echo.
 
 echo Step 6: Creating test user accounts...
-python create_test_users.py
+venv\Scripts\python.exe create_test_users.py
 echo.
 
 echo ========================================
