@@ -1,120 +1,237 @@
-# Velmore Arts - Django Chat Application# Velmore Arts - Django Chat Application
+# Velmore Arts - Django Chat Application# Velmore Arts - Django Chat Application# Velmore Arts - Django Chat Application
 
 
 
-A Django-based chat application with PostgreSQL database, user authentication, and admin/user dashboards.A Django-based chat application with user authentication, admin/user dashboards, and room management.
+Django-based chat application with PostgreSQL, user authentication, and admin/user dashboards.
 
 
 
-------
+---A Django-based chat application with PostgreSQL database, user authentication, and admin/user dashboards.A Django-based chat application with user authentication, admin/user dashboards, and room management.
 
 
 
-## ⚠️ COMMON ERROR FIX# Velmore Arts - Django Chat Application
+## 🚀 Quick Setup (3 Steps)
 
 
 
-### "ModuleNotFoundError: No module named 'dotenv'"A Django-based chat application with PostgreSQL database, user authentication, and admin/user dashboards.
+### 1. Clone & Setup------
+
+```powershell
+
+git clone <repository-url>
+
+cd appdev
+
+.\setup.bat## ⚠️ COMMON ERROR FIX# Velmore Arts - Django Chat Application
+
+```
 
 
 
-**This means you used `pip install` instead of `.\venv\Scripts\pip.exe install`!**---
+The setup script will:
 
+- ✅ Delete old venv (if exists) for fresh install### "ModuleNotFoundError: No module named 'dotenv'"A Django-based chat application with PostgreSQL database, user authentication, and admin/user dashboards.
 
+- ✅ Create new virtual environment
+
+- ✅ Install ALL packages correctly
+
+- ✅ Create `.env` file (you'll set your password)
+
+- ✅ Guide you through PostgreSQL import**This means you used `pip install` instead of `.\venv\Scripts\pip.exe install`!**---
+
+- ✅ Test database connection
+
+- ✅ Run migrations
+
+- ✅ Create test accounts
 
 **Quick Fix (Run this ONE command):**## 🚀 Quick Start (5 Minutes)
 
-```powershell
+### 2. In pgAdmin (when prompted)
 
-.\venv\Scripts\pip.exe install python-dotenv whitenoise psycopg2-binary### For Team Members Cloning This Repo:
+1. Open **pgAdmin**```powershell
+
+2. Right-click `postgres` → **Query Tool**
+
+3. Open File → `Velmore_APPDEV.sql`.\venv\Scripts\pip.exe install python-dotenv whitenoise psycopg2-binary### For Team Members Cloning This Repo:
+
+4. Execute (F5)
 
 ```
 
-**1. Clone and Navigate**
+### 3. Start Server
 
-**Or use the fix script:**```powershell
+```powershell**1. Clone and Navigate**
 
-```powershellgit clone <repository-url>
+.\start_server.bat
 
-.\fix_modules.batcd appdev
-
-``````
+```**Or use the fix script:**```powershell
 
 
+
+Visit: **http://localhost:8000**```powershellgit clone <repository-url>
+
+
+
+---.\fix_modules.batcd appdev
+
+
+
+## 🔑 Login``````
+
+
+
+**Admin:** `admin` / `admin123`  
+
+**User:** `testuser` / `user123`
 
 **Then start the server:****2. Run Setup Script**
 
+---
+
 ```powershell```powershell
+
+## 🔧 If You Get Errors
 
 .\start_server.bat.\setup.bat
 
+### "No module named 'dotenv'" 
+
 ``````
 
+You probably ran `pip install` instead of using `setup.bat`.
 
 
----This will:
 
-- Create virtual environment
+**Fix:**
 
-## 🚀 Quick Start Guide- Install all packages (Django, psycopg2, python-dotenv, etc.)
+```powershell---This will:
 
-- Create `.env` file (you'll need to add your PostgreSQL password)
+.\setup.bat
 
-### 1. Clone Repository- Guide you through database import
+```- Create virtual environment
 
-```powershell- Test connection
 
-git clone <repository-url>- Run migrations
 
-cd appdev- Create test accounts
+This deletes venv and reinstalls everything fresh.## 🚀 Quick Start Guide- Install all packages (Django, psycopg2, python-dotenv, etc.)
+
+
+
+---- Create `.env` file (you'll need to add your PostgreSQL password)
+
+
+
+### "Database connection failed"### 1. Clone Repository- Guide you through database import
+
+
+
+1. Check PostgreSQL is running (Windows Services)```powershell- Test connection
+
+2. Check password in `.env`
+
+3. Run: `.\venv\Scripts\python.exe test_postgresql.py`git clone <repository-url>- Run migrations
+
+
+
+---cd appdev- Create test accounts
+
+
+
+### "Table doesn't exist"```
+
+
+
+```powershell**3. Start Server**
+
+.\venv\Scripts\python.exe manage.py migrate --fake-initial
+
+```### 2. Run Setup```powershell
+
+
+
+---```powershell.\start_server.bat
+
+
+
+## 📝 Daily Workflow.\setup.bat```
+
+
+
+```powershell```
+
+git pull
+
+.\start_server.batVisit: **http://localhost:8000/login/**
 
 ```
-
-**3. Start Server**
-
-### 2. Run Setup```powershell
-
-```powershell.\start_server.bat
-
-.\setup.bat```
-
-```
-
-Visit: **http://localhost:8000/login/**
 
 This will:
 
-- Create virtual environment---
+If `requirements.txt` changed:
 
-- Install all packages CORRECTLY
+```powershell- Create virtual environment---
 
-- Create `.env` file## 🔑 Test Accounts
+.\setup.bat
 
-- Guide you through database setup
-
-**Admin:** `admin` / `admin123` → Admin Dashboard  
-
-### 3. Edit `.env` File**User:** `testuser` / `user123` → User Dashboard
-
-```powershell
-
-notepad .env---
-
-```
-
-## 🗄️ Database Setup Details
-
-Change this line:
-
-```### Prerequisites
-
-DB_PASSWORD=your_actual_postgresql_password- PostgreSQL 17+ installed
-
-```- pgAdmin running
+```- Install all packages CORRECTLY
 
 
 
-### 4. Import Database in pgAdmin### Import Database Schema
+---- Create `.env` file## 🔑 Test Accounts
+
+
+
+## 📂 Files- Guide you through database setup
+
+
+
+| File | Purpose |**Admin:** `admin` / `admin123` → Admin Dashboard  
+
+|------|---------|
+
+| `setup.bat` | Complete fresh setup |### 3. Edit `.env` File**User:** `testuser` / `user123` → User Dashboard
+
+| `start_server.bat` | Start server |
+
+| `.env` | Your config (NOT in Git) |```powershell
+
+| `.env.example` | Template (in Git) |
+
+| `Velmore_APPDEV.sql` | Database schema |notepad .env---
+
+
+
+---```
+
+
+
+## 🗄️ Database## 🗄️ Database Setup Details
+
+
+
+PostgreSQL with these tables:Change this line:
+
+- adminstaff, customer
+
+- product, order, orderitem```### Prerequisites
+
+- invoice, payment
+
+- aichatinteractionDB_PASSWORD=your_actual_postgresql_password- PostgreSQL 17+ installed
+
+- customersupportticket
+
+- designtemplate, productreview```- pgAdmin running
+
+
+
+---
+
+
+
+**Built for Velmore Arts & Printing Services**### 4. Import Database in pgAdmin### Import Database Schema
+
 
 1. Open **pgAdmin**1. Open **pgAdmin**
 
