@@ -1,0 +1,256 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velmore Arts - High-Quality Printing</title>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">VM</div>
+                <div class="logo-text">
+                    <strong>VELMORE ARTS</strong><br>
+                    <span>& PRINTING SERVICES</span>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="#" class="nav-link">Products</a>
+                <a href="#" class="nav-link">Pricing</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>HIGH-QUALITY<br>PRINTING</h1>
+                    <p>Transform your ideas into reality with our premium printing services</p>
+                    <div class="hero-buttons">
+                        <a href="{% url 'chat:register' %}" class="btn-primary">Get Started</a>
+                        <a href="#services" class="btn-secondary">View Services</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <strong>4k+</strong>
+                            <span>Orders</span>
+                        </div>
+                        <div class="stat">
+                            <strong>5k+</strong>
+                            <span>Reviews</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/hero-shirt.png' %}" alt="Custom printed t-shirt" class="product-image">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Design Section -->
+    <section class="custom-design">
+        <div class="container">
+            <h2>How to enable custom design</h2>
+            <div class="design-steps">
+                <div class="step">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/step1-palette.png' %}" alt="Choose colors" class="step-image">
+                    <h3>Choose colors</h3>
+                    <p>Select from our wide range of color options</p>
+                </div>
+                <div class="step">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/step2-design.png' %}" alt="Add your design" class="step-image">
+                    <h3>Add your design</h3>
+                    <p>Upload your custom artwork or logo</p>
+                </div>
+                <div class="step">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/step3-done.png' %}" alt="Done" class="step-image">
+                    <h3>Done!</h3>
+                    <p>We'll handle the rest with care</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Store Section -->
+    <section class="create-store">
+        <div class="container">
+            <div class="store-content">
+                <div class="store-image">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/store-mockup.png' %}" alt="Create your store" class="mockup-image">
+                </div>
+                <div class="store-text">
+                    <h2>Create a more & more</h2>
+                    <p>Build your custom merchandise store with our easy-to-use platform. Design, create, and sell your products effortlessly.</p>
+                    <a href="{% url 'chat:register' %}" class="btn-primary">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Print Product Section -->
+    <section class="print-product">
+        <div class="container">
+            <div class="product-content">
+                <div class="product-text">
+                    <h2>Print your product</h2>
+                    <p>From t-shirts to mugs, we print on a variety of products with exceptional quality and attention to detail.</p>
+                    <a href="{% url 'chat:register' %}" class="btn-primary">Start Printing</a>
+                </div>
+                <div class="product-image">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/product-mockup.png' %}" alt="Print products" class="mockup-image">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- T-Shirt Products Section -->
+    <section class="tshirt-products" id="services">
+        <div class="container">
+            <h2>T-shirt Printing for Everyone</h2>
+            <div class="product-grid">
+                <div class="product-card">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/tshirt1.png' %}" alt="Product 1" class="product-img">
+                </div>
+                <div class="product-card">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/tshirt2.png' %}" alt="Product 2" class="product-img">
+                </div>
+                <div class="product-card">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/tshirt3.png' %}" alt="Product 3" class="product-img">
+                </div>
+                <div class="product-card">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/tshirt4.png' %}" alt="Product 4" class="product-img">
+                </div>
+                <div class="product-card">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/tshirt5.png' %}" alt="Product 5" class="product-img">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section class="gallery">
+        <div class="container">
+            <div class="gallery-grid">
+                <div class="gallery-item large">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/gallery1.jpg' %}" alt="Gallery 1">
+                </div>
+                <div class="gallery-item">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/gallery2.jpg' %}" alt="Gallery 2">
+                </div>
+                <div class="gallery-item">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/gallery3.jpg' %}" alt="Gallery 3">
+                </div>
+                <div class="gallery-item">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/gallery4.jpg' %}" alt="Gallery 4">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonial Section -->
+    <section class="testimonial">
+        <div class="container">
+            <div class="testimonial-content">
+                <div class="testimonial-image">
+                    <!-- Editable: Replace src with your image path -->
+                    <img src="{% static 'images/testimonial.jpg' %}" alt="Customer testimonial" class="customer-image">
+                </div>
+                <div class="testimonial-text">
+                    <h2>Bring art and retailing to<br>you to meet in your<br>turn up</h2>
+                    <p>"The quality of their printing is outstanding! Our team shirts look professional and the colors are vibrant. Highly recommended!"</p>
+                    <a href="{% url 'chat:register' %}" class="btn-dark">Sign Up for free</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <h2>What People Says About Us</h2>
+            <div class="about-grid">
+                <div class="about-card">
+                    <div class="about-icon">🎨</div>
+                    <h3>Quality Products</h3>
+                    <p>We use only the finest materials and latest printing technology to ensure your products look amazing.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">⚡</div>
+                    <h3>Fast Turnaround</h3>
+                    <p>Quick processing and shipping means you get your custom products when you need them.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">💯</div>
+                    <h3>100% Satisfaction</h3>
+                    <p>We stand behind our work with a satisfaction guarantee on all our printing services.</p>
+                </div>
+                <div class="about-card">
+                    <div class="about-icon">🤝</div>
+                    <h3>Customer Support</h3>
+                    <p>Our dedicated team is here to help you every step of the way, from design to delivery.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="logo">
+                        <div class="logo-icon">VM</div>
+                        <div class="logo-text">
+                            <strong>VELMORE ARTS</strong><br>
+                            <span>& PRINTING SERVICES</span>
+                        </div>
+                    </div>
+                    <p>High-quality printing services for all your custom merchandise needs.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#services">Services</a></li>
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="{% url 'chat:register' %}">Get Started</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>Email: info@velmorearts.com</li>
+                        <li>Phone: (123) 456-7890</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

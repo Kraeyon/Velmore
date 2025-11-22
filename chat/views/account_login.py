@@ -9,6 +9,14 @@ from django.contrib import messages
 from chat.models import Message, Room
 from chat.forms import CustomUserCreationForm
 
+def landing_page(request):
+    """Landing page for non-authenticated users"""
+    if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect('chat:admin_dashboard')
+        return redirect('chat:user_dashboard')
+    return render(request, 'chat/landing.html')
+
 def user_login(request):
     if request.user.is_authenticated:
         if request.user.is_staff:
