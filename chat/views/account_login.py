@@ -1,11 +1,13 @@
 # chat/account_login.py
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
+from django.contrib import messages
 from chat.models import Message, Room
+from chat.forms import CustomUserCreationForm
 
 def user_login(request):
     if request.user.is_authenticated:
@@ -36,13 +38,16 @@ def user_register(request):
         return redirect('chat:user_dashboard')
     
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
             login(request, user)
+            messages.success(request, f'Welcome {user.first_name}! Your account has been created successfully.')
             return redirect('chat:user_dashboard')
+        else:
+            messages.error(request, 'Please correct the errors below.')
     else:
-        form = UserCreationForm()
+        form = CustomUserCreationForm()
     
     return render(request, 'chat/register.html', {'form': form})
 
