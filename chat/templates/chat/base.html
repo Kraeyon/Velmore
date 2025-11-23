@@ -5,11 +5,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Velmore Arts & Printing Services{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">VM</div>
+                <div class="logo-text">
+                    <strong>VELMORE ARTS</strong><br>
+                    <span>& PRINTING SERVICES</span>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'chat:homepage' %}" class="nav-link {% block nav_home %}{% endblock %}">Home</a>
+                <a href="{% url 'chat:about' %}" class="nav-link {% block nav_about %}{% endblock %}">About</a>
+                <a href="{% url 'chat:products' %}" class="nav-link {% block nav_products %}{% endblock %}">Our Products</a>
+                <a href="{% url 'chat:contact' %}" class="nav-link {% block nav_contact %}{% endblock %}">Contact</a>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <span class="user-icon">👤</span>
+                            <span>{{ user.username }}</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="{% url 'chat:logout' %}" class="dropdown-item">
+                                <span>🚪</span> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Content -->
     {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    {% block footer %}
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="logo">
+                        <div class="logo-icon">VM</div>
+                        <div class="logo-text">
+                            <strong>VELMORE ARTS</strong><br>
+                            <span>& PRINTING SERVICES</span>
+                        </div>
+                    </div>
+                    <p>High-quality printing services for all your custom merchandise needs.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="{% url 'chat:homepage' %}">Home</a></li>
+                        <li><a href="{% url 'chat:about' %}">About</a></li>
+                        <li><a href="{% url 'chat:products' %}">Our Products</a></li>
+                        <li><a href="{% url 'chat:register' %}">Get Started</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>Email: info@velmorearts.com</li>
+                        <li>Phone: (123) 456-7890</li>
+                        <li>Address: 123 Print Street, Manila</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <!-- JavaScript -->
+    <script>
+        // User menu dropdown toggle
+        const userMenuBtn = document.querySelector('.user-menu-btn');
+        const userDropdown = document.querySelector('.user-dropdown');
+        
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+        }
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

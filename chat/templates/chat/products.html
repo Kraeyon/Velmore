@@ -1,49 +1,15 @@
+{% extends 'chat/base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Products - Velmore Arts</title>
-    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
-    <link rel="stylesheet" href="{% static 'css/products.css' %}">
-</head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="logo">
-                <div class="logo-icon">VM</div>
-                <div class="logo-text">
-                    <strong>VELMORE ARTS</strong><br>
-                    <span>& PRINTING SERVICES</span>
-                </div>
-            </div>
-            <div class="nav-links">
-                <a href="{% url 'chat:homepage' %}" class="nav-link">Home</a>
-                <a href="{% url 'chat:about' %}" class="nav-link">About</a>
-                <a href="{% url 'chat:products' %}" class="nav-link active">Our Products</a>
-                <a href="{% url 'chat:homepage' %}#contact" class="nav-link">Contact</a>
-                {% if user.is_authenticated %}
-                    <div class="user-menu">
-                        <button class="user-menu-btn">
-                            <span class="user-icon">👤</span>
-                            <span>{{ user.username }}</span>
-                            <span class="dropdown-arrow">▼</span>
-                        </button>
-                        <div class="user-dropdown">
-                            <a href="{% url 'chat:logout' %}" class="dropdown-item">
-                                <span>🚪</span> Logout
-                            </a>
-                        </div>
-                    </div>
-                {% else %}
-                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
 
+{% block title %}Our Products - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block nav_products %}active{% endblock %}
+
+{% block content %}
     <!-- Hero Section -->
     <section class="products-hero">
         <div class="hero-overlay">
@@ -127,7 +93,7 @@
                     <h3>SUPPORT</h3>
                     <ul>
                         <li><a href="#">Help Center</a></li>
-                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="{% url 'chat:contact' %}">Contact Us</a></li>
                         <li><a href="#">FAQ</a></li>
                         <li><a href="#">Shipping Info</a></li>
                     </ul>
@@ -157,23 +123,4 @@
             </div>
         </div>
     </footer>
-
-    <script>
-        // User menu dropdown toggle
-        const userMenuBtn = document.querySelector('.user-menu-btn');
-        const userDropdown = document.querySelector('.user-dropdown');
-        
-        if (userMenuBtn) {
-            userMenuBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                userDropdown.classList.toggle('show');
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function() {
-                userDropdown.classList.remove('show');
-            });
-        }
-    </script>
-</body>
-</html>
+{% endblock %}
