@@ -1,0 +1,234 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Velmore Arts</title>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/contact.css' %}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">VM</div>
+                <div class="logo-text">
+                    <strong>VELMORE ARTS</strong><br>
+                    <span>& PRINTING SERVICES</span>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'chat:homepage' %}" class="nav-link">Home</a>
+                <a href="{% url 'chat:about' %}" class="nav-link">About</a>
+                <a href="{% url 'chat:products' %}" class="nav-link">Our Products</a>
+                <a href="{% url 'chat:contact' %}" class="nav-link active">Contact</a>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <span class="user-icon">👤</span>
+                            <span>{{ user.username }}</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="{% url 'chat:logout' %}" class="dropdown-item">
+                                <span>🚪</span> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="contact-hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="pin pin-red"></div>
+                <div class="pin pin-black"></div>
+                <div class="message-card">
+                    <h1>YOUR MESSAGE<br><span class="highlight">MATTERS.</span></h1>
+                </div>
+                <p class="hero-subtitle">Got questions about our services, partnerships, pricing<br>
+                    or need advice for your custom products?<br>
+                    Fill out our contact form</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="contact-form-section">
+        <div class="container">
+            <div class="form-container">
+                <h2>FORM</h2>
+                
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" class="contact-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" name="full_name" placeholder="Full name*" required>
+                        </div>
+                        
+                        <div class="form-group checkbox-group">
+                            <label class="form-label">*Products (please select/multiple):</label>
+                            <div class="checkbox-list">
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Sublimation">
+                                    <span>Sublimation</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Tote Bag">
+                                    <span>Tote Bag</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Lanyard">
+                                    <span>Lanyard</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Mug">
+                                    <span>Mug</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Others">
+                                    <span>Others (please identify below)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="email" name="email" placeholder="Email*" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="tel" name="phone" placeholder="Phone number*" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row two-cols">
+                        <div class="form-group">
+                            <input type="text" name="address" placeholder="Address*" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <select name="quantity" required>
+                                <option value="">Quantity*</option>
+                                <option value="1-50">1-50 pieces</option>
+                                <option value="51-100">51-100 pieces</option>
+                                <option value="101-200">101-200 pieces</option>
+                                <option value="201-500">201-500 pieces</option>
+                                <option value="500+">500+ pieces</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <textarea name="message" rows="5" placeholder="Tell us more to get the quality, theme and character, if any, or others@gmail.com" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" name="referral" placeholder="Where did you hear about us?">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">SUBMIT</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>COMPANY</h3>
+                    <ul>
+                        <li><a href="{% url 'chat:about' %}">About Us</a></li>
+                        <li><a href="#">Our Team</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>PRODUCTS</h3>
+                    <ul>
+                        <li><a href="{% url 'chat:products' %}">All Products</a></li>
+                        <li><a href="#">Sublimation</a></li>
+                        <li><a href="#">Accessories</a></li>
+                        <li><a href="#">Drinkware</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>SUPPORT</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="{% url 'chat:contact' %}">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>RESOURCES</h3>
+                    <ul>
+                        <li><a href="#">Design Guide</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-payment">
+                <p>We accept:</p>
+                <div class="payment-icons">
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">💰</span>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // User menu dropdown toggle
+        const userMenuBtn = document.querySelector('.user-menu-btn');
+        const userDropdown = document.querySelector('.user-dropdown');
+        
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Products - Velmore Arts</title>
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/products.css' %}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <div class="logo-icon">VM</div>
+                <div class="logo-text">
+                    <strong>VELMORE ARTS</strong><br>
+                    <span>& PRINTING SERVICES</span>
+                </div>
+            </div>
+            <div class="nav-links">
+                <a href="{% url 'chat:homepage' %}" class="nav-link">Home</a>
+                <a href="{% url 'chat:about' %}" class="nav-link">About</a>
+                <a href="{% url 'chat:products' %}" class="nav-link active">Our Products</a>
+                <a href="{% url 'chat:homepage' %}#contact" class="nav-link">Contact</a>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <button class="user-menu-btn">
+                            <span class="user-icon">👤</span>
+                            <span>{{ user.username }}</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="{% url 'chat:logout' %}" class="dropdown-item">
+                                <span>🚪</span> Logout
+                            </a>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="products-hero">
+        <div class="hero-overlay">
+            <div class="container">
+                <h1>OUR<br>PRODUCTS</h1>
+            </div>
+        </div>
+        <img src="{% static 'images/products-hero.jpg' %}" alt="Our Products" class="hero-bg">
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-section">
+        <div class="container">
+            <div class="products-grid">
+                <!-- Sublimation -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="Sublimation">
+                    </div>
+                    <h3 class="product-name">SUBLIMATION</h3>
+                </div>
+
+                <!-- Lanyard -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{% static 'images/product-lanyard.jpg' %}" alt="Lanyard">
+                    </div>
+                    <h3 class="product-name">LANYARD</h3>
+                </div>
+
+                <!-- Tote Bag -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{% static 'images/product-totebag.jpg' %}" alt="Tote Bag">
+                    </div>
+                    <h3 class="product-name">TOTE BAG</h3>
+                </div>
+
+                <!-- Tumbler -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{% static 'images/product-tumbler.jpg' %}" alt="Tumbler">
+                    </div>
+                    <h3 class="product-name">TUMBLER</h3>
+                </div>
+
+                <!-- Mug -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="{% static 'images/product-mug.jpg' %}" alt="Mug">
+                    </div>
+                    <h3 class="product-name">MUG</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>COMPANY</h3>
+                    <ul>
+                        <li><a href="{% url 'chat:about' %}">About Us</a></li>
+                        <li><a href="#">Our Team</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>PRODUCTS</h3>
+                    <ul>
+                        <li><a href="{% url 'chat:products' %}">All Products</a></li>
+                        <li><a href="#">Sublimation</a></li>
+                        <li><a href="#">Accessories</a></li>
+                        <li><a href="#">Drinkware</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>SUPPORT</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>RESOURCES</h3>
+                    <ul>
+                        <li><a href="#">Design Guide</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-payment">
+                <p>We accept:</p>
+                <div class="payment-icons">
+                    <span class="payment-icon">💳</span>
+                    <span class="payment-icon">🏦</span>
+                    <span class="payment-icon">💰</span>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // User menu dropdown toggle
+        const userMenuBtn = document.querySelector('.user-menu-btn');
+        const userDropdown = document.querySelector('.user-dropdown');
+        
+        if (userMenuBtn) {
+            userMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                userDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function() {
+                userDropdown.classList.remove('show');
+            });
+        }
+    </script>
+</body>
+</html>

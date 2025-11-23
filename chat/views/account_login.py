@@ -18,6 +18,30 @@ def about_page(request):
     """About page - accessible for all users"""
     return render(request, 'chat/about.html')
 
+def products_page(request):
+    """Products page - accessible for all users"""
+    return render(request, 'chat/products.html')
+
+def contact_page(request):
+    """Contact page with form - accessible for all users"""
+    if request.method == 'POST':
+        # Get form data
+        full_name = request.POST.get('full_name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+        quantity = request.POST.get('quantity')
+        products = request.POST.getlist('products')
+        message = request.POST.get('message')
+        referral = request.POST.get('referral')
+        
+        # Here you can process the form data (save to database, send email, etc.)
+        # For now, just show a success message
+        messages.success(request, 'Thank you for contacting us! We will get back to you soon.')
+        return redirect('chat:contact')
+    
+    return render(request, 'chat/contact.html')
+
 def user_login(request):
     if request.user.is_authenticated:
         if request.user.is_staff:

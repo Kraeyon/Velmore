@@ -22,8 +22,8 @@
             <div class="nav-links">
                 <a href="{% url 'chat:homepage' %}" class="nav-link">Home</a>
                 <a href="{% url 'chat:about' %}" class="nav-link active">About</a>
-                <a href="{% url 'chat:homepage' %}#services" class="nav-link">Our Products</a>
-                <a href="{% url 'chat:homepage' %}#contact" class="nav-link">Contact</a>
+                <a href="{% url 'chat:products' %}" class="nav-link">Our Products</a>
+                <a href="{% url 'chat:contact' %}" class="nav-link">Contact</a>
                 {% if user.is_authenticated %}
                     <div class="user-menu">
                         <button class="user-menu-btn">

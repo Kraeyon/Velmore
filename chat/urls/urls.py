@@ -12,6 +12,12 @@ urlpatterns = [
     # About page
     path('about/', account_login.about_page, name='about'),
     
+    # Products page
+    path('products/', account_login.products_page, name='products'),
+    
+    # Contact page
+    path('contact/', account_login.contact_page, name='contact'),
+    
     # Redirect to appropriate dashboard
     path('dashboard/', account_login.dashboard, name='dashboard'),
     
