@@ -29,4 +29,5 @@ urlpatterns = [
     # Admin dashboard
     path('admin-dashboard/', account_login.admin_dashboard, name='admin_dashboard'),
     path('admin-dashboard/orders/', account_login.admin_orders, name='admin_orders'),
+    path('admin-dashboard/inventory/', account_login.admin_inventory, name='admin_inventory'),
 ]

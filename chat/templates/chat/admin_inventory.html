@@ -1,0 +1,263 @@
+{% extends 'chat/base_admin.html' %}
+{% load static %}
+
+{% block title %}Inventory - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_inventory.css' %}">
+<style>
+    .menu-item[data-page="inventory"] {
+        background: #1a1a1a;
+        color: #F5B800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <header class="dashboard-header">
+        <h1>Inventory</h1>
+        <div class="header-actions">
+            <button class="icon-btn">🔔</button>
+            <button class="icon-btn">👤</button>
+        </div>
+    </header>
+    
+    <div class="stats-grid inventory-stats">
+        <div class="stat-card">
+            <div class="stat-number">142</div>
+            <div class="stat-label">Total Products</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">8</div>
+            <div class="stat-label">Low Stock</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">2</div>
+            <div class="stat-label">Out of Stock</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">5</div>
+            <div class="stat-label">New Item This Week</div>
+        </div>
+    </div>
+    
+    <div class="card inventory-card">
+        <div class="inventory-toolbar">
+            <div class="toolbar-left">
+                <div class="search-filter">
+                    <span>🔍</span>
+                    <input type="text" placeholder="Search..." id="inventorySearch">
+                </div>
+                <select class="filter-dropdown">
+                    <option>Category</option>
+                    <option>Paper Materials</option>
+                    <option>Apparel</option>
+                    <option>Ink Cartridge</option>
+                </select>
+                <select class="filter-dropdown">
+                    <option>Status</option>
+                    <option>In Stock</option>
+                    <option>Low Stock</option>
+                    <option>Out of Stock</option>
+                </select>
+                <select class="filter-dropdown">
+                    <option>Supplier</option>
+                    <option>PaperPH</option>
+                    <option>GibsonSup</option>
+                    <option>InkMaster</option>
+                </select>
+                <input type="date" class="filter-dropdown">
+            </div>
+            <div class="toolbar-right">
+                <button class="warning-btn">
+                    ⚠️ Low Stock Items
+                </button>
+                <button class="add-product-btn" onclick="openAddProductModal()">
+                    + Add Product
+                </button>
+            </div>
+        </div>
+        
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>Product Image</th>
+                    <th>Item Name</th>
+                    <th>Category</th>
+                    <th>Stock Qty</th>
+                    <th>Unit</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th>Supplier</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><div class="product-image-placeholder">📄</div></td>
+                    <td>A4 Glossy Sticker Paper</td>
+                    <td>Paper Materials</td>
+                    <td>120 packs</td>
+                    <td>packs</td>
+                    <td><span class="status-badge in-stock">In Stock</span></td>
+                    <td>₱50</td>
+                    <td>PaperPH</td>
+                    <td>
+                        <button class="action-link edit-btn">Edit</button>
+                        <button class="action-link delete-btn">Delete</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><div class="product-image-placeholder">👕</div></td>
+                    <td>White Round Neck T-shirt</td>
+                    <td>Apparel</td>
+                    <td>12 pcs</td>
+                    <td>pieces</td>
+                    <td><span class="status-badge low-stock">Low Stock</span></td>
+                    <td>₱60</td>
+                    <td>GibsonSup</td>
+                    <td>
+                        <button class="action-link edit-btn">Edit</button>
+                        <button class="action-link delete-btn">Delete</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td><div class="product-image-placeholder">🖨️</div></td>
+                    <td>CMYK Yellow Ink 500ml</td>
+                    <td>Ink Cartridge</td>
+                    <td>0</td>
+                    <td>bottles</td>
+                    <td><span class="status-badge out-of-stock">Out of Stock</span></td>
+                    <td>₱300</td>
+                    <td>InkMaster</td>
+                    <td>
+                        <button class="action-link edit-btn">Edit</button>
+                        <button class="action-link delete-btn">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Product Modal -->
+<div class="modal-overlay" id="addProductModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2>Add Product</h2>
+            <button class="modal-close" onclick="closeAddProductModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="addProductForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" class="form-input" placeholder="Enter product name">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select class="form-input">
+                            <option>Select</option>
+                            <option>Paper Materials</option>
+                            <option>Apparel</option>
+                            <option>Ink Cartridge</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stock Quantity</label>
+                        <input type="number" class="form-input" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select class="form-input">
+                            <option>Select</option>
+                            <option>pieces</option>
+                            <option>packs</option>
+                            <option>bottles</option>
+                            <option>boxes</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Purchase Price</label>
+                        <input type="number" class="form-input" placeholder="₱0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Selling Price</label>
+                        <input type="number" class="form-input" placeholder="₱0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Supplier</label>
+                        <input type="text" class="form-input" placeholder="Enter supplier name">
+                    </div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <textarea class="form-input" rows="3" placeholder="Enter product description"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Upload Image</label>
+                    <div class="upload-area">
+                        <div class="upload-placeholder">
+                            <span class="upload-icon">📁</span>
+                            <p>Upload a File</p>
+                            <p class="upload-hint">Drag and drop files here</p>
+                        </div>
+                        <input type="file" class="file-input" accept="image/*">
+                    </div>
+                </div>
+                
+                <button type="button" class="submit-btn" onclick="submitProduct()">Add Product</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openAddProductModal() {
+    document.getElementById('addProductModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeAddProductModal() {
+    document.getElementById('addProductModal').classList.remove('active');
+    document.body.style.overflow = 'auto';
+}
+
+function submitProduct() {
+    // Add your product submission logic here
+    alert('Product added successfully!');
+    closeAddProductModal();
+}
+
+// Close modal when clicking outside
+document.getElementById('addProductModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeAddProductModal();
+    }
+});
+
+// Search functionality
+document.getElementById('inventorySearch')?.addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.inventory-table tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}
