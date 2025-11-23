@@ -105,3 +105,9 @@ def admin_dashboard(request):
         'recent_messages': recent_messages,
     }
     return render(request, 'chat/admin_dashboard.html', context)
+
+@staff_member_required
+def admin_orders(request):
+    # Add your orders logic here
+    context = {}
+    return render(request, 'chat/admin_orders.html', context)

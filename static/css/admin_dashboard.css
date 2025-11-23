@@ -51,21 +51,34 @@ body {
     font-size: 20px;
     flex-shrink: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.sidebar-logo .logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .sidebar-logo .logo-text {
-    line-height: 1.3;
-    font-size: 11px;
+    line-height: 1;
     color: #1a1a1a;
-    font-weight: 600;
 }
 
-.sidebar-logo .logo-text strong {
-    font-size: 14px;
-    display: block;
-    margin-bottom: 2px;
+.sidebar-logo .logo-text .logo-line-1,
+.sidebar-logo .logo-text .logo-line-2 {
     font-weight: 800;
     letter-spacing: 0.3px;
+}
+
+.sidebar-logo .logo-text .logo-line-1 {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.sidebar-logo .logo-text .logo-line-2 {
+    font-size: 11px;
 }
 
 .sidebar-menu {
@@ -554,5 +567,175 @@ body {
     
     .search-box input {
         width: 180px;
+    }
+}
+
+/* Orders Page Styles */
+.orders-content {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.orders-main {
+    min-width: 0;
+}
+
+.orders-table-card {
+    overflow-x: auto;
+}
+
+.orders-filters {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 150px;
+}
+
+.filter-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+}
+
+.filter-input,
+.filter-select {
+    padding: 10px 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background: white;
+    font-weight: 500;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+    outline: none;
+    border-color: #F5B800;
+    box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.1);
+}
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-badge.pending {
+    background: #FFF3CD;
+    color: #856404;
+}
+
+.status-badge.in-progress {
+    background: #CCE5FF;
+    color: #004085;
+}
+
+.status-badge.completed {
+    background: #D4EDDA;
+    color: #155724;
+}
+
+.status-badge.cancelled {
+    background: #F8D7DA;
+    color: #721C24;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    color: #2196F3;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+    background: #E3F2FD;
+    color: #1976D2;
+}
+
+/* Orders Sidebar */
+.orders-sidebar {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+}
+
+.order-actions-card h3 {
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: #1a1a1a;
+    font-weight: 700;
+}
+
+.action-button {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.action-button.primary {
+    background: #F5B800;
+    color: #1a1a1a;
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.3);
+}
+
+.action-button.primary:hover {
+    background: #E5A800;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(245, 184, 0, 0.4);
+}
+
+.action-button.secondary {
+    background: white;
+    color: #1a1a1a;
+    border: 2px solid #e0e0e0;
+}
+
+.action-button.secondary:hover {
+    background: #f8f9fa;
+    border-color: #F5B800;
+    transform: translateY(-2px);
+}
+
+.action-icon {
+    font-size: 18px;
+}
+
+@media (max-width: 1024px) {
+    .orders-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .orders-sidebar {
+        position: static;
     }
 }

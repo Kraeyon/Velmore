@@ -1,33 +1,35 @@
 {% load static %}
 <aside class="admin-sidebar">
     <div class="sidebar-logo">
-        <div class="logo-icon">VA</div>
+        <div class="logo-icon">
+            <img src="{% static 'images/logo.png' %}" alt="Velmore Arts Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='VA';">
+        </div>
         <div class="logo-text">
-            <strong>VELMORE ARTS</strong><br>
-            <span>& PRINTING SERVICES</span>
+            <div class="logo-line-1">VELMORE ARTS</div>
+            <div class="logo-line-2">& PRINTING SERVICES</div>
         </div>
     </div>
     
     <nav class="sidebar-menu">
-        <a href="{% url 'chat:admin_dashboard' %}" class="menu-item active">
+        <a href="{% url 'chat:admin_dashboard' %}" class="menu-item" data-page="dashboard">
             Dashboard
         </a>
-        <a href="#" class="menu-item">
+        <a href="{% url 'chat:admin_orders' %}" class="menu-item" data-page="orders">
             Orders
         </a>
-        <a href="#" class="menu-item">
+        <a href="#" class="menu-item" data-page="inventory">
             Inventory
         </a>
-        <a href="#" class="menu-item">
+        <a href="#" class="menu-item" data-page="products">
             Products
         </a>
-        <a href="#" class="menu-item">
+        <a href="#" class="menu-item" data-page="chat">
             Chat
         </a>
-        <a href="#" class="menu-item">
+        <a href="#" class="menu-item" data-page="history">
             History
         </a>
-        <a href="#" class="menu-item">
+        <a href="#" class="menu-item" data-page="settings">
             Settings
         </a>
     </nav>

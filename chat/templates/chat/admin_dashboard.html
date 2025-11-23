@@ -3,15 +3,21 @@
 
 {% block title %}Dashboard - Velmore Arts{% endblock %}
 
+{% block extra_css %}
+<style>
+    .menu-item[data-page="dashboard"] {
+        background: #1a1a1a;
+        color: #F5B800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="dashboard-content">
     <header class="dashboard-header">
         <h1>Dashboard</h1>
         <div class="header-actions">
-            <div class="search-box">
-                <input type="text" placeholder="Search...">
-                <button>🔍</button>
-            </div>
             <button class="icon-btn">🔔</button>
         </div>
     </header>
