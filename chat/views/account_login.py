@@ -12,7 +12,7 @@ from chat.forms import CustomUserCreationForm
 def homepage(request):
     """Homepage - now accessible for all users"""
     # No redirect - show homepage with personalized nav for logged-in users
-    return render(request, 'chat/landing.html')
+    return render(request, 'chat/homepage.html')
 
 def about_page(request):
     """About page - accessible for all users"""
