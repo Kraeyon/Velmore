@@ -315,6 +315,16 @@
     flex-wrap: wrap;
 }
 
+.cta-section .btn-secondary {
+    color: white !important;
+    border-color: white !important;
+}
+
+.cta-section .btn-secondary:hover {
+    background: white !important;
+    color: #1a1a1a !important;
+}
+
 /* Social Links */
 .social-links {
     display: flex;
