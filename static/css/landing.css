@@ -65,19 +65,51 @@ body {
 
 .nav-links {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 30px;
+    height: 60px;
 }
 
 .nav-link {
     color: #333;
     text-decoration: none;
     font-weight: 500;
-    transition: color 0.3s;
+    transition: all 0.3s;
+    position: relative;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    padding-bottom: 20px;
+}
+
+.nav-link::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 40px;
+    background: #333;
 }
 
 .nav-link:hover {
     color: #F5B800;
+}
+
+.nav-link.active {
+    color: #F5B800;
+    font-weight: 600;
+    padding-bottom: 8px;
+}
+
+.nav-link.active::before {
+    background: #F5B800;
+    width: 3px;
+    height: 20px;
 }
 
 .btn-signin {
