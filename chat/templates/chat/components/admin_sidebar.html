@@ -1,0 +1,40 @@
+{% load static %}
+<aside class="admin-sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">VA</div>
+        <div class="logo-text">
+            <strong>VELMORE ARTS</strong><br>
+            <span>& PRINTING SERVICES</span>
+        </div>
+    </div>
+    
+    <nav class="sidebar-menu">
+        <a href="{% url 'chat:admin_dashboard' %}" class="menu-item active">
+            Dashboard
+        </a>
+        <a href="#" class="menu-item">
+            Orders
+        </a>
+        <a href="#" class="menu-item">
+            Inventory
+        </a>
+        <a href="#" class="menu-item">
+            Products
+        </a>
+        <a href="#" class="menu-item">
+            History
+        </a>
+        <a href="#" class="menu-item">
+            Settings
+        </a>
+    </nav>
+    
+    <div class="sidebar-footer">
+        <form method="post" action="{% url 'chat:logout' %}" style="width: 100%;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                Logout
+            </button>
+        </form>
+    </div>
+</aside>

@@ -1,203 +1,126 @@
-{% extends 'chat/base.html' %}
+{% extends 'chat/base_admin.html' %}
 {% load static %}
 
-{% block title %}Admin Dashboard - Management Console{% endblock %}
+{% block title %}Dashboard - Velmore Arts{% endblock %}
 
 {% block content %}
-<div class="dashboard-container">
-    <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon">VA</div>
-            <div class="logo-text">
-                <strong>VELMORE ARTS</strong><br>
-                <span>ADMIN CONSOLE</span>
+<div class="dashboard-content">
+    <header class="dashboard-header">
+        <h1>Dashboard</h1>
+        <div class="header-actions">
+            <div class="search-box">
+                <input type="text" placeholder="Search...">
+                <button>🔍</button>
             </div>
+            <button class="icon-btn">🔔</button>
         </div>
-        
-        <nav class="sidebar-nav">
-            <a href="{% url 'chat:admin_dashboard' %}" class="nav-item active">
-                <span class="nav-icon">📊</span>
-                Admin Dashboard
-            </a>
-            <a href="/admin/" class="nav-item">
-                <span class="nav-icon">⚙️</span>
-                Django Admin
-            </a>
-            <a href="{% url 'chat:chat_home' %}" class="nav-item">
-                <span class="nav-icon">💬</span>
-                All Messages
-            </a>
-            <a href="{% url 'chat:room_list' %}" class="nav-item">
-                <span class="nav-icon">🏠</span>
-                All Rooms
-            </a>
-        </nav>
-        
-        <button class="logout-btn" onclick="document.getElementById('logout-form').submit();">
-            <span class="nav-icon">🚪</span>
-            Logout
-        </button>
-        <form id="logout-form" method="post" action="{% url 'chat:logout' %}" style="display: none;">
-            {% csrf_token %}
-        </form>
-    </aside>
+    </header>
     
-    <main class="dashboard-main">
-        <header class="dashboard-header">
-            <h1>Management Console</h1>
-            <div class="header-actions">
-                <div class="search-box">
-                    <input type="text" placeholder="Search...">
-                    <button>🔍</button>
-                </div>
-                <div class="user-icon">🔔</div>
-                <div class="user-icon" title="{{ user.username }} (Admin)">👤</div>
-            </div>
-        </header>
-        
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon blue">👥</div>
-                <div class="stat-content">
-                    <div class="stat-label">Total Users</div>
-                    <div class="stat-value">{{ total_users }}</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon yellow">💬</div>
-                <div class="stat-content">
-                    <div class="stat-label">Total Messages</div>
-                    <div class="stat-value">{{ total_messages }}</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon green">🏠</div>
-                <div class="stat-content">
-                    <div class="stat-label">Total Rooms</div>
-                    <div class="stat-value">{{ total_rooms }}</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon orange">📊</div>
-                <div class="stat-content">
-                    <div class="stat-label">Active Today</div>
-                    <div class="stat-value">0</div>
-                </div>
-            </div>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Total Orders Today</div>
         </div>
         
-        <div class="dashboard-grid">
-            <div class="card recent-orders">
-                <h2>Recent System Messages</h2>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>Message</th>
-                            <th>Room</th>
-                            <th>Time</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if recent_messages %}
-                            {% for message in recent_messages %}
-                                <tr>
-                                    <td>{{ message.user.username }}</td>
-                                    <td>{{ message.content|truncatewords:10 }}</td>
-                                    <td>{{ message.room.name|default:"N/A" }}</td>
-                                    <td>{{ message.timestamp|date:"M d, H:i" }}</td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="4" style="text-align: center; color: #999;">No messages yet</td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-            
-            <div class="card activity-log">
-                <h2>System Activity</h2>
+        <div class="stat-card">
+            <div class="stat-number">15</div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">156</div>
+            <div class="stat-label">Completed Orders</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">₱4.3k</div>
+            <div class="stat-label">Total Sales</div>
+        </div>
+    </div>
+    
+    <div class="content-grid">
+        <div class="card recent-orders">
+            <h2>Recent Orders</h2>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Client name</th>
+                        <th>Order type</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#2025-001</td>
+                        <td>Juan Dela Cruz</td>
+                        <td>Sublimation</td>
+                        <td>11-03-2025</td>
+                    </tr>
+                    <!-- Add more rows as needed -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="card activity-log">
+            <h2>Activity Log</h2>
+            <div class="activity-list">
                 <div class="activity-item">
                     <span class="activity-dot green"></span>
-                    System running normally
+                    <span class="activity-text">Order #2025-001 has been approved.</span>
+                </div>
+                <div class="activity-item">
+                    <span class="activity-dot red"></span>
+                    <span class="activity-text">Stock for sublimation (medium, small) is low.</span>
                 </div>
                 <div class="activity-item">
                     <span class="activity-dot blue"></span>
-                    {{ total_users }} registered users
-                </div>
-                <div class="activity-item">
-                    <span class="activity-dot yellow"></span>
-                    {{ total_rooms }} chat rooms created
-                </div>
-                
-                <div class="pie-chart">
-                    <canvas id="orderChart"></canvas>
-                </div>
-                <div class="chart-legend">
-                    <div class="legend-item">
-                        <span class="legend-dot yellow"></span>
-                        Messages 50%
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-dot orange"></span>
-                        Rooms 30%
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-dot green"></span>
-                        Users 20%
-                    </div>
+                    <span class="activity-text">Customer feedback received from Juan Dela Cruz.</span>
                 </div>
             </div>
             
-            <div class="card quick-actions">
-                <h2>Admin Actions</h2>
-                <a href="/admin/" class="action-btn" style="text-decoration: none;">
-                    <span class="btn-icon">⚙️</span>
-                    Django Admin Panel
-                </a>
-                <a href="/admin/auth/user/" class="action-btn" style="text-decoration: none;">
-                    <span class="btn-icon">👥</span>
-                    Manage Users
-                </a>
-                <a href="/admin/chat/room/" class="action-btn" style="text-decoration: none;">
-                    <span class="btn-icon">🏠</span>
-                    Manage Rooms
-                </a>
-                <a href="/admin/chat/message/" class="action-btn" style="text-decoration: none;">
-                    <span class="btn-icon">💬</span>
-                    Manage Messages
-                </a>
+            <div class="chart-section">
+                <canvas id="pieChart"></canvas>
+                <div class="chart-legend">
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #C6A052;"></span>
+                        <span>Sublimation 30%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #8B7040;"></span>
+                        <span>Tarpaulin 25%</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-color" style="background: #F5B800;"></span>
+                        <span>Lanyard 10%</span>
+                    </div>
+                </div>
             </div>
         </div>
-        
-        <div class="card sales-overview">
-            <h2>Activity Overview</h2>
-            <canvas id="salesChart"></canvas>
-        </div>
-    </main>
+    </div>
+    
+    <div class="card sales-overview">
+        <h2>Sales Overview</h2>
+        <canvas id="barChart"></canvas>
+    </div>
 </div>
 
 <script>
-// Simple pie chart drawing
-const pieCanvas = document.getElementById('orderChart');
+// Pie Chart
+const pieCanvas = document.getElementById('pieChart');
 if (pieCanvas) {
     const ctx = pieCanvas.getContext('2d');
-    pieCanvas.width = 200;
-    pieCanvas.height = 200;
+    pieCanvas.width = 180;
+    pieCanvas.height = 180;
     
-    const centerX = 100;
-    const centerY = 100;
-    const radius = 80;
+    const centerX = 90;
+    const centerY = 90;
+    const radius = 70;
     
     const data = [
-        { percentage: 0.50, color: '#F5B800' },
-        { percentage: 0.30, color: '#C69320' },
-        { percentage: 0.20, color: '#8B6914' }
+        { percentage: 0.30, color: '#C6A052' },
+        { percentage: 0.25, color: '#8B7040' },
+        { percentage: 0.45, color: '#F5B800' }
     ];
     
     let currentAngle = -Math.PI / 2;
@@ -213,22 +136,23 @@ if (pieCanvas) {
     });
 }
 
-// Simple bar chart drawing
-const salesCanvas = document.getElementById('salesChart');
-if (salesCanvas) {
-    const ctx = salesCanvas.getContext('2d');
-    salesCanvas.width = salesCanvas.offsetWidth;
-    salesCanvas.height = 300;
+// Bar Chart
+const barCanvas = document.getElementById('barChart');
+if (barCanvas) {
+    const ctx = barCanvas.getContext('2d');
+    barCanvas.width = barCanvas.offsetWidth || 800;
+    barCanvas.height = 300;
     
-    const data = [30, 50, 80, 60, 100];
-    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-    const maxValue = Math.max(...data);
-    const barWidth = 60;
-    const spacing = 80;
-    const chartHeight = 200;
-    const offsetX = 100;
-    const offsetY = 40;
+    const data = [1500, 2000, 4500, 2500, 7500];
+    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
+    const maxValue = 10000;
+    const barWidth = 80;
+    const spacing = 120;
+    const chartHeight = 220;
+    const offsetX = 80;
+    const offsetY = 30;
     
+    // Draw bars
     data.forEach((value, index) => {
         const barHeight = (value / maxValue) * chartHeight;
         const x = offsetX + index * spacing;
@@ -237,20 +161,29 @@ if (salesCanvas) {
         ctx.fillStyle = '#F5B800';
         ctx.fillRect(x, y, barWidth, barHeight);
         
+        // Labels
         ctx.fillStyle = '#333';
-        ctx.font = '12px Arial';
+        ctx.font = '14px Arial';
         ctx.textAlign = 'center';
-        ctx.fillText(labels[index], x + barWidth / 2, chartHeight + offsetY + 20);
+        ctx.fillText(labels[index], x + barWidth / 2, chartHeight + offsetY + 25);
     });
     
-    // Draw Y-axis labels
+    // Y-axis
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(offsetX - 10, offsetY);
+    ctx.lineTo(offsetX - 10, chartHeight + offsetY);
+    ctx.stroke();
+    
+    // Y-axis labels
     ctx.fillStyle = '#666';
-    ctx.font = '11px Arial';
+    ctx.font = '12px Arial';
     ctx.textAlign = 'right';
     for (let i = 0; i <= 4; i++) {
         const value = (maxValue / 4) * i;
         const y = chartHeight + offsetY - (chartHeight / 4) * i;
-        ctx.fillText(value.toFixed(0), offsetX - 10, y + 5);
+        ctx.fillText(value.toFixed(0), offsetX - 20, y + 5);
     }
 }
 </script>

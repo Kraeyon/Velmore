@@ -24,7 +24,7 @@ urlpatterns = [
     # Auth
     path('login/', account_login.user_login, name='login'),
     path('register/', account_login.user_register, name='register'),
-    path('logout/', LogoutView.as_view(next_page='homepage'), name='logout'),
+    path('logout/', LogoutView.as_view(next_page='chat:homepage'), name='logout'),
     
     # Admin dashboard
     path('admin-dashboard/', account_login.admin_dashboard, name='admin_dashboard'),
