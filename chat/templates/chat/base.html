@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Velmore Arts & Printing Services{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+    <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -46,6 +46,52 @@
 
     <!-- Page Content -->
     {% block content %}{% endblock %}
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-widget" id="chatbot">
+        <div class="chatbot-header">
+            <div class="chatbot-title-area">
+                <h3>Let's Chat!</h3>
+                <div class="online-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Online</span>
+                </div>
+            </div>
+            <div class="chatbot-controls">
+                <button class="control-btn" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
+                    <span class="moon-icon">🌙</span>
+                    <span class="sun-icon" style="display: none;">☀️</span>
+                </button>
+                <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">
+                    ✕
+                </button>
+            </div>
+        </div>
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-messages" id="chatMessages">
+                <div class="bot-message">
+                    <p>Hello! How can we help you today?</p>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Write your message...">
+                <button onclick="sendMessage()" class="send-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Trigger Button (when minimized) -->
+    <button class="chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
+        <div class="trigger-content">
+            <div class="logo-icon-small">VM</div>
+            <span>Let's Chat!</span>
+        </div>
+    </button>
 
     <!-- Footer -->
     {% block footer %}
@@ -104,6 +150,74 @@
                 userDropdown.classList.remove('show');
             });
         }
+
+        // Chatbot functionality
+        function toggleChatbot() {
+            const chatbot = document.getElementById('chatbot');
+            const trigger = document.getElementById('chatbotTrigger');
+            
+            if (chatbot.style.display === 'none') {
+                chatbot.style.display = 'block';
+                trigger.style.display = 'none';
+            } else {
+                chatbot.style.display = 'none';
+                trigger.style.display = 'flex';
+            }
+        }
+
+        function toggleDarkMode() {
+            const chatbot = document.getElementById('chatbot');
+            const trigger = document.getElementById('chatbotTrigger');
+            const moonIcon = document.querySelector('.moon-icon');
+            const sunIcon = document.querySelector('.sun-icon');
+            
+            chatbot.classList.toggle('dark-mode');
+            trigger.classList.toggle('dark-mode');
+            
+            if (chatbot.classList.contains('dark-mode')) {
+                moonIcon.style.display = 'none';
+                sunIcon.style.display = 'inline';
+            } else {
+                moonIcon.style.display = 'inline';
+                sunIcon.style.display = 'none';
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const messagesContainer = document.getElementById('chatMessages');
+            const message = input.value.trim();
+            
+            if (message) {
+                // Add user message
+                const userMsg = document.createElement('div');
+                userMsg.className = 'user-message';
+                userMsg.innerHTML = '<p>' + message + '</p>';
+                messagesContainer.appendChild(userMsg);
+                
+                // Clear input
+                input.value = '';
+                
+                // Scroll to bottom
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Simulate bot response
+                setTimeout(function() {
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'bot-message';
+                    botMsg.innerHTML = '<p>Thank you for your message! Our team will get back to you shortly.</p>';
+                    messagesContainer.appendChild(botMsg);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }, 1000);
+            }
+        }
+
+        // Allow Enter key to send message
+        document.getElementById('chatInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
     </script>
     {% block extra_js %}{% endblock %}
 </body>
