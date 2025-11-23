@@ -117,3 +117,9 @@ def admin_inventory(request):
     # Add your inventory logic here
     context = {}
     return render(request, 'chat/admin_inventory.html', context)
+
+@staff_member_required
+def admin_chat(request):
+    # Add your chat logic here
+    context = {}
+    return render(request, 'chat/admin_chat.html', context)

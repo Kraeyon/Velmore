@@ -1,0 +1,327 @@
+{% extends 'chat/base_admin.html' %}
+{% load static %}
+
+{% block title %}Chat - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_chat.css' %}">
+<style>
+    .menu-item[data-page="chat"] {
+        background: #1a1a1a;
+        color: #F5B800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <!-- Chat Sidebar - Customer List -->
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <h2>Messages</h2>
+            <div class="sidebar-header-actions">
+                <button class="theme-toggle-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+                    <span class="theme-icon">🌙</span>
+                </button>
+                <button class="new-chat-btn">✏️</button>
+            </div>
+        </div>
+        
+        <div class="chat-search">
+            <input type="text" placeholder="Search conversations..." id="chatSearch">
+        </div>
+        
+        <div class="conversations-list">
+            <div class="conversation-item active" data-user="juan">
+                <div class="conversation-avatar">
+                    <div class="avatar-circle">JD</div>
+                    <div class="online-indicator"></div>
+                </div>
+                <div class="conversation-info">
+                    <div class="conversation-header">
+                        <h3>Juan Dela Cruz</h3>
+                        <span class="conversation-time">2m</span>
+                    </div>
+                    <div class="conversation-preview">
+                        <p>I need help with my order...</p>
+                        <span class="unread-badge">3</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conversation-item" data-user="maria">
+                <div class="conversation-avatar">
+                    <div class="avatar-circle">MS</div>
+                </div>
+                <div class="conversation-info">
+                    <div class="conversation-header">
+                        <h3>Maria Santos</h3>
+                        <span class="conversation-time">15m</span>
+                    </div>
+                    <div class="conversation-preview">
+                        <p>When will my sublimation order...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conversation-item" data-user="pedro">
+                <div class="conversation-avatar">
+                    <div class="avatar-circle">PR</div>
+                </div>
+                <div class="conversation-info">
+                    <div class="conversation-header">
+                        <h3>Pedro Reyes</h3>
+                        <span class="conversation-time">1h</span>
+                    </div>
+                    <div class="conversation-preview">
+                        <p>Thank you for the great service!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conversation-item" data-user="ana">
+                <div class="conversation-avatar">
+                    <div class="avatar-circle">AG</div>
+                </div>
+                <div class="conversation-info">
+                    <div class="conversation-header">
+                        <h3>Ana Garcia</h3>
+                        <span class="conversation-time">3h</span>
+                    </div>
+                    <div class="conversation-preview">
+                        <p>Can I get a quote for tarpaulin...</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="conversation-item" data-user="luis">
+                <div class="conversation-avatar">
+                    <div class="avatar-circle">LC</div>
+                </div>
+                <div class="conversation-info">
+                    <div class="conversation-header">
+                        <h3>Luis Cruz</h3>
+                        <span class="conversation-time">5h</span>
+                    </div>
+                    <div class="conversation-preview">
+                        <p>I received my order, looks great!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Main Area -->
+    <div class="chat-main">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="avatar-circle">JD</div>
+                <div class="header-text">
+                    <h2>Juan Dela Cruz</h2>
+                    <span class="user-status online">Active now</span>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="header-action-btn" title="Call">📞</button>
+                <button class="header-action-btn" title="Video Call">📹</button>
+                <button class="header-action-btn" title="Info">ℹ️</button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="date-divider">
+                <span>November 24, 2025</span>
+            </div>
+            
+            <div class="message received">
+                <div class="message-avatar">JD</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>Hi! I need help with my order #2025-001</p>
+                    </div>
+                    <span class="message-time">10:30 AM</span>
+                </div>
+            </div>
+            
+            <div class="message received">
+                <div class="message-avatar">JD</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>I placed it yesterday but haven't received any confirmation yet</p>
+                    </div>
+                    <span class="message-time">10:31 AM</span>
+                </div>
+            </div>
+            
+            <div class="message sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>Hello Juan! Let me check that for you right away</p>
+                    </div>
+                    <span class="message-time">10:32 AM</span>
+                </div>
+            </div>
+            
+            <div class="message sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>I can see your order here. It's currently being processed and you should receive a confirmation email within the next hour.</p>
+                    </div>
+                    <span class="message-time">10:33 AM</span>
+                </div>
+            </div>
+            
+            <div class="message received">
+                <div class="message-avatar">JD</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>Great! Thank you so much for the quick response 😊</p>
+                    </div>
+                    <span class="message-time">10:35 AM</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <button class="attachment-btn" title="Attach file">📎</button>
+            <button class="emoji-btn" title="Emoji">😊</button>
+            <input type="text" placeholder="Type a message..." class="chat-input" id="messageInput">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 8L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Chat Info Sidebar (Optional) -->
+    <div class="chat-info-sidebar">
+        <div class="info-header">
+            <div class="info-avatar">JD</div>
+            <h3>Juan Dela Cruz</h3>
+            <p>Customer</p>
+        </div>
+        
+        <div class="info-section">
+            <h4>Contact Information</h4>
+            <div class="info-item">
+                <span class="info-icon">📧</span>
+                <span>juan.delacruz@email.com</span>
+            </div>
+            <div class="info-item">
+                <span class="info-icon">📱</span>
+                <span>+63 912 345 6789</span>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h4>Order History</h4>
+            <div class="order-item">
+                <span>#2025-001</span>
+                <span class="order-status pending">Pending</span>
+            </div>
+            <div class="order-item">
+                <span>#2024-156</span>
+                <span class="order-status completed">Completed</span>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <h4>Shared Files</h4>
+            <p class="no-files">No files shared yet</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Dark Mode Toggle
+function toggleDarkMode() {
+    const chatContainer = document.querySelector('.chat-container');
+    const icon = document.querySelector('.theme-icon');
+    
+    chatContainer.classList.toggle('dark-mode');
+    
+    // Save preference
+    if (chatContainer.classList.contains('dark-mode')) {
+        localStorage.setItem('chatDarkMode', 'enabled');
+        icon.textContent = '☀️';
+    } else {
+        localStorage.setItem('chatDarkMode', 'disabled');
+        icon.textContent = '🌙';
+    }
+}
+
+// Load dark mode preference
+document.addEventListener('DOMContentLoaded', function() {
+    const darkMode = localStorage.getItem('chatDarkMode');
+    if (darkMode === 'enabled') {
+        document.querySelector('.chat-container').classList.add('dark-mode');
+        document.querySelector('.theme-icon').textContent = '☀️';
+    }
+});
+
+// Switch between conversations
+document.querySelectorAll('.conversation-item').forEach(item => {
+    item.addEventListener('click', function() {
+        document.querySelectorAll('.conversation-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Here you would load the conversation for the selected user
+        const userName = this.querySelector('h3').textContent;
+        document.querySelector('.chat-header h2').textContent = userName;
+        
+        // Remove unread badge
+        const badge = this.querySelector('.unread-badge');
+        if (badge) badge.remove();
+    });
+});
+
+// Send message
+function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    if (message) {
+        const messagesContainer = document.getElementById('chatMessages');
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        
+        const messageHTML = `
+            <div class="message sent">
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>${message}</p>
+                    </div>
+                    <span class="message-time">${time}</span>
+                </div>
+            </div>
+        `;
+        
+        messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
+        input.value = '';
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+}
+
+// Enter key to send
+document.getElementById('messageInput')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+
+// Search conversations
+document.getElementById('chatSearch')?.addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    document.querySelectorAll('.conversation-item').forEach(item => {
+        const name = item.querySelector('h3').textContent.toLowerCase();
+        const preview = item.querySelector('.conversation-preview p').textContent.toLowerCase();
+        item.style.display = (name.includes(searchTerm) || preview.includes(searchTerm)) ? 'flex' : 'none';
+    });
+});
+
+// Auto scroll to bottom
+document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+</script>
+{% endblock %}
