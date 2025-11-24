@@ -1,0 +1,321 @@
+{% extends 'chat/base_admin.html' %}
+{% load static %}
+
+{% block title %}History - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<style>
+    .menu-item[data-page="history"] {
+        background: #1a1a1a;
+        color: #F5B800;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .history-filters {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    
+    .history-filters input,
+    .history-filters select {
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+    
+    .filter-btn,
+    .reset-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+    
+    .filter-btn {
+        background: #F5B800;
+        color: #1a1a1a;
+    }
+    
+    .reset-btn {
+        background: #e0e0e0;
+        color: #333;
+    }
+    
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 24px;
+    }
+    
+    .history-table thead {
+        background: #f5f5f5;
+    }
+    
+    .history-table th {
+        padding: 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+        border-bottom: 2px solid #ddd;
+    }
+    
+    .history-table td {
+        padding: 12px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge-product {
+        background: #C6A052;
+        color: white;
+    }
+    
+    .badge-order {
+        background: #8B7040;
+        color: white;
+    }
+    
+    .badge-settings {
+        background: #F5B800;
+        color: #1a1a1a;
+    }
+    
+    .badge-user {
+        background: #4CAF50;
+        color: white;
+    }
+    
+    .status-success {
+        color: #4CAF50;
+        font-weight: 600;
+    }
+    
+    .status-failed {
+        color: #f44336;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        color: #ff9800;
+        font-weight: 600;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 16px;
+        margin-top: 24px;
+    }
+    
+    .pag-btn {
+        padding: 10px 16px;
+        background: #F5B800;
+        color: #1a1a1a;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    
+    .pag-btn:hover {
+        background: #d99e00;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-content">
+    <header class="dashboard-header">
+        <h1>History</h1>
+        <div class="header-actions">
+            <button class="icon-btn">🔔</button>
+        </div>
+    </header>
+    
+    <!-- Filter Section -->
+    <div class="card">
+        <div class="history-filters">
+            <input type="date" id="filterDate" placeholder="Filter by date">
+            <select id="filterType">
+                <option value="">All Changes</option>
+                <option value="product">Product Changes</option>
+                <option value="order">Order Changes</option>
+                <option value="user">User Changes</option>
+                <option value="settings">Settings Changes</option>
+            </select>
+            <input type="text" id="filterUser" placeholder="Filter by admin">
+            <button class="filter-btn" onclick="applyFilters()">Filter</button>
+            <button class="reset-btn" onclick="resetFilters()">Reset</button>
+        </div>
+    </div>
+    
+    <!-- History Table -->
+    <div class="card">
+        <h2>All Changes</h2>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Admin User</th>
+                    <th>Change Type</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="historyBody">
+                <!-- Data will be populated by JavaScript -->
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            <button onclick="previousPage()" class="pag-btn">← Previous</button>
+            <span id="pageInfo">Page 1 of 1</span>
+            <button onclick="nextPage()" class="pag-btn">Next →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample history data
+    const historyData = [
+        {
+            timestamp: '2025-01-15 10:30:00',
+            user: 'admin@velmore.com',
+            type: 'product',
+            action: 'Created',
+            details: 'New product added: Canvas Print #2024',
+            status: 'success'
+        },
+        {
+            timestamp: '2025-01-15 09:15:00',
+            user: 'super_admin',
+            type: 'order',
+            action: 'Updated',
+            details: 'Order #1042 status changed to Shipped',
+            status: 'success'
+        },
+        {
+            timestamp: '2025-01-14 16:45:00',
+            user: 'admin@velmore.com',
+            type: 'settings',
+            action: 'Changed',
+            details: 'Shipping rates updated',
+            status: 'success'
+        },
+        {
+            timestamp: '2025-01-14 14:20:00',
+            user: 'manager@velmore.com',
+            type: 'user',
+            action: 'Created',
+            details: 'New admin user added: newadmin@velmore.com',
+            status: 'success'
+        },
+        {
+            timestamp: '2025-01-14 11:30:00',
+            user: 'admin@velmore.com',
+            type: 'product',
+            action: 'Updated',
+            details: 'Product price updated: Tarpaulin - ₱500 to ₱550',
+            status: 'success'
+        }
+    ];
+
+    let currentPage = 1;
+    let filteredData = [...historyData];
+    const itemsPerPage = 10;
+
+    function loadHistory() {
+        const start = (currentPage - 1) * itemsPerPage;
+        const end = start + itemsPerPage;
+        const tbody = document.getElementById('historyBody');
+        
+        if (filteredData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">No history records found.</td></tr>';
+            document.getElementById('pageInfo').textContent = 'Page 0 of 0';
+            return;
+        }
+        
+        tbody.innerHTML = filteredData.slice(start, end).map(item => `
+            <tr>
+                <td>${item.timestamp}</td>
+                <td>${item.user}</td>
+                <td><span class="badge badge-${item.type}">${item.type.charAt(0).toUpperCase() + item.type.slice(1)}</span></td>
+                <td>${item.action}</td>
+                <td>${item.details}</td>
+                <td><span class="status-${item.status}">${item.status.charAt(0).toUpperCase() + item.status.slice(1)}</span></td>
+            </tr>
+        `).join('');
+
+        const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+        document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+    }
+
+    function applyFilters() {
+        const date = document.getElementById('filterDate').value;
+        const type = document.getElementById('filterType').value;
+        const user = document.getElementById('filterUser').value.toLowerCase();
+        
+        filteredData = historyData.filter(item => {
+            let match = true;
+            
+            if (date) {
+                match = match && item.timestamp.startsWith(date);
+            }
+            
+            if (type) {
+                match = match && item.type === type;
+            }
+            
+            if (user) {
+                match = match && item.user.toLowerCase().includes(user);
+            }
+            
+            return match;
+        });
+        
+        currentPage = 1;
+        loadHistory();
+    }
+
+    function resetFilters() {
+        document.getElementById('filterDate').value = '';
+        document.getElementById('filterType').value = '';
+        document.getElementById('filterUser').value = '';
+        filteredData = [...historyData];
+        currentPage = 1;
+        loadHistory();
+    }
+
+    function previousPage() {
+        if (currentPage > 1) {
+            currentPage--;
+            loadHistory();
+        }
+    }
+
+    function nextPage() {
+        const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+        if (currentPage < totalPages) {
+            currentPage++;
+            loadHistory();
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', loadHistory);
+</script>
+{% endblock %}
