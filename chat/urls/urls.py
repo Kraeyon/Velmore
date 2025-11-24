@@ -30,9 +30,5 @@ urlpatterns = [
     path('admin-dashboard/', account_login.admin_dashboard, name='admin_dashboard'),
     path('admin-dashboard/orders/', account_login.admin_orders, name='admin_orders'),
     path('admin-dashboard/inventory/', account_login.admin_inventory, name='admin_inventory'),
-    path('admin-dashboard/products/', account_login.admin_products, name='admin_products'),
-    path('admin-dashboard/products/add/', account_login.admin_products_add, name='admin_products_add'),
-    path('admin-dashboard/products/<int:product_id>/edit/', account_login.admin_products_edit, name='admin_products_edit'),
-    path('admin-dashboard/products/<int:product_id>/delete/', account_login.admin_products_delete, name='admin_products_delete'),
     path('admin-dashboard/chat/', account_login.admin_chat, name='admin_chat'),
 ]

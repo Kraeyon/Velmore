@@ -3,24 +3,6 @@ from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from chat.models import Customer
-from chat.models import Product
-
-
-class ProductForm(forms.ModelForm):
-    class Meta:
-        model = Product
-        fields = ['name', 'price', 'description', 'image']
-        widgets = {
-            'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Product name', 'required': True}),
-            'price': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0.00', 'step': '0.01', 'required': True}),
-            'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Short description'}),
-        }
-
-    def clean_price(self):
-        price = self.cleaned_data.get('price')
-        if price is None or price < 0:
-            raise forms.ValidationError('Price must be a positive number.')
-        return price
 import logging
 
 logger = logging.getLogger(__name__)

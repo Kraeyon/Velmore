@@ -1,14 +1,13 @@
 # chat/account_login.py
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
 from django.contrib import messages
-from decimal import Decimal, InvalidOperation
-from chat.models import Message, Room, Product
-from chat.forms import CustomUserCreationForm, ProductForm
+from chat.models import Message, Room
+from chat.forms import CustomUserCreationForm
 
 def homepage(request):
     """Homepage - now accessible for all users"""
@@ -124,52 +123,3 @@ def admin_chat(request):
     # Add your chat logic here
     context = {}
     return render(request, 'chat/admin_chat.html', context)
-
-
-@staff_member_required
-def admin_products(request):
-    products = Product.objects.all()
-    form = ProductForm()
-    return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
-
-
-@staff_member_required
-def admin_products_add(request):
-    if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Product added successfully.')
-            return redirect('chat:admin_products')
-        else:
-            # Re-render list with errors and show modal
-            products = Product.objects.all()
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
-
-    return redirect('chat:admin_products')
-
-
-@staff_member_required
-def admin_products_edit(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
-    if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES, instance=product)
-        if form.is_valid():
-            form.save()
-            messages.success(request, 'Product updated successfully.')
-            return redirect('chat:admin_products')
-        else:
-            products = Product.objects.all()
-            # indicate which product had errors so the modal can open for that product
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.id})
-
-    return redirect('chat:admin_products')
-
-
-@staff_member_required
-def admin_products_delete(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
-    if request.method == 'POST':
-        product.delete()
-        messages.success(request, 'Product deleted.')
-    return redirect('chat:admin_products')
