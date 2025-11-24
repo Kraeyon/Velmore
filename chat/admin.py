@@ -1,5 +1,5 @@
 from django.contrib import admin
-from chat.models import Room, Message
+from chat.models import Room, Message, Product
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
@@ -16,3 +16,10 @@ class MessageAdmin(admin.ModelAdmin):
     def content_preview(self, obj):
         return obj.content[:50] + '...' if len(obj.content) > 50 else obj.content
     content_preview.short_description = 'Content'
+
+
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ['name', 'price', 'created_at', 'updated_at']
+    search_fields = ['name', 'description']
+    list_filter = ['created_at']
