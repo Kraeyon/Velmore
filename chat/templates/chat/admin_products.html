@@ -1,0 +1,233 @@
+{% extends "chat/base_admin.html" %}
+{% load static %}
+
+{% block title %}Admin — Products{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-products">
+	<div class="admin-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+		<h1 style="margin:0">Products</h1>
+		<button id="open-add-product" type="button" class="btn btn-primary">+ Add Product</button>
+	</div>
+
+	<!-- Notes: views should pass a `products` iterable where each product has `id`, `name`, `price`, and `description` -->
+
+	<div class="table-responsive card" style="padding:1rem;">
+		<table class="table table-striped table-hover" style="margin:0;">
+			<thead>
+				<tr>
+					<th>#</th>
+					<th>Name</th>
+					<th>Price</th>
+					<th>Description</th>
+					<th>Image</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% if products %}
+					{% for product in products %}
+					<tr>
+						<td>{{ forloop.counter }}</td>
+						<td>{{ product.name }}</td>
+						<td>{{ product.price }}</td>
+						<td class="muted small">{{ product.description|default:"–" }}</td>
+						<td>
+							{% if product.image %}
+								<img src="{{ product.image.url }}" alt="{{ product.name }}" style="height:48px;width:48px;object-fit:cover;border-radius:4px;" />
+							{% else %}
+								<span class="muted">No image</span>
+							{% endif %}
+						</td>
+						<td>
+							<button class="btn btn-sm btn-outline-secondary edit-product-btn"
+											data-id="{{ product.id }}"
+											data-name="{{ product.name|escapejs }}"
+											data-price="{{ product.price }}"
+											data-description="{{ product.description|escapejs }}"
+											data-edit-url="{% url 'chat:admin_products_edit' product.id %}">
+								Edit
+							</button>
+
+							<form method="post" action="{% url 'chat:admin_products_delete' product.id %}" class="d-inline delete-product-form">
+								{% csrf_token %}
+								<button type="submit" class="btn btn-sm btn-outline-danger delete-product-btn">Delete</button>
+							</form>
+						</td>
+					</tr>
+					{% endfor %}
+				{% else %}
+					<tr>
+						<td colspan="5" class="text-center">No products found.</td>
+					</tr>
+				{% endif %}
+			</tbody>
+		</table>
+	</div>
+
+	<!-- Add / Edit Modal -->
+	<div id="product-modal" class="modal" style="display:none;">
+		<div class="modal-inner card" style="max-width:600px;padding:1rem;">
+			<div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;">
+				<h3 id="modal-title">Add Product</h3>
+				<button id="close-modal" type="button" class="close">×</button>
+			</div>
+			<form id="product-form" method="post" enctype="multipart/form-data" action="{% if show_modal == 'edit' and edit_product_id %}{% url 'chat:admin_products_edit' edit_product_id %}{% else %}{% url 'chat:admin_products_add' %}{% endif %}">
+				{% csrf_token %}
+				<input type="hidden" name="product_id" id="product-id" />
+				<div class="modal-body">
+					{% if form.non_field_errors %}
+						<div class="alert alert-danger">
+							{{ form.non_field_errors }}
+						</div>
+					{% endif %}
+
+					<div class="form-group">
+						<label for="product-name">Name</label>
+						<input id="product-name" name="name" class="form-control" required value="{{ form.name.value|default_if_none:'' }}" />
+						{% if form.name.errors %}<small class="text-danger">{{ form.name.errors|join:', ' }}</small>{% endif %}
+					</div>
+
+					<div class="form-group">
+						<label for="product-price">Price</label>
+						<input id="product-price" name="price" class="form-control" required step="0.01" value="{{ form.price.value|default_if_none:'' }}" />
+						{% if form.price.errors %}<small class="text-danger">{{ form.price.errors|join:', ' }}</small>{% endif %}
+					</div>
+
+					<div class="form-group">
+						<label for="product-description">Description</label>
+						<textarea id="product-description" name="description" class="form-control" rows="3">{{ form.description.value|default_if_none:'' }}</textarea>
+						{% if form.description.errors %}<small class="text-danger">{{ form.description.errors|join:', ' }}</small>{% endif %}
+					</div>
+
+					<div class="form-group">
+						<label for="product-image">Image (optional)</label>
+						<input id="product-image" name="image" type="file" accept="image/*" class="form-control-file" />
+						{% if form.image.errors %}<small class="text-danger">{{ form.image.errors|join:', ' }}</small>{% endif %}
+						<div id="image-preview" style="margin-top:.5rem;"></div>
+					</div>
+				</div>
+				<div class="modal-footer" style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem;">
+					<button type="button" id="cancel-modal" class="btn btn-secondary">Cancel</button>
+					<button type="submit" class="btn btn-success" id="save-product">Save</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Simple modal + layout styles to improve appearance */
+.modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.45); z-index: 1200; }
+.modal-inner { background: #fff; border-radius: 8px; width: 90%; max-width: 640px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+.card { background: #fff; border-radius: 6px; }
+.btn { padding: .5rem .75rem; border-radius: 6px; cursor: pointer; }
+.btn-primary { background:#1f6feb; color:#fff; border:0 }
+.btn-secondary { background:#e2e6ea; border:0 }
+.btn-success { background:#16a34a; color:#fff; border:0 }
+.btn-outline-secondary { background:transparent; border:1px solid #cbd5e1; padding:.35rem .5rem }
+.btn-outline-danger { background:transparent; border:1px solid #f87171; padding:.35rem .5rem }
+.table td, .table th { vertical-align: middle; }
+.text-danger { color: #b91c1c; }
+#image-preview img{ height:72px; width:72px; object-fit:cover; border-radius:6px }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Minimal JS to open modal, populate fields for edit, and confirm deletes.
+(function(){
+	function qs(sel, ctx){ return (ctx||document).querySelector(sel); }
+	function qsa(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+	var modal = qs('#product-modal');
+	var openAddBtn = qs('#open-add-product');
+	var closeBtn = qs('#close-modal');
+	var cancelBtn = qs('#cancel-modal');
+	var modalTitle = qs('#modal-title');
+	var form = qs('#product-form');
+	var idInput = qs('#product-id');
+	var nameInput = qs('#product-name');
+	var priceInput = qs('#product-price');
+	var descInput = qs('#product-description');
+	var imageInput = qs('#product-image');
+	var imagePreview = qs('#image-preview');
+
+	function openModal(){ modal.style.display = 'block'; }
+	function closeModal(){ modal.style.display = 'none'; form.action = "{% url 'chat:admin_products_add' %}"; form.reset(); idInput.value = ''; modalTitle.textContent = 'Add Product'; }
+
+	openAddBtn && openAddBtn.addEventListener('click', function(){
+		form.action = "{% url 'chat:admin_products_add' %}";
+		modalTitle.textContent = 'Add Product';
+		// clear form fields
+		idInput.value = '';
+		nameInput.value = '';
+		priceInput.value = '';
+		descInput.value = '';
+		openModal();
+	});
+
+	closeBtn && closeBtn.addEventListener('click', closeModal);
+	cancelBtn && cancelBtn.addEventListener('click', closeModal);
+
+	qsa('.edit-product-btn').forEach(function(btn){
+		btn.addEventListener('click', function(e){
+			var id = this.dataset.id;
+			var name = this.dataset.name || '';
+			var price = this.dataset.price || '';
+			var description = this.dataset.description || '';
+			var editUrl = this.dataset.editUrl;
+
+			idInput.value = id;
+			nameInput.value = name;
+			priceInput.value = price;
+			descInput.value = description;
+			if(editUrl){ form.action = editUrl; }
+			modalTitle.textContent = 'Edit Product';
+			openModal();
+		});
+	});
+
+	// preview selected image in modal
+	if(imageInput){
+		imageInput.addEventListener('change', function(){
+			imagePreview.innerHTML = '';
+			var f = this.files && this.files[0];
+			if(!f) return;
+			var img = document.createElement('img');
+			img.src = URL.createObjectURL(f);
+			imagePreview.appendChild(img);
+		});
+	}
+
+	// On page load, if server instructed to show modal (validation errors), open it
+	(function(){
+		var show = '{{ show_modal|default:"" }}';
+		var editId = '{{ edit_product_id|default:"" }}';
+		if(show === 'add'){
+			form.action = "{% url 'chat:admin_products_add' %}";
+			modalTitle.textContent = 'Add Product';
+			openModal();
+		} else if(show === 'edit' && editId){
+			form.action = "{% url 'chat:admin_products_edit' 0 %}".replace('/0/', '/' + editId + '/');
+			modalTitle.textContent = 'Edit Product';
+			openModal();
+		}
+	})();
+
+	// Simple delete confirmation
+	qsa('.delete-product-form').forEach(function(f){
+		f.addEventListener('submit', function(e){
+			if(!confirm('Delete this product? This action cannot be undone.')){
+				e.preventDefault();
+			}
+		});
+	});
+})();
+</script>
+{% endblock %}
+
