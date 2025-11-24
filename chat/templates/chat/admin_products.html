@@ -1,0 +1,159 @@
+{% extends "chat/base_admin.html" %}
+{% load static %}
+
+{% block title %}Admin — Products{% endblock %}
+
+{% block content %}
+<div class="admin-page admin-products">
+	<div class="admin-header">
+		<h1>Products</h1>
+		<button id="open-add-product" class="btn btn-primary">Add Product</button>
+	</div>
+
+	<!-- Notes: views should pass a `products` iterable where each product has `id`, `name`, `price`, and `description` -->
+
+	<div class="table-responsive">
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>#</th>
+					<th>Name</th>
+					<th>Price</th>
+					<th>Description</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% if products %}
+					{% for product in products %}
+					<tr>
+						<td>{{ forloop.counter }}</td>
+						<td>{{ product.name }}</td>
+						<td>{{ product.price }}</td>
+						<td class="muted small">{{ product.description|default:"–" }}</td>
+						<td>
+							<button class="btn btn-sm btn-outline-secondary edit-product-btn"
+											data-id="{{ product.id }}"
+											data-name="{{ product.name|escapejs }}"
+											data-price="{{ product.price }}"
+											data-description="{{ product.description|escapejs }}"
+											data-edit-url="{% url 'chat:admin_products_edit' product.id %}">
+								Edit
+							</button>
+
+							<form method="post" action="{% url 'chat:admin_products_delete' product.id %}" class="d-inline delete-product-form">
+								{% csrf_token %}
+								<button type="submit" class="btn btn-sm btn-outline-danger delete-product-btn">Delete</button>
+							</form>
+						</td>
+					</tr>
+					{% endfor %}
+				{% else %}
+					<tr>
+						<td colspan="5" class="text-center">No products found.</td>
+					</tr>
+				{% endif %}
+			</tbody>
+		</table>
+	</div>
+
+	<!-- Add / Edit Modal -->
+	<div id="product-modal" class="modal" style="display:none;">
+		<div class="modal-inner">
+			<div class="modal-header">
+				<h3 id="modal-title">Add Product</h3>
+				<button id="close-modal" class="close">×</button>
+			</div>
+			<form id="product-form" method="post" enctype="multipart/form-data" action="{% url 'chat:admin_products_add' %}">
+				{% csrf_token %}
+				<input type="hidden" name="product_id" id="product-id" />
+				<div class="modal-body">
+					<div class="form-group">
+						<label for="product-name">Name</label>
+						<input id="product-name" name="name" class="form-control" required />
+					</div>
+					<div class="form-group">
+						<label for="product-price">Price</label>
+						<input id="product-price" name="price" class="form-control" required pattern="^\d+(?:\.\d{1,2})?$" />
+					</div>
+					<div class="form-group">
+						<label for="product-description">Description</label>
+						<textarea id="product-description" name="description" class="form-control" rows="3"></textarea>
+					</div>
+					<div class="form-group">
+						<label for="product-image">Image (optional)</label>
+						<input id="product-image" name="image" type="file" accept="image/*" class="form-control-file" />
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" id="cancel-modal" class="btn btn-secondary">Cancel</button>
+					<button type="submit" class="btn btn-success" id="save-product">Save</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Minimal JS to open modal, populate fields for edit, and confirm deletes.
+(function(){
+	function qs(sel, ctx){ return (ctx||document).querySelector(sel); }
+	function qsa(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+	var modal = qs('#product-modal');
+	var openAddBtn = qs('#open-add-product');
+	var closeBtn = qs('#close-modal');
+	var cancelBtn = qs('#cancel-modal');
+	var modalTitle = qs('#modal-title');
+	var form = qs('#product-form');
+	var idInput = qs('#product-id');
+	var nameInput = qs('#product-name');
+	var priceInput = qs('#product-price');
+	var descInput = qs('#product-description');
+
+	function openModal(){ modal.style.display = 'block'; }
+	function closeModal(){ modal.style.display = 'none'; form.action = "{% url 'chat:admin_products_add' %}"; form.reset(); idInput.value = ''; modalTitle.textContent = 'Add Product'; }
+
+	openAddBtn && openAddBtn.addEventListener('click', function(){
+		form.action = "{% url 'chat:admin_products_add' %}";
+		modalTitle.textContent = 'Add Product';
+		openModal();
+	});
+
+	closeBtn && closeBtn.addEventListener('click', closeModal);
+	cancelBtn && cancelBtn.addEventListener('click', closeModal);
+
+	qsa('.edit-product-btn').forEach(function(btn){
+		btn.addEventListener('click', function(e){
+			var id = this.dataset.id;
+			var name = this.dataset.name || '';
+			var price = this.dataset.price || '';
+			var description = this.dataset.description || '';
+			var editUrl = this.dataset.editUrl;
+
+			idInput.value = id;
+			nameInput.value = name;
+			priceInput.value = price;
+			descInput.value = description;
+			if(editUrl){ form.action = editUrl; }
+			modalTitle.textContent = 'Edit Product';
+			openModal();
+		});
+	});
+
+	// Simple delete confirmation
+	qsa('.delete-product-form').forEach(function(f){
+		f.addEventListener('submit', function(e){
+			if(!confirm('Delete this product? This action cannot be undone.')){
+				e.preventDefault();
+			}
+		});
+	});
+})();
+</script>
+{% endblock %}
+
