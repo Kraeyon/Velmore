@@ -146,19 +146,19 @@
     
     <!-- Filter Section -->
     <div class="card">
-        <div class="history-filters">
-            <input type="date" id="filterDate" placeholder="Filter by date">
-            <select id="filterType">
+        <form method="GET" class="history-filters">
+            <input type="date" name="date" id="filterDate" placeholder="Filter by date" value="{{ request.GET.date }}">
+            <select name="type" id="filterType">
                 <option value="">All Changes</option>
-                <option value="product">Product Changes</option>
-                <option value="order">Order Changes</option>
-                <option value="user">User Changes</option>
-                <option value="settings">Settings Changes</option>
+                <option value="Created" {% if request.GET.type == "Created" %}selected{% endif %}>Created</option>
+                <option value="Updated" {% if request.GET.type == "Updated" %}selected{% endif %}>Updated</option>
+                <option value="Deleted" {% if request.GET.type == "Deleted" %}selected{% endif %}>Deleted</option>
+                <option value="Changed" {% if request.GET.type == "Changed" %}selected{% endif %}>Changed</option>
             </select>
-            <input type="text" id="filterUser" placeholder="Filter by admin">
-            <button class="filter-btn" onclick="applyFilters()">Filter</button>
-            <button class="reset-btn" onclick="resetFilters()">Reset</button>
-        </div>
+            <input type="text" name="user" id="filterUser" placeholder="Filter by user ID" value="{{ request.GET.user }}">
+            <button type="submit" class="filter-btn">Filter</button>
+            <a href="{% url 'chat:admin_history' %}" class="reset-btn">Reset</a>
+        </form>
     </div>
     
     <!-- History Table -->
@@ -176,7 +176,20 @@
                 </tr>
             </thead>
             <tbody id="historyBody">
-                <!-- Data will be populated by JavaScript -->
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                    <td>User #{{ log.userid|default:"System" }}</td>
+                    <td><span class="badge badge-{{ log.usertype|lower }}">{{ log.actiontype|default:"Action" }}</span></td>
+                    <td>{{ log.actiontype|default:"N/A" }}</td>
+                    <td>{{ log.description|default:"No details" }}</td>
+                    <td><span class="status-success">Success</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: #999;">No history records found.</td>
+                </tr>
+                {% endfor %}
             </tbody>
         </table>
         
@@ -190,132 +203,6 @@
 </div>
 
 <script>
-    // Sample history data
-    const historyData = [
-        {
-            timestamp: '2025-01-15 10:30:00',
-            user: 'admin@velmore.com',
-            type: 'product',
-            action: 'Created',
-            details: 'New product added: Canvas Print #2024',
-            status: 'success'
-        },
-        {
-            timestamp: '2025-01-15 09:15:00',
-            user: 'super_admin',
-            type: 'order',
-            action: 'Updated',
-            details: 'Order #1042 status changed to Shipped',
-            status: 'success'
-        },
-        {
-            timestamp: '2025-01-14 16:45:00',
-            user: 'admin@velmore.com',
-            type: 'settings',
-            action: 'Changed',
-            details: 'Shipping rates updated',
-            status: 'success'
-        },
-        {
-            timestamp: '2025-01-14 14:20:00',
-            user: 'manager@velmore.com',
-            type: 'user',
-            action: 'Created',
-            details: 'New admin user added: newadmin@velmore.com',
-            status: 'success'
-        },
-        {
-            timestamp: '2025-01-14 11:30:00',
-            user: 'admin@velmore.com',
-            type: 'product',
-            action: 'Updated',
-            details: 'Product price updated: Tarpaulin - ₱500 to ₱550',
-            status: 'success'
-        }
-    ];
-
-    let currentPage = 1;
-    let filteredData = [...historyData];
-    const itemsPerPage = 10;
-
-    function loadHistory() {
-        const start = (currentPage - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        const tbody = document.getElementById('historyBody');
-        
-        if (filteredData.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #999;">No history records found.</td></tr>';
-            document.getElementById('pageInfo').textContent = 'Page 0 of 0';
-            return;
-        }
-        
-        tbody.innerHTML = filteredData.slice(start, end).map(item => `
-            <tr>
-                <td>${item.timestamp}</td>
-                <td>${item.user}</td>
-                <td><span class="badge badge-${item.type}">${item.type.charAt(0).toUpperCase() + item.type.slice(1)}</span></td>
-                <td>${item.action}</td>
-                <td>${item.details}</td>
-                <td><span class="status-${item.status}">${item.status.charAt(0).toUpperCase() + item.status.slice(1)}</span></td>
-            </tr>
-        `).join('');
-
-        const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-        document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
-    }
-
-    function applyFilters() {
-        const date = document.getElementById('filterDate').value;
-        const type = document.getElementById('filterType').value;
-        const user = document.getElementById('filterUser').value.toLowerCase();
-        
-        filteredData = historyData.filter(item => {
-            let match = true;
-            
-            if (date) {
-                match = match && item.timestamp.startsWith(date);
-            }
-            
-            if (type) {
-                match = match && item.type === type;
-            }
-            
-            if (user) {
-                match = match && item.user.toLowerCase().includes(user);
-            }
-            
-            return match;
-        });
-        
-        currentPage = 1;
-        loadHistory();
-    }
-
-    function resetFilters() {
-        document.getElementById('filterDate').value = '';
-        document.getElementById('filterType').value = '';
-        document.getElementById('filterUser').value = '';
-        filteredData = [...historyData];
-        currentPage = 1;
-        loadHistory();
-    }
-
-    function previousPage() {
-        if (currentPage > 1) {
-            currentPage--;
-            loadHistory();
-        }
-    }
-
-    function nextPage() {
-        const totalPages = Math.ceil(filteredData.length / itemsPerPage);
-        if (currentPage < totalPages) {
-            currentPage++;
-            loadHistory();
-        }
-    }
-
-    // Initialize on page load
-    document.addEventListener('DOMContentLoaded', loadHistory);
+    // Pagination is handled server-side, but we can add client-side enhancements if needed
 </script>
 {% endblock %}

@@ -27,41 +27,51 @@
     </section>
 
     <!-- Contact Form Section -->
-    <section class="contact-form-section">
-        <div class="container">
-            <div class="form-container">
-                <h2>FORM</h2>
-                
+    <section class="contact-form-section" style="background: #C1A52D;">
+        <div class="container" style="background: #C1A52D;">
+            <div class="form-container" style="background: #C1A52D;">
+                <h2 class="form-title">FORM</h2>
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }}">
-                            {{ message }}
-                        </div>
+                        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
-
-                <form method="post" class="contact-form">
+                    <form method="post" class="contact-form" enctype="multipart/form-data" style="padding: 2rem; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); background: none;">
                     {% csrf_token %}
-                    
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="text" name="full_name" placeholder="Full name*" required>
+                    <div class="main-row">
+                        <div class="form-col">
+                            <div class="form-group">
+                                <input type="text" name="full_name" placeholder="Full name*" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" name="email" placeholder="Email*" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="tel" name="phone" placeholder="Phone number*" required>
+                            </div>
+                            <div class="quantity-deadline-row">
+                                <input type="number" name="quantity" placeholder="Quantity*" required min="1">
+                                <input type="date" name="deadline" placeholder="Deadline">
+                            </div>
                         </div>
-                        
-                        <div class="form-group checkbox-group">
-                            <label class="form-label">*Products (please select/multiple):</label>
+                        <div class="form-col">
                             <div class="checkbox-list">
+                                <label class="products-label">Products (check you preference)*</label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" name="products" value="Sublimation">
                                     <span>Sublimation</span>
+                                </label>
+                                <label class="checkbox-item">
+                                    <input type="checkbox" name="products" value="Lanyard">
+                                    <span>Lanyard</span>
                                 </label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" name="products" value="Tote Bag">
                                     <span>Tote Bag</span>
                                 </label>
                                 <label class="checkbox-item">
-                                    <input type="checkbox" name="products" value="Lanyard">
-                                    <span>Lanyard</span>
+                                    <input type="checkbox" name="products" value="Tumbler">
+                                    <span>Tumbler</span>
                                 </label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" name="products" value="Mug">
@@ -69,54 +79,23 @@
                                 </label>
                                 <label class="checkbox-item">
                                     <input type="checkbox" name="products" value="Others">
-                                    <span>Others (please identify below)</span>
+                                    <span>Others (please specify below)</span>
                                 </label>
                             </div>
                         </div>
                     </div>
-
                     <div class="form-row">
-                        <div class="form-group">
-                            <input type="email" name="email" placeholder="Email*" required>
-                        </div>
+                        <textarea name="order_details" rows="5" placeholder="Type your order's specific details. Please send attachments, if any at velmore@gmail.com."></textarea>
                     </div>
-
                     <div class="form-row">
-                        <div class="form-group">
-                            <input type="tel" name="phone" placeholder="Phone number*" required>
-                        </div>
+                        <label class="upload-label">
+                           Upload Your Logo (Optional)
+                           <input type="file" name="logo" accept="image/*" style="margin-top: 0.5rem;">
+                        </label>
                     </div>
-
-                    <div class="form-row two-cols">
-                        <div class="form-group">
-                            <input type="text" name="address" placeholder="Address*" required>
-                        </div>
-                        
-                        <div class="form-group">
-                            <select name="quantity" required>
-                                <option value="">Quantity*</option>
-                                <option value="1-50">1-50 pieces</option>
-                                <option value="51-100">51-100 pieces</option>
-                                <option value="101-200">101-200 pieces</option>
-                                <option value="201-500">201-500 pieces</option>
-                                <option value="500+">500+ pieces</option>
-                            </select>
-                        </div>
+                    <div class="form-row" style="text-align:center;">
+                        <button type="submit" class="btn-submit" style="background: #fff; color: #C1A52D; font-weight: bold; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-size: 1.2rem; letter-spacing: 2px;">SUBMIT</button>
                     </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <textarea name="message" rows="5" placeholder="Tell us more to get the quality, theme and character, if any, or others@gmail.com" required></textarea>
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <input type="text" name="referral" placeholder="Where did you hear about us?">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-submit">SUBMIT</button>
                 </form>
             </div>
         </div>

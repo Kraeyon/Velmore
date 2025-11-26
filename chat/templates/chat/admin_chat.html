@@ -32,83 +32,47 @@
             <input type="text" placeholder="Search conversations..." id="chatSearch">
         </div>
         
-        <div class="conversations-list">
-            <div class="conversation-item active" data-user="juan">
-                <div class="conversation-avatar">
-                    <div class="avatar-circle">JD</div>
-                    <div class="online-indicator"></div>
-                </div>
-                <div class="conversation-info">
-                    <div class="conversation-header">
-                        <h3>Juan Dela Cruz</h3>
-                        <span class="conversation-time">2m</span>
+        <div class="conversations-list" id="conversationsList">
+            {% if conversations %}
+                {% for conv in conversations %}
+                <div class="conversation-item {% if forloop.first %}active{% endif %}" 
+                     data-user-id="{{ conv.user.id }}"
+                     data-user-name="{{ conv.user.get_full_name|default:conv.user.username }}">
+                    <div class="conversation-avatar">
+                        <div class="avatar-circle">
+                            {% if conv.user.first_name %}
+                                {{ conv.user.first_name.0 }}{% if conv.user.last_name %}{{ conv.user.last_name.0 }}{% endif %}
+                            {% else %}
+                                {{ conv.user.username.0|upper }}
+                            {% endif %}
+                        </div>
+                        {% if conv.is_online %}
+                        <div class="online-indicator"></div>
+                        {% endif %}
                     </div>
-                    <div class="conversation-preview">
-                        <p>I need help with my order...</p>
-                        <span class="unread-badge">3</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="conversation-item" data-user="maria">
-                <div class="conversation-avatar">
-                    <div class="avatar-circle">MS</div>
-                </div>
-                <div class="conversation-info">
-                    <div class="conversation-header">
-                        <h3>Maria Santos</h3>
-                        <span class="conversation-time">15m</span>
-                    </div>
-                    <div class="conversation-preview">
-                        <p>When will my sublimation order...</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="conversation-item" data-user="pedro">
-                <div class="conversation-avatar">
-                    <div class="avatar-circle">PR</div>
-                </div>
-                <div class="conversation-info">
-                    <div class="conversation-header">
-                        <h3>Pedro Reyes</h3>
-                        <span class="conversation-time">1h</span>
-                    </div>
-                    <div class="conversation-preview">
-                        <p>Thank you for the great service!</p>
+                    <div class="conversation-info">
+                        <div class="conversation-header">
+                            <h3>{{ conv.user.get_full_name|default:conv.user.username }}</h3>
+                            <span class="conversation-time">
+                                {% if conv.last_message %}
+                                    {{ conv.last_message.timestamp|timesince|truncatewords:1 }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="conversation-preview">
+                            <p>{{ conv.last_message.content|default:"No messages yet"|truncatewords:5 }}</p>
+                            {% if conv.unread_count > 0 %}
+                            <span class="unread-badge">{{ conv.unread_count }}</span>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-            </div>
-            
-            <div class="conversation-item" data-user="ana">
-                <div class="conversation-avatar">
-                    <div class="avatar-circle">AG</div>
+                {% endfor %}
+            {% else %}
+                <div style="padding: 20px; text-align: center; color: #999;">
+                    <p>No conversations yet</p>
                 </div>
-                <div class="conversation-info">
-                    <div class="conversation-header">
-                        <h3>Ana Garcia</h3>
-                        <span class="conversation-time">3h</span>
-                    </div>
-                    <div class="conversation-preview">
-                        <p>Can I get a quote for tarpaulin...</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="conversation-item" data-user="luis">
-                <div class="conversation-avatar">
-                    <div class="avatar-circle">LC</div>
-                </div>
-                <div class="conversation-info">
-                    <div class="conversation-header">
-                        <h3>Luis Cruz</h3>
-                        <span class="conversation-time">5h</span>
-                    </div>
-                    <div class="conversation-preview">
-                        <p>I received my order, looks great!</p>
-                    </div>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </div>
     
@@ -116,78 +80,50 @@
     <div class="chat-main">
         <div class="chat-header">
             <div class="chat-header-info">
-                <div class="avatar-circle">JD</div>
+                <div class="avatar-circle" id="headerAvatar">
+                    {% if conversations %}
+                        {% with conv=conversations.0 %}
+                            {% if conv.user.first_name %}
+                                {{ conv.user.first_name.0 }}{% if conv.user.last_name %}{{ conv.user.last_name.0 }}{% endif %}
+                            {% else %}
+                                {{ conv.user.username.0|upper }}
+                            {% endif %}
+                        {% endwith %}
+                    {% else %}
+                        ?
+                    {% endif %}
+                </div>
                 <div class="header-text">
-                    <h2>Juan Dela Cruz</h2>
-                    <span class="user-status online">Active now</span>
+                    <h2 id="headerName">
+                        {% if conversations %}
+                            {{ conversations.0.user.get_full_name|default:conversations.0.user.username }}
+                        {% else %}
+                            Select a conversation
+                        {% endif %}
+                    </h2>
+                    <span class="user-status online" id="headerStatus">Active now</span>
                 </div>
             </div>
-            <div class="chat-header-actions">
-                <button class="header-action-btn" title="Call">📞</button>
-                <button class="header-action-btn" title="Video Call">📹</button>
-                <button class="header-action-btn" title="Info">ℹ️</button>
-            </div>
+
         </div>
         
         <div class="chat-messages" id="chatMessages">
-            <div class="date-divider">
-                <span>November 24, 2025</span>
-            </div>
-            
-            <div class="message received">
-                <div class="message-avatar">JD</div>
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>Hi! I need help with my order #2025-001</p>
-                    </div>
-                    <span class="message-time">10:30 AM</span>
+            {% if conversations %}
+                <div style="padding: 20px; text-align: center; color: #999;">
+                    <p>Loading messages...</p>
                 </div>
-            </div>
-            
-            <div class="message received">
-                <div class="message-avatar">JD</div>
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>I placed it yesterday but haven't received any confirmation yet</p>
-                    </div>
-                    <span class="message-time">10:31 AM</span>
+            {% else %}
+                <div style="padding: 20px; text-align: center; color: #999;">
+                    <p>No conversation selected</p>
                 </div>
-            </div>
-            
-            <div class="message sent">
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>Hello Juan! Let me check that for you right away</p>
-                    </div>
-                    <span class="message-time">10:32 AM</span>
-                </div>
-            </div>
-            
-            <div class="message sent">
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>I can see your order here. It's currently being processed and you should receive a confirmation email within the next hour.</p>
-                    </div>
-                    <span class="message-time">10:33 AM</span>
-                </div>
-            </div>
-            
-            <div class="message received">
-                <div class="message-avatar">JD</div>
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>Great! Thank you so much for the quick response 😊</p>
-                    </div>
-                    <span class="message-time">10:35 AM</span>
-                </div>
-            </div>
+            {% endif %}
         </div>
         
         <div class="chat-input-area">
             <button class="attachment-btn" title="Attach file">📎</button>
             <button class="emoji-btn" title="Emoji">😊</button>
-            <input type="text" placeholder="Type a message..." class="chat-input" id="messageInput">
-            <button class="send-btn" onclick="sendMessage()">
+            <input type="text" placeholder="Type a message..." class="chat-input" id="messageInput" data-recipient-id="">
+            <button class="send-btn" id="sendBtn">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 8L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
@@ -195,11 +131,29 @@
         </div>
     </div>
     
-    <!-- Chat Info Sidebar (Optional) -->
+    <!-- Chat Info Sidebar -->
     <div class="chat-info-sidebar">
         <div class="info-header">
-            <div class="info-avatar">JD</div>
-            <h3>Juan Dela Cruz</h3>
+            <div class="info-avatar" id="infoAvatar">
+                {% if conversations %}
+                    {% with conv=conversations.0 %}
+                        {% if conv.user.first_name %}
+                            {{ conv.user.first_name.0 }}{% if conv.user.last_name %}{{ conv.user.last_name.0 }}{% endif %}
+                        {% else %}
+                            {{ conv.user.username.0|upper }}
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    ?
+                {% endif %}
+            </div>
+            <h3 id="infoName">
+                {% if conversations %}
+                    {{ conversations.0.user.get_full_name|default:conversations.0.user.username }}
+                {% else %}
+                    Select a conversation
+                {% endif %}
+            </h3>
             <p>Customer</p>
         </div>
         
@@ -207,23 +161,31 @@
             <h4>Contact Information</h4>
             <div class="info-item">
                 <span class="info-icon">📧</span>
-                <span>juan.delacruz@email.com</span>
+                <span id="infoEmail">
+                    {% if conversations %}
+                        {{ conversations.0.user.email|default:"No email" }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </span>
             </div>
             <div class="info-item">
-                <span class="info-icon">📱</span>
-                <span>+63 912 345 6789</span>
+                <span class="info-icon">👤</span>
+                <span id="infoUsername">
+                    {% if conversations %}
+                        @{{ conversations.0.user.username }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </span>
             </div>
         </div>
         
         <div class="info-section">
-            <h4>Order History</h4>
-            <div class="order-item">
-                <span>#2025-001</span>
-                <span class="order-status pending">Pending</span>
-            </div>
-            <div class="order-item">
-                <span>#2024-156</span>
-                <span class="order-status completed">Completed</span>
+            <h4>Chat Statistics</h4>
+            <div class="info-item">
+                <span class="info-icon">💬</span>
+                <span id="infoMessageCount">Loading...</span>
             </div>
         </div>
         
@@ -235,6 +197,28 @@
 </div>
 
 <script>
+let currentUserId = null;
+let currentUserName = '';
+let currentUserInitials = '';
+
+// Get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
 // Dark Mode Toggle
 function toggleDarkMode() {
     const chatContainer = document.querySelector('.chat-container');
@@ -242,7 +226,6 @@ function toggleDarkMode() {
     
     chatContainer.classList.toggle('dark-mode');
     
-    // Save preference
     if (chatContainer.classList.contains('dark-mode')) {
         localStorage.setItem('chatDarkMode', 'enabled');
         icon.textContent = '☀️';
@@ -259,7 +242,140 @@ document.addEventListener('DOMContentLoaded', function() {
         document.querySelector('.chat-container').classList.add('dark-mode');
         document.querySelector('.theme-icon').textContent = '☀️';
     }
+    
+    // Load first conversation if available
+    const firstConv = document.querySelector('.conversation-item');
+    if (firstConv) {
+        firstConv.click();
+    }
 });
+
+// Load conversation messages
+async function loadConversation(userId, userName, userInitials) {
+    currentUserId = userId;
+    currentUserName = userName;
+    currentUserInitials = userInitials;
+    
+    try {
+        const response = await fetch(`/api/chat/conversation/${userId}/`);
+        const data = await response.json();
+        
+        if (data.success) {
+            displayMessages(data.messages);
+            updateHeader(data.user);
+            document.getElementById('messageInput').dataset.recipientId = userId;
+        }
+    } catch (error) {
+        console.error('Error loading conversation:', error);
+    }
+}
+
+// Display messages
+function displayMessages(messages) {
+    const container = document.getElementById('chatMessages');
+    container.innerHTML = '';
+    
+    let lastDate = '';
+    messages.forEach(msg => {
+        // Add date divider if date changed
+        if (msg.date !== lastDate) {
+            container.innerHTML += `
+                <div class="date-divider">
+                    <span>${msg.date}</span>
+                </div>
+            `;
+            lastDate = msg.date;
+        }
+        
+        const messageClass = msg.is_admin ? 'sent' : 'received';
+        const avatarHTML = msg.is_admin ? '' : `<div class="message-avatar">${msg.user_initials}</div>`;
+        
+        container.innerHTML += `
+            <div class="message ${messageClass}">
+                ${avatarHTML}
+                <div class="message-content">
+                    <div class="message-bubble">
+                        <p>${escapeHtml(msg.content)}</p>
+                    </div>
+                    <span class="message-time">${msg.timestamp}</span>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.scrollTop = container.scrollHeight;
+    updateMessageCount(messages.length);
+}
+
+// Update chat header
+function updateHeader(user) {
+    document.getElementById('headerName').textContent = user.full_name;
+    document.getElementById('headerAvatar').textContent = user.initials;
+    
+    // Update info sidebar
+    document.getElementById('infoName').textContent = user.full_name;
+    document.getElementById('infoAvatar').textContent = user.initials;
+    document.getElementById('infoEmail').textContent = user.email || 'No email';
+    document.getElementById('infoUsername').textContent = '@' + user.username;
+}
+
+// Update message count in info sidebar
+function updateMessageCount(count) {
+    document.getElementById('infoMessageCount').textContent = `${count} messages`;
+}
+
+// Send message
+async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    const recipientId = input.dataset.recipientId;
+    
+    if (!message || !recipientId) return;
+    
+    try {
+        const response = await fetch('/api/chat/send/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({
+                content: message,
+                recipient_id: recipientId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Add message to UI
+            const container = document.getElementById('chatMessages');
+            container.innerHTML += `
+                <div class="message sent">
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <p>${escapeHtml(message)}</p>
+                        </div>
+                        <span class="message-time">${data.message.timestamp}</span>
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+        }
+    } catch (error) {
+        console.error('Error sending message:', error);
+        alert('Failed to send message. Please try again.');
+    }
+}
+
+// Escape HTML to prevent XSS
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
 
 // Switch between conversations
 document.querySelectorAll('.conversation-item').forEach(item => {
@@ -267,9 +383,11 @@ document.querySelectorAll('.conversation-item').forEach(item => {
         document.querySelectorAll('.conversation-item').forEach(i => i.classList.remove('active'));
         this.classList.add('active');
         
-        // Here you would load the conversation for the selected user
-        const userName = this.querySelector('h3').textContent;
-        document.querySelector('.chat-header h2').textContent = userName;
+        const userId = this.dataset.userId;
+        const userName = this.dataset.userName;
+        const userInitials = this.querySelector('.avatar-circle').textContent;
+        
+        loadConversation(userId, userName, userInitials);
         
         // Remove unread badge
         const badge = this.querySelector('.unread-badge');
@@ -277,32 +395,8 @@ document.querySelectorAll('.conversation-item').forEach(item => {
     });
 });
 
-// Send message
-function sendMessage() {
-    const input = document.getElementById('messageInput');
-    const message = input.value.trim();
-    
-    if (message) {
-        const messagesContainer = document.getElementById('chatMessages');
-        const now = new Date();
-        const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        
-        const messageHTML = `
-            <div class="message sent">
-                <div class="message-content">
-                    <div class="message-bubble">
-                        <p>${message}</p>
-                    </div>
-                    <span class="message-time">${time}</span>
-                </div>
-            </div>
-        `;
-        
-        messagesContainer.insertAdjacentHTML('beforeend', messageHTML);
-        input.value = '';
-        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    }
-}
+// Send button click
+document.getElementById('sendBtn')?.addEventListener('click', sendMessage);
 
 // Enter key to send
 document.getElementById('messageInput')?.addEventListener('keypress', function(e) {
@@ -321,7 +415,19 @@ document.getElementById('chatSearch')?.addEventListener('input', function(e) {
     });
 });
 
-// Auto scroll to bottom
-document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+// Auto-refresh conversations every 10 seconds
+setInterval(async function() {
+    if (currentUserId) {
+        try {
+            const response = await fetch(`/api/chat/conversation/${currentUserId}/`);
+            const data = await response.json();
+            if (data.success) {
+                displayMessages(data.messages);
+            }
+        } catch (error) {
+            console.error('Error refreshing messages:', error);
+        }
+    }
+}, 10000);
 </script>
 {% endblock %}

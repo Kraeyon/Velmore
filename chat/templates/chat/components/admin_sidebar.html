@@ -20,17 +20,14 @@
         <a href="{% url 'chat:admin_inventory' %}" class="menu-item" data-page="inventory">
             Inventory
         </a>
-        <a href="#" class="menu-item" data-page="products">
+        <a href="{% url 'chat:admin_products' %}" class="menu-item" data-page="products">
             Products
         </a>
         <a href="{% url 'chat:admin_chat' %}" class="menu-item" data-page="chat">
             Chat
         </a>
-        <a href="#" class="menu-item" data-page="history">
+        <a href="{% url 'chat:admin_history' %}" class="menu-item" data-page="history">
             History
-        </a>
-        <a href="#" class="menu-item" data-page="settings">
-            Settings
         </a>
     </nav>
     

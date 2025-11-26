@@ -1,13 +1,14 @@
 # chat/account_login.py
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
 from django.contrib import messages
-from chat.models import Message, Room
-from chat.forms import CustomUserCreationForm
+from decimal import Decimal, InvalidOperation
+from chat.models import Message, Room, Product
+from chat.forms import CustomUserCreationForm, ProductForm
 
 def homepage(request):
     """Homepage - now accessible for all users"""
@@ -74,6 +75,25 @@ def user_register(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            
+            # Create Customer record with phone and address
+            from chat.models import Customer
+            phone_number = form.cleaned_data.get('phone_number')
+            address = form.cleaned_data.get('address')
+            
+            if phone_number or address:
+                try:
+                    Customer.objects.create(
+                        firstname=user.first_name,
+                        lastname=user.last_name,
+                        email=user.email,
+                        phonenumber=phone_number,
+                        address=address
+                    )
+                except Exception as e:
+                    # If Customer creation fails, just log it but don't block registration
+                    print(f"Could not create Customer record: {e}")
+            
             login(request, user)
             messages.success(request, f'Welcome {user.first_name}! Your account has been created successfully.')
             return redirect('chat:homepage')
@@ -123,3 +143,52 @@ def admin_chat(request):
     # Add your chat logic here
     context = {}
     return render(request, 'chat/admin_chat.html', context)
+
+
+@staff_member_required
+def admin_products(request):
+    products = Product.objects.all()
+    form = ProductForm()
+    return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
+
+
+@staff_member_required
+def admin_products_add(request):
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product added successfully.')
+            return redirect('chat:admin_products')
+        else:
+            # Re-render list with errors and show modal
+            products = Product.objects.all()
+            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
+
+    return redirect('chat:admin_products')
+
+
+@staff_member_required
+def admin_products_edit(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+    if request.method == 'POST':
+        form = ProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Product updated successfully.')
+            return redirect('chat:admin_products')
+        else:
+            products = Product.objects.all()
+            # indicate which product had errors so the modal can open for that product
+            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.id})
+
+    return redirect('chat:admin_products')
+
+
+@staff_member_required
+def admin_products_delete(request, product_id):
+    product = get_object_or_404(Product, pk=product_id)
+    if request.method == 'POST':
+        product.delete()
+        messages.success(request, 'Product deleted.')
+    return redirect('chat:admin_products')
