@@ -8,10 +8,12 @@ class CustomUserCreationForm(UserCreationForm):
     first_name = forms.CharField(max_length=30, required=True, help_text='Required.')
     last_name = forms.CharField(max_length=30, required=True, help_text='Required.')
     email = forms.EmailField(max_length=254, required=True, help_text='Required. Enter a valid email address.')
+    phone_number = forms.CharField(max_length=50, required=False, help_text='Optional. Your contact number.')
+    address = forms.CharField(widget=forms.Textarea(attrs={'rows': 3}), required=False, help_text='Optional. Your address.')
 
     class Meta:
         model = User
-        fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
+        fields = ('username', 'first_name', 'last_name', 'email', 'phone_number', 'address', 'password1', 'password2')
 
 
 class ProductForm(forms.ModelForm):

@@ -225,10 +225,197 @@ def admin_orders(request):
 @staff_member_required
 def admin_chat(request):
     """Admin chat interface"""
-    # Get all customers with their latest messages
-    customers = Customer.objects.all()
+    from django.db.models import Max, Prefetch
+    
+    # Get or create admin chat room
+    admin_room, created = Room.objects.get_or_create(
+        name='Admin Support',
+        defaults={'created_by': request.user, 'description': 'Customer support chat'}
+    )
+    
+    # Get all users with their latest messages
+    users_with_messages = User.objects.filter(
+        messages__room=admin_room
+    ).annotate(
+        last_message_time=Max('messages__timestamp')
+    ).distinct().order_by('-last_message_time')
+    
+    # Get conversation data for each user
+    conversations = []
+    for user in users_with_messages:
+        last_msg = Message.objects.filter(
+            room=admin_room, 
+            user=user
+        ).order_by('-timestamp').first()
+        
+        unread_count = Message.objects.filter(
+            room=admin_room,
+            user=user,
+            is_ai_response=False
+        ).exclude(user=request.user).count()
+        
+        conversations.append({
+            'user': user,
+            'last_message': last_msg,
+            'unread_count': unread_count,
+            'is_online': True  # You can implement real online status later
+        })
     
     context = {
-        'customers': customers,
+        'conversations': conversations,
+        'room': admin_room,
     }
     return render(request, 'chat/admin_chat.html', context)
+
+
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+import json
+
+
+@staff_member_required
+@require_http_methods(["GET"])
+def get_conversation(request, user_id):
+    """Get conversation messages with a specific user"""
+    try:
+        user = get_object_or_404(User, id=user_id)
+        admin_room = Room.objects.get(name='Admin Support')
+        
+        messages_list = Message.objects.filter(
+            room=admin_room,
+            user__in=[user, request.user]
+        ).select_related('user').order_by('timestamp')
+        
+        messages_data = [{
+            'id': msg.id,
+            'content': msg.content,
+            'timestamp': msg.timestamp.strftime('%I:%M %p'),
+            'date': msg.timestamp.strftime('%B %d, %Y'),
+            'user': msg.user.username,
+            'is_admin': msg.user.is_staff,
+            'user_initials': f"{msg.user.first_name[0] if msg.user.first_name else msg.user.username[0]}{msg.user.last_name[0] if msg.user.last_name else ''}".upper()
+        } for msg in messages_list]
+        
+        return JsonResponse({
+            'success': True,
+            'messages': messages_data,
+            'user': {
+                'id': user.id,
+                'username': user.username,
+                'full_name': f"{user.first_name} {user.last_name}" if user.first_name else user.username,
+                'email': user.email,
+                'initials': f"{user.first_name[0] if user.first_name else user.username[0]}{user.last_name[0] if user.last_name else ''}".upper()
+            }
+        })
+    except Room.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Chat room not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def send_message(request):
+    """Send a message in the chat"""
+    try:
+        data = json.loads(request.body)
+        content = data.get('content', '').strip()
+        recipient_id = data.get('recipient_id')
+        
+        if not content:
+            return JsonResponse({'success': False, 'error': 'Message cannot be empty'}, status=400)
+        
+        if not recipient_id:
+            return JsonResponse({'success': False, 'error': 'Recipient not specified'}, status=400)
+        
+        # Get or create admin room
+        admin_room, created = Room.objects.get_or_create(
+            name='Admin Support',
+            defaults={'created_by': request.user, 'description': 'Customer support chat'}
+        )
+        
+        # Create message
+        message = Message.objects.create(
+            room=admin_room,
+            user=request.user,
+            content=content,
+            is_ai_response=False
+        )
+        
+        # Log the action
+        SystemLog.objects.create(
+            actiontype='Message Sent',
+            usertype='admin',
+            description=f'Admin sent message to user {recipient_id}',
+            userid=request.user.id
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'message': {
+                'id': message.id,
+                'content': message.content,
+                'timestamp': message.timestamp.strftime('%I:%M %p'),
+                'user': message.user.username,
+                'is_admin': True,
+                'user_initials': f"{request.user.first_name[0] if request.user.first_name else request.user.username[0]}{request.user.last_name[0] if request.user.last_name else ''}".upper()
+            }
+        })
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["GET"])
+def get_conversations_list(request):
+    """Get list of all conversations"""
+    try:
+        from django.db.models import Max
+        
+        admin_room = Room.objects.get(name='Admin Support')
+        
+        # Get all users who have messages in the admin room
+        users_with_messages = User.objects.filter(
+            messages__room=admin_room
+        ).exclude(
+            id=request.user.id
+        ).annotate(
+            last_message_time=Max('messages__timestamp')
+        ).distinct().order_by('-last_message_time')
+        
+        conversations = []
+        for user in users_with_messages:
+            last_msg = Message.objects.filter(
+                room=admin_room,
+                user=user
+            ).order_by('-timestamp').first()
+            
+            # Count unread messages (messages from user that admin hasn't seen)
+            unread_count = Message.objects.filter(
+                room=admin_room,
+                user=user,
+                is_ai_response=False
+            ).exclude(user=request.user).count()
+            
+            conversations.append({
+                'user_id': user.id,
+                'username': user.username,
+                'full_name': f"{user.first_name} {user.last_name}" if user.first_name else user.username,
+                'initials': f"{user.first_name[0] if user.first_name else user.username[0]}{user.last_name[0] if user.last_name else ''}".upper(),
+                'last_message': last_msg.content if last_msg else '',
+                'last_message_time': last_msg.timestamp.strftime('%I:%M %p') if last_msg else '',
+                'unread_count': unread_count,
+                'is_online': True
+            })
+        
+        return JsonResponse({
+            'success': True,
+            'conversations': conversations
+        })
+    except Room.DoesNotExist:
+        return JsonResponse({'success': True, 'conversations': []})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

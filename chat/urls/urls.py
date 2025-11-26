@@ -36,6 +36,11 @@ urlpatterns = [
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
     
+    # Chat API endpoints
+    path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),
+    path('api/chat/conversation/<int:user_id>/', admin_views.get_conversation, name='api_get_conversation'),
+    path('api/chat/send/', admin_views.send_message, name='api_send_message'),
+    
     # Keep old product routes for backward compatibility
     path('admin-dashboard/products/', account_login.admin_products, name='admin_products'),
     path('admin-dashboard/products/add/', account_login.admin_products_add, name='admin_products_add'),

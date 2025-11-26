@@ -17,6 +17,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+    overflow: hidden;
 }
 
 .chat-sidebar-header {
@@ -101,6 +102,26 @@
 .conversations-list {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+}
+
+/* Custom scrollbar for conversations list */
+.conversations-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.conversations-list::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+.conversations-list::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 3px;
+}
+
+.conversations-list::-webkit-scrollbar-thumb:hover {
+    background: #a0a0a0;
 }
 
 .conversation-item {
@@ -211,6 +232,7 @@
     flex-direction: column;
     background: white;
     height: 100%;
+    overflow: hidden;
 }
 
 .chat-header {
@@ -271,8 +293,28 @@
 .chat-messages {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px 24px;
     background: #f8f9fa;
+    min-height: 0;
+}
+
+/* Custom scrollbar for chat messages */
+.chat-messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #a0a0a0;
 }
 
 .date-divider {
@@ -426,7 +468,27 @@
     background: white;
     border-left: 1px solid #e0e0e0;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 24px;
+    height: 100%;
+}
+
+/* Custom scrollbar for info sidebar */
+.chat-info-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-info-sidebar::-webkit-scrollbar-track {
+    background: #f0f0f0;
+}
+
+.chat-info-sidebar::-webkit-scrollbar-thumb {
+    background: #c0c0c0;
+    border-radius: 3px;
+}
+
+.chat-info-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #a0a0a0;
 }
 
 .info-header {
@@ -657,6 +719,25 @@
 .chat-container.dark-mode .chat-info-sidebar {
     background: #2d2d2d;
     border-left-color: #404040;
+}
+
+/* Dark mode scrollbars */
+.chat-container.dark-mode .conversations-list::-webkit-scrollbar-track,
+.chat-container.dark-mode .chat-messages::-webkit-scrollbar-track,
+.chat-container.dark-mode .chat-info-sidebar::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+
+.chat-container.dark-mode .conversations-list::-webkit-scrollbar-thumb,
+.chat-container.dark-mode .chat-messages::-webkit-scrollbar-thumb,
+.chat-container.dark-mode .chat-info-sidebar::-webkit-scrollbar-thumb {
+    background: #555;
+}
+
+.chat-container.dark-mode .conversations-list::-webkit-scrollbar-thumb:hover,
+.chat-container.dark-mode .chat-messages::-webkit-scrollbar-thumb:hover,
+.chat-container.dark-mode .chat-info-sidebar::-webkit-scrollbar-thumb:hover {
+    background: #666;
 }
 
 .chat-container.dark-mode .info-header {

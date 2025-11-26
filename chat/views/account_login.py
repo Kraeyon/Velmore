@@ -75,6 +75,25 @@ def user_register(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            
+            # Create Customer record with phone and address
+            from chat.models import Customer
+            phone_number = form.cleaned_data.get('phone_number')
+            address = form.cleaned_data.get('address')
+            
+            if phone_number or address:
+                try:
+                    Customer.objects.create(
+                        firstname=user.first_name,
+                        lastname=user.last_name,
+                        email=user.email,
+                        phonenumber=phone_number,
+                        address=address
+                    )
+                except Exception as e:
+                    # If Customer creation fails, just log it but don't block registration
+                    print(f"Could not create Customer record: {e}")
+            
             login(request, user)
             messages.success(request, f'Welcome {user.first_name}! Your account has been created successfully.')
             return redirect('chat:homepage')
