@@ -17,6 +17,10 @@ if not exist "venv\Scripts\python.exe" (
     exit /b 1
 )
 
+echo Creating superadmin if needed...
+venv\Scripts\python.exe manage.py create_superadmin
+echo.
+
 echo Starting Django development server...
 echo Visit http://localhost:8000 in your browser
 echo Press CTRL+C to stop the server
