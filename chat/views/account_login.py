@@ -497,38 +497,42 @@ def customer_chat_send(request):
 
 def generate_ai_response(message):
     """Generate AI response based on customer message"""
+    from chat.models import ChatbotSettings
+    
+    # Get settings
+    settings = ChatbotSettings.get_settings()
     message = message.lower()
     
     # Greetings
     if any(word in message for word in ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening']):
-        return "Hello! Welcome to Velmore Arts & Printing Services! 👋 How can I help you today? We offer sublimation, tarpaulin printing, lanyards, and more!"
+        return settings.greeting_message
     
     # Pricing inquiries
     elif any(word in message for word in ['price', 'cost', 'how much', 'rate', 'pricing']):
-        return "Our prices vary depending on the product and quantity. Here are some starting prices:\n\n• Sublimation: Starting at ₱150\n• Tarpaulin: Starting at ₱500\n• Lanyards: Starting at ₱50\n• Mugs: Starting at ₱200\n\nFor exact quotes, please visit our Contact page or call us at (123) 456-7890!"
+        return f"Our prices vary depending on the product and quantity. Here are some starting prices:\n\n• Sublimation: Starting at ₱{settings.sublimation_price}\n• Tarpaulin: Starting at ₱{settings.tarpaulin_price}\n• Lanyards: Starting at ₱{settings.lanyard_price}\n• Mugs: Starting at ₱{settings.mug_price}\n\nFor exact quotes, please visit our Contact page or call us at {settings.contact_phone}!"
     
     # Product inquiries
     elif any(word in message for word in ['sublimation', 'shirt', 't-shirt', 'tshirt']):
-        return "We offer high-quality sublimation printing on various apparel! 👕\n\nOur sublimation services include:\n• T-shirts (all sizes)\n• Polo shirts\n• Jerseys\n• Custom designs\n\nPrices start at ₱150. Would you like to place an order?"
+        return f"We offer high-quality sublimation printing on various apparel! 👕\n\nOur sublimation services include:\n• T-shirts (all sizes)\n• Polo shirts\n• Jerseys\n• Custom designs\n\nPrices start at ₱{settings.sublimation_price}. Would you like to place an order?"
     
     elif any(word in message for word in ['tarpaulin', 'tarp', 'banner']):
-        return "We provide professional tarpaulin printing services! 🎨\n\nFeatures:\n• Various sizes available\n• Weather-resistant material\n• Full-color printing\n• Fast turnaround\n\nPrices start at ₱500 for 3x5 feet. Need a custom size?"
+        return f"We provide professional tarpaulin printing services! 🎨\n\nFeatures:\n• Various sizes available\n• Weather-resistant material\n• Full-color printing\n• Fast turnaround\n\nPrices start at ₱{settings.tarpaulin_price} for 3x5 feet. Need a custom size?"
     
     elif any(word in message for word in ['lanyard', 'id', 'lace']):
-        return "We create custom lanyards perfect for events and organizations! 🎫\n\nOptions:\n• Custom colors\n• Logo printing\n• Various attachments\n• Bulk discounts available\n\nStarting at ₱50 each. Minimum order: 50 pieces."
+        return f"We create custom lanyards perfect for events and organizations! 🎫\n\nOptions:\n• Custom colors\n• Logo printing\n• Various attachments\n• Bulk discounts available\n\nStarting at ₱{settings.lanyard_price} each. Minimum order: 50 pieces."
     
     elif any(word in message for word in ['mug', 'cup', 'tumbler']):
-        return "We print on mugs and tumblers! ☕\n\nAvailable products:\n• Ceramic mugs\n• Travel mugs\n• Tumblers\n• Custom designs\n\nPrices start at ₱200. Perfect for gifts or promotional items!"
+        return f"We print on mugs and tumblers! ☕\n\nAvailable products:\n• Ceramic mugs\n• Travel mugs\n• Tumblers\n• Custom designs\n\nPrices start at ₱{settings.mug_price}. Perfect for gifts or promotional items!"
     
     # Order/Delivery inquiries
     elif any(word in message for word in ['order', 'buy', 'purchase', 'get']):
-        return "To place an order:\n\n1. Visit our Contact page\n2. Fill out the order form\n3. Upload your design (if any)\n4. We'll send you a quote within 24 hours\n\nOr call us directly at (123) 456-7890! 📞"
+        return f"To place an order:\n\n1. Visit our Contact page\n2. Fill out the order form\n3. Upload your design (if any)\n4. We'll send you a quote within 24 hours\n\nOr call us directly at {settings.contact_phone}! 📞"
     
     elif any(word in message for word in ['delivery', 'shipping', 'deliver', 'ship']):
-        return "We offer delivery services! 🚚\n\n• Metro Manila: 1-2 days\n• Provincial: 3-5 days\n• Pickup available at our shop\n\nDelivery fees vary by location. Contact us for exact rates!"
+        return f"We offer delivery services! 🚚\n\n• Metro Manila: {settings.metro_delivery_days}\n• Provincial: {settings.provincial_delivery_days}\n• Pickup available at our shop\n\nDelivery fees vary by location. Contact us for exact rates!"
     
     elif any(word in message for word in ['how long', 'turnaround', 'when', 'ready', 'time']):
-        return "Our typical turnaround times:\n\n• Sublimation: 2-3 days\n• Tarpaulin: 1-2 days\n• Lanyards: 5-7 days (bulk orders)\n• Mugs: 2-3 days\n\nRush orders available for additional fee! ⚡"
+        return f"Our typical turnaround times:\n\n• Standard orders: {settings.standard_turnaround}\n• Rush orders: {settings.rush_turnaround}\n\nTimeline may vary depending on order complexity and quantity. Contact us for specific timeframes! ⚡"
     
     # Location/Contact
     elif any(word in message for word in ['location', 'address', 'where', 'find you']):
@@ -559,7 +563,7 @@ def generate_ai_response(message):
     
     # Default response
     else:
-        return "Thank you for your message! 😊\n\nI'm here to help with:\n• Product information\n• Pricing\n• Orders\n• Delivery\n• Custom designs\n\nWhat would you like to know? Or contact our team directly at (123) 456-7890 for immediate assistance!"
+        return settings.default_message.replace('{contact_phone}', settings.contact_phone)
 
 
 

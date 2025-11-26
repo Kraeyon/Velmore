@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views
+from chat.views import account_login, admin_views, chatbot_settings_view
 
 app_name = 'chat'
 
@@ -35,6 +35,7 @@ urlpatterns = [
     path('admin-dashboard/inventory/<int:product_id>/delete/', admin_views.admin_inventory_delete, name='admin_inventory_delete'),
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
+    path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
     
     # Chat API endpoints
     path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),

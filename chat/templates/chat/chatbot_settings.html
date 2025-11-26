@@ -1,0 +1,293 @@
+{% extends 'chat/base_admin.html' %}
+{% load static %}
+
+{% block title %}Chatbot Settings - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .settings-header {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #F5B800;
+    }
+    
+    .settings-header h1 {
+        margin: 0 0 10px 0;
+        color: #1a1a1a;
+        font-size: 28px;
+    }
+    
+    .settings-header p {
+        margin: 0;
+        color: #666;
+        font-size: 14px;
+    }
+    
+    .settings-section {
+        margin-bottom: 35px;
+    }
+    
+    .settings-section h2 {
+        font-size: 18px;
+        color: #1a1a1a;
+        margin: 0 0 15px 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e0e0e0;
+    }
+    
+    .settings-section p.description {
+        color: #666;
+        font-size: 13px;
+        margin: -10px 0 15px 0;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.3s;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #F5B800;
+    }
+    
+    .form-group small {
+        display: block;
+        color: #666;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .btn-container {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e0e0;
+    }
+    
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .btn-primary {
+        background: #F5B800;
+        color: #1a1a1a;
+    }
+    
+    .btn-primary:hover {
+        background: #C69320;
+        transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+    
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+    
+    .alert {
+        padding: 15px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+    
+    .alert-success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+    
+    .alert-error {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+    
+    .last-updated {
+        text-align: right;
+        color: #999;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-header">
+        <h1>⚙️ Chatbot Settings</h1>
+        <p>Configure pricing, contact information, and automated responses for the customer chatbot</p>
+    </div>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <form method="POST">
+        {% csrf_token %}
+        
+        <!-- Pricing Section -->
+        <div class="settings-section">
+            <h2>💰 Pricing Information</h2>
+            <p class="description">Set starting prices for products shown in chatbot responses</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="sublimation_price">Sublimation Price (₱)</label>
+                    <input type="number" step="0.01" id="sublimation_price" name="sublimation_price" value="{{ settings.sublimation_price }}" required>
+                    <small>Starting price for sublimation printing</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tarpaulin_price">Tarpaulin Price (₱)</label>
+                    <input type="number" step="0.01" id="tarpaulin_price" name="tarpaulin_price" value="{{ settings.tarpaulin_price }}" required>
+                    <small>Starting price for tarpaulin printing</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="lanyard_price">Lanyard Price (₱)</label>
+                    <input type="number" step="0.01" id="lanyard_price" name="lanyard_price" value="{{ settings.lanyard_price }}" required>
+                    <small>Starting price per lanyard</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="mug_price">Mug Price (₱)</label>
+                    <input type="number" step="0.01" id="mug_price" name="mug_price" value="{{ settings.mug_price }}" required>
+                    <small>Starting price for mug printing</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Information Section -->
+        <div class="settings-section">
+            <h2>📞 Contact Information</h2>
+            <p class="description">Contact details shown to customers in chatbot responses</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contact_phone">Contact Phone</label>
+                    <input type="text" id="contact_phone" name="contact_phone" value="{{ settings.contact_phone }}" required>
+                    <small>Phone number displayed to customers</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="contact_email">Contact Email (Optional)</label>
+                    <input type="email" id="contact_email" name="contact_email" value="{{ settings.contact_email|default:'' }}">
+                    <small>Email address for customer inquiries</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Custom Responses Section -->
+        <div class="settings-section">
+            <h2>💬 Chatbot Responses</h2>
+            <p class="description">Customize what the chatbot says to customers</p>
+            
+            <div class="form-group">
+                <label for="greeting_message">Greeting Message</label>
+                <textarea id="greeting_message" name="greeting_message" rows="4" required>{{ settings.greeting_message }}</textarea>
+                <small>Response when customer says "hello", "hi", etc.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="default_message">Default Message</label>
+                <textarea id="default_message" name="default_message" rows="6" required>{{ settings.default_message }}</textarea>
+                <small>Response when chatbot doesn't understand the question. Use {contact_phone} to insert phone number.</small>
+            </div>
+        </div>
+        
+        <!-- Business Information Section -->
+        <div class="settings-section">
+            <h2>🏢 Business Information</h2>
+            <p class="description">Additional business details for customers</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="business_hours">Business Hours</label>
+                    <input type="text" id="business_hours" name="business_hours" value="{{ settings.business_hours }}" required>
+                    <small>e.g., "Mon-Fri 9AM-6PM"</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="minimum_order_qty">Minimum Order Quantity</label>
+                    <input type="number" id="minimum_order_qty" name="minimum_order_qty" value="{{ settings.minimum_order_qty }}" required>
+                    <small>Minimum pieces for bulk orders</small>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="business_address">Business Address</label>
+                <textarea id="business_address" name="business_address" rows="2" required>{{ settings.business_address }}</textarea>
+                <small>Your physical business location</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="facebook_link">Facebook Page (Optional)</label>
+                <input type="url" id="facebook_link" name="facebook_link" value="{{ settings.facebook_link }}" placeholder="https://facebook.com/yourpage">
+                <small>Link to your Facebook page</small>
+            </div>
+        </div>
+        
+
+        <div class="btn-container">
+            <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            <button type="button" class="btn btn-secondary" onclick="window.close()">Cancel</button>
+        </div>
+        
+        <div class="last-updated">
+            Last updated: {{ settings.updated_at|date:"F d, Y g:i A" }}
+        </div>
+    </form>
+</div>
+{% endblock %}
