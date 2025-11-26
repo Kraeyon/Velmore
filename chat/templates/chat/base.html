@@ -27,6 +27,12 @@
                 <a href="{% url 'chat:products' %}" class="nav-link {% block nav_products %}{% endblock %}">Our Products</a>
                 <a href="{% url 'chat:contact' %}" class="nav-link {% block nav_contact %}{% endblock %}">Contact</a>
                 {% if user.is_authenticated %}
+                    {% if not user.is_staff %}
+                    <a href="{% url 'chat:cart_view' %}" class="cart-link">
+                        <span class="cart-icon">🛒</span>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </a>
+                    {% endif %}
                     <div class="user-menu">
                         <button class="user-menu-btn">
                             <span class="user-icon">👤</span>
@@ -34,6 +40,13 @@
                             <span class="dropdown-arrow">▼</span>
                         </button>
                         <div class="user-dropdown">
+                            <a href="{% url 'chat:customer_profile' %}" class="dropdown-item">
+                                <span>⚙️</span> Profile Settings
+                            </a>
+                            <a href="{% url 'chat:customer_orders' %}" class="dropdown-item">
+                                <span>📦</span> My Orders
+                            </a>
+                            <div class="dropdown-divider"></div>
                             <form method="post" action="{% url 'chat:logout' %}" style="margin: 0;">
                                 {% csrf_token %}
                                 <button type="submit" class="dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 12px 20px; display: flex; align-items: center; gap: 10px;">
@@ -188,7 +201,22 @@
             }
         }
 
-        function sendMessage() {
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function sendMessage() {
             const input = document.getElementById('chatInput');
             const messagesContainer = document.getElementById('chatMessages');
             const message = input.value.trim();
@@ -197,7 +225,7 @@
                 // Add user message
                 const userMsg = document.createElement('div');
                 userMsg.className = 'user-message';
-                userMsg.innerHTML = '<p>' + message + '</p>';
+                userMsg.innerHTML = '<p>' + escapeHtml(message) + '</p>';
                 messagesContainer.appendChild(userMsg);
                 
                 // Clear input
@@ -206,15 +234,53 @@
                 // Scroll to bottom
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 
-                // Simulate bot response
-                setTimeout(function() {
+                // Show typing indicator
+                const typingIndicator = document.createElement('div');
+                typingIndicator.className = 'bot-message typing-indicator';
+                typingIndicator.innerHTML = '<p>Typing...</p>';
+                messagesContainer.appendChild(typingIndicator);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                
+                // Send to server
+                try {
+                    const response = await fetch('/api/customer-chat/send/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: JSON.stringify({ message: message })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // Remove typing indicator
+                    typingIndicator.remove();
+                    
+                    if (data.success && data.ai_response) {
+                        // Show AI response
+                        const botMsg = document.createElement('div');
+                        botMsg.className = 'bot-message';
+                        botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
+                        messagesContainer.appendChild(botMsg);
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    }
+                } catch (error) {
+                    console.error('Error sending message:', error);
+                    typingIndicator.remove();
                     const botMsg = document.createElement('div');
                     botMsg.className = 'bot-message';
-                    botMsg.innerHTML = '<p>Thank you for your message! Our team will get back to you shortly.</p>';
+                    botMsg.innerHTML = '<p>Sorry, there was an error. Please try again or contact us at (123) 456-7890.</p>';
                     messagesContainer.appendChild(botMsg);
                     messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                }, 1000);
+                }
             }
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
         }
 
         // Allow Enter key to send message
