@@ -54,14 +54,8 @@ urlpatterns = [
     
     # Customer chat API
     path('api/customer-chat/send/', account_login.customer_chat_send, name='api_customer_chat_send'),
+    path('api/customer-chat/history/', account_login.customer_chat_history, name='api_customer_chat_history'),
     
     # Product detail
     path('product/<int:product_id>/', account_login.product_detail, name='product_detail'),
-    
-    # Shopping cart
-    path('cart/', account_login.cart_view, name='cart_view'),
-    path('cart/add/', account_login.cart_add, name='cart_add'),
-    path('cart/update/', account_login.cart_update, name='cart_update'),
-    path('cart/remove/', account_login.cart_remove, name='cart_remove'),
-    path('checkout/', account_login.checkout, name='checkout'),
 ]

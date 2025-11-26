@@ -439,10 +439,11 @@ def customer_chat_send(request):
         if not message_content:
             return JsonResponse({'success': False, 'error': 'Message cannot be empty'}, status=400)
         
-        # Get or create admin support room
+        # Get or create INDIVIDUAL room for this customer
+        room_name = f'Support - {request.user.username}'
         admin_room, created = Room.objects.get_or_create(
-            name='Admin Support',
-            defaults={'created_by': request.user, 'description': 'Customer support chat'}
+            name=room_name,
+            defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
         )
         
         # Create customer message
@@ -456,10 +457,24 @@ def customer_chat_send(request):
         # Generate AI response
         ai_response = generate_ai_response(message_content)
         
-        # Create AI response message
+        # Get or create admin user for AI responses
+        from django.contrib.auth.models import User
+        admin_user = User.objects.filter(is_staff=True).first()
+        if not admin_user:
+            # Create a system admin user if none exists
+            admin_user = User.objects.create_user(
+                username='admin',
+                email='admin@velmore.com',
+                is_staff=True,
+                is_superuser=True
+            )
+            admin_user.set_password('admin123')
+            admin_user.save()
+        
+        # Create AI response message as admin
         ai_message = Message.objects.create(
             room=admin_room,
-            user=request.user,  # Same user for continuity
+            user=admin_user,  # AI responds as admin
             content=ai_response,
             is_ai_response=True
         )
@@ -747,3 +762,38 @@ def checkout(request):
         'cart': cart,
     }
     return render(request, 'chat/checkout.html', context)
+
+
+
+@login_required
+@require_http_methods(["GET"])
+def customer_chat_history(request):
+    """Get customer's chat history - only their own conversation"""
+    try:
+        # Get THIS customer's individual room
+        room_name = f'Support - {request.user.username}'
+        customer_room = Room.objects.filter(name=room_name).first()
+        
+        if not customer_room:
+            return JsonResponse({'success': True, 'messages': []})
+        
+        # Get ALL messages in this customer's room (only their conversation)
+        messages = Message.objects.filter(
+            room=customer_room
+        ).order_by('timestamp')[:50]  # Last 50 messages
+        
+        messages_data = [{
+            'content': msg.content,
+            'timestamp': msg.timestamp.strftime('%I:%M %p'),
+            'is_admin': msg.user.is_staff or msg.is_ai_response,
+            'is_ai': msg.is_ai_response
+        } for msg in messages]
+        
+        return JsonResponse({
+            'success': True,
+            'messages': messages_data
+        })
+        
+    except Exception as e:
+        print(f"Error in customer_chat_history: {e}")  # Debug
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

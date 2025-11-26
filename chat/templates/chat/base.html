@@ -27,12 +27,6 @@
                 <a href="{% url 'chat:products' %}" class="nav-link {% block nav_products %}{% endblock %}">Our Products</a>
                 <a href="{% url 'chat:contact' %}" class="nav-link {% block nav_contact %}{% endblock %}">Contact</a>
                 {% if user.is_authenticated %}
-                    {% if not user.is_staff %}
-                    <a href="{% url 'chat:cart_view' %}" class="cart-link">
-                        <span class="cart-icon">🛒</span>
-                        <span class="cart-count" id="cartCount">0</span>
-                    </a>
-                    {% endif %}
                     <div class="user-menu">
                         <button class="user-menu-btn">
                             <span class="user-icon">👤</span>
@@ -177,11 +171,56 @@
             if (chatbot.style.display === 'none') {
                 chatbot.style.display = 'block';
                 trigger.style.display = 'none';
+                // Load chat history when opening
+                loadChatHistory();
             } else {
                 chatbot.style.display = 'none';
                 trigger.style.display = 'flex';
             }
         }
+        
+        // Load chat history
+        async function loadChatHistory() {
+            {% if user.is_authenticated %}
+            try {
+                console.log('Loading chat history...');
+                const response = await fetch('/api/customer-chat/history/');
+                const data = await response.json();
+                
+                console.log('Chat history response:', data);
+                
+                if (data.success) {
+                    const messagesContainer = document.getElementById('chatMessages');
+                    
+                    if (data.messages.length > 0) {
+                        // Clear default message
+                        messagesContainer.innerHTML = '';
+                        
+                        data.messages.forEach(msg => {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
+                            messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
+                            messagesContainer.appendChild(messageDiv);
+                        });
+                        
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        console.log('Loaded', data.messages.length, 'messages');
+                    } else {
+                        console.log('No messages in history');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+            {% endif %}
+        }
+        
+        // Load history on page load if chat is open
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if user.is_authenticated %}
+            loadChatHistory();
+            {% endif %}
+        });
 
         function toggleDarkMode() {
             const chatbot = document.getElementById('chatbot');

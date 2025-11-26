@@ -255,46 +255,44 @@ def admin_orders(request):
 
 @staff_member_required
 def admin_chat(request):
-    """Admin chat interface"""
-    from django.db.models import Max, Prefetch
+    """Admin chat interface - shows all customer support rooms"""
+    from django.db.models import Max
     
-    # Get or create admin chat room
-    admin_room, created = Room.objects.get_or_create(
-        name='Admin Support',
-        defaults={'created_by': request.user, 'description': 'Customer support chat'}
-    )
-    
-    # Get all users with their latest messages
-    users_with_messages = User.objects.filter(
-        messages__room=admin_room
+    # Get all support rooms (one per customer)
+    support_rooms = Room.objects.filter(
+        name__startswith='Support - '
     ).annotate(
         last_message_time=Max('messages__timestamp')
-    ).distinct().order_by('-last_message_time')
+    ).order_by('-last_message_time')
     
-    # Get conversation data for each user
+    # Get conversation data for each room
     conversations = []
-    for user in users_with_messages:
+    for room in support_rooms:
+        # Get the customer (room creator)
+        customer = room.created_by
+        
+        # Get last message in this room
         last_msg = Message.objects.filter(
-            room=admin_room, 
-            user=user
+            room=room
         ).order_by('-timestamp').first()
         
+        # Count unread messages (customer messages that aren't AI responses)
         unread_count = Message.objects.filter(
-            room=admin_room,
-            user=user,
+            room=room,
+            user=customer,
             is_ai_response=False
-        ).exclude(user=request.user).count()
+        ).count()
         
         conversations.append({
-            'user': user,
+            'user': customer,
             'last_message': last_msg,
             'unread_count': unread_count,
-            'is_online': True  # You can implement real online status later
+            'is_online': True,
+            'room': room
         })
     
     context = {
         'conversations': conversations,
-        'room': admin_room,
     }
     return render(request, 'chat/admin_chat.html', context)
 
@@ -311,11 +309,23 @@ def get_conversation(request, user_id):
     """Get conversation messages with a specific user"""
     try:
         user = get_object_or_404(User, id=user_id)
-        admin_room = Room.objects.get(name='Admin Support')
         
+        # Get this customer's individual room
+        room_name = f'Support - {user.username}'
+        customer_room = Room.objects.filter(name=room_name).first()
+        
+        if not customer_room:
+            return JsonResponse({'success': True, 'messages': [], 'user': {
+                'id': user.id,
+                'username': user.username,
+                'full_name': f"{user.first_name} {user.last_name}" if user.first_name else user.username,
+                'email': user.email,
+                'initials': f"{user.first_name[0] if user.first_name else user.username[0]}{user.last_name[0] if user.last_name else ''}".upper()
+            }})
+        
+        # Get ALL messages in this customer's room
         messages_list = Message.objects.filter(
-            room=admin_room,
-            user__in=[user, request.user]
+            room=customer_room
         ).select_related('user').order_by('timestamp')
         
         messages_data = [{
@@ -324,7 +334,8 @@ def get_conversation(request, user_id):
             'timestamp': msg.timestamp.strftime('%I:%M %p'),
             'date': msg.timestamp.strftime('%B %d, %Y'),
             'user': msg.user.username,
-            'is_admin': msg.user.is_staff,
+            'is_admin': msg.user.is_staff or msg.is_ai_response,
+            'is_ai': msg.is_ai_response,
             'user_initials': f"{msg.user.first_name[0] if msg.user.first_name else msg.user.username[0]}{msg.user.last_name[0] if msg.user.last_name else ''}".upper()
         } for msg in messages_list]
         
@@ -339,8 +350,6 @@ def get_conversation(request, user_id):
                 'initials': f"{user.first_name[0] if user.first_name else user.username[0]}{user.last_name[0] if user.last_name else ''}".upper()
             }
         })
-    except Room.DoesNotExist:
-        return JsonResponse({'success': False, 'error': 'Chat room not found'}, status=404)
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
