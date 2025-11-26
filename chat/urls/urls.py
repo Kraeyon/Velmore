@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login
+from chat.views import account_login, admin_views
 
 app_name = 'chat'
 
@@ -27,12 +27,18 @@ urlpatterns = [
     path('logout/', LogoutView.as_view(next_page='chat:homepage'), name='logout'),
     
     # Admin dashboard
-    path('admin-dashboard/', account_login.admin_dashboard, name='admin_dashboard'),
-    path('admin-dashboard/orders/', account_login.admin_orders, name='admin_orders'),
-    path('admin-dashboard/inventory/', account_login.admin_inventory, name='admin_inventory'),
+    path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
+    path('admin-dashboard/orders/', admin_views.admin_orders, name='admin_orders'),
+    path('admin-dashboard/inventory/', admin_views.admin_inventory, name='admin_inventory'),
+    path('admin-dashboard/inventory/add/', admin_views.admin_inventory_add, name='admin_inventory_add'),
+    path('admin-dashboard/inventory/<int:product_id>/edit/', admin_views.admin_inventory_edit, name='admin_inventory_edit'),
+    path('admin-dashboard/inventory/<int:product_id>/delete/', admin_views.admin_inventory_delete, name='admin_inventory_delete'),
+    path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
+    path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
+    
+    # Keep old product routes for backward compatibility
     path('admin-dashboard/products/', account_login.admin_products, name='admin_products'),
     path('admin-dashboard/products/add/', account_login.admin_products_add, name='admin_products_add'),
     path('admin-dashboard/products/<int:product_id>/edit/', account_login.admin_products_edit, name='admin_products_edit'),
     path('admin-dashboard/products/<int:product_id>/delete/', account_login.admin_products_delete, name='admin_products_delete'),
-    path('admin-dashboard/chat/', account_login.admin_chat, name='admin_chat'),
 ]

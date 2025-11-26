@@ -1,5 +1,8 @@
 from django.contrib import admin
-from chat.models import Room, Message, Product
+from chat.models import (
+    Room, Message, Product, Customer, 
+    InventoryProduct, Service, AdminStaff, Booking, SystemLog
+)
 
 @admin.register(Room)
 class RoomAdmin(admin.ModelAdmin):
@@ -23,3 +26,43 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ['name', 'price', 'created_at', 'updated_at']
     search_fields = ['name', 'description']
     list_filter = ['created_at']
+
+
+@admin.register(Customer)
+class CustomerAdmin(admin.ModelAdmin):
+    list_display = ['customerid', 'firstname', 'lastname', 'email', 'phonenumber']
+    search_fields = ['firstname', 'lastname', 'email']
+
+
+@admin.register(InventoryProduct)
+class InventoryProductAdmin(admin.ModelAdmin):
+    list_display = ['productid', 'prod_name', 'prod_type', 'stockquantity', 'price', 'status_display']
+    list_filter = ['prod_type', 'availability']
+    search_fields = ['prod_name', 'prod_description']
+
+
+@admin.register(Service)
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ['serviceid', 'serv_name', 'baseprice', 'isactive']
+    list_filter = ['isactive']
+    search_fields = ['serv_name', 'serv_description']
+
+
+@admin.register(AdminStaff)
+class AdminStaffAdmin(admin.ModelAdmin):
+    list_display = ['staffid', 'firstname', 'lastname', 'email', 'role']
+    search_fields = ['firstname', 'lastname', 'email']
+
+
+@admin.register(Booking)
+class BookingAdmin(admin.ModelAdmin):
+    list_display = ['bookingid', 'customer_name', 'bookingdate', 'status', 'price']
+    list_filter = ['status', 'bookingdate']
+    search_fields = ['bookingid']
+
+
+@admin.register(SystemLog)
+class SystemLogAdmin(admin.ModelAdmin):
+    list_display = ['logid', 'actiontype', 'usertype', 'timestamp', 'userid']
+    list_filter = ['actiontype', 'usertype', 'timestamp']
+    search_fields = ['description']
