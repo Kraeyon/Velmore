@@ -72,8 +72,9 @@ def products_page(request):
     }
     return render(request, 'chat/products.html', context)
 
+@login_required
 def contact_page(request):
-    """Contact page with form - accessible for all users"""
+    """Contact page with form - requires authentication"""
     if request.method == 'POST':
         from chat.models import Customer, Booking, AdminStaff, SystemLog
         from decimal import Decimal
@@ -162,6 +163,10 @@ def user_login(request):
             user = authenticate(username=username, password=password)
             if user is not None:
                 login(request, user)
+                # Redirect to next parameter if provided
+                next_url = request.GET.get('next') or request.POST.get('next')
+                if next_url:
+                    return redirect(next_url)
                 if user.is_staff:
                     return redirect('chat:admin_dashboard')
                 return redirect('chat:homepage')
@@ -201,6 +206,10 @@ def user_register(request):
             
             login(request, user)
             messages.success(request, f'Welcome {user.first_name}! Your account has been created successfully.')
+            # Redirect to next parameter if provided
+            next_url = request.GET.get('next') or request.POST.get('next')
+            if next_url:
+                return redirect(next_url)
             return redirect('chat:homepage')
         else:
             messages.error(request, 'Please correct the errors below.')
