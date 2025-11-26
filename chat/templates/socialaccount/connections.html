@@ -1,0 +1,80 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+{% load socialaccount %}
+
+{% block title %}Connected Accounts - Velmore Arts{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-main" style="max-width: 800px; margin: 0 auto;">
+        <div class="card">
+            <h1>Connected Accounts</h1>
+            <p style="color: #666; margin-bottom: 30px;">Manage your social account connections</p>
+            
+            {% if form.accounts %}
+                <div style="margin-bottom: 30px;">
+                    <h2 style="font-size: 18px; margin-bottom: 15px;">Your Connected Accounts</h2>
+                    
+                    <form method="post" action="{% url 'socialaccount_connections' %}">
+                        {% csrf_token %}
+                        
+                        {% for base_account in form.accounts %}
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 15px; background: #f9f9f9; border-radius: 8px; margin-bottom: 10px;">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    {% if base_account.get_provider.id == 'google' %}
+                                        <svg width="32" height="32" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M47.04 24.5333C47.04 22.9067 46.8933 21.44 46.5733 20H24V28.7467H37.12C36.56 31.8133 34.8267 34.3467 32.24 36.0533V41.8133H39.9733C44.4533 37.6533 47.04 31.6267 47.04 24.5333Z" fill="#4285F4"/>
+                                            <path d="M24.0007 47.4667C30.3207 47.4667 35.6007 45.2933 39.974 41.8133L32.2407 36.0533C30.134 37.4933 27.414 38.3733 24.0007 38.3733C17.894 38.3733 12.7473 34.1867 10.854 28.6667H2.90735V34.6133C7.25402 43.2533 14.9607 47.4667 24.0007 47.4667Z" fill="#34A853"/>
+                                            <path d="M10.8533 28.6667C10.3733 27.2267 10.1067 25.68 10.1067 24.0667C10.1067 22.4533 10.3733 20.9067 10.8533 19.4667V13.52H2.90667C1.17333 16.9333 0.133331 20.8 0.133331 24.0667C0.133331 27.3333 1.17333 31.2 2.90667 34.6133L10.8533 28.6667Z" fill="#FBBC05"/>
+                                            <path d="M24.0007 9.76C27.7073 9.76 31.014 11.0667 33.6273 13.5467L40.5073 6.66667C35.5873 2.37333 30.3207 0.666667 24.0007 0.666667C14.9607 0.666667 7.25402 4.88 2.90735 13.52L10.854 19.4667C12.7473 13.9467 17.894 9.76 24.0007 9.76Z" fill="#EA4335"/>
+                                        </svg>
+                                    {% endif %}
+                                    
+                                    <div>
+                                        <div style="font-weight: 600; color: #1a1a1a;">{{ base_account.get_provider.name }}</div>
+                                        <div style="font-size: 14px; color: #666;">{{ base_account.display_name }}</div>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" name="account" value="{{ base_account.id }}" 
+                                        style="padding: 8px 16px; background: #fee; color: #c33; border: 1px solid #fcc; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s;"
+                                        onmouseover="this.style.background='#fdd'"
+                                        onmouseout="this.style.background='#fee'">
+                                    Disconnect
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </form>
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 40px; background: #f9f9f9; border-radius: 8px; margin-bottom: 30px;">
+                    <p style="color: #666; margin-bottom: 20px;">You don't have any connected social accounts yet.</p>
+                </div>
+            {% endif %}
+            
+            <div>
+                <h2 style="font-size: 18px; margin-bottom: 15px;">Add a Social Account</h2>
+                
+                <a href="{% provider_login_url 'google' process='connect' %}" 
+                   style="display: flex; align-items: center; gap: 15px; padding: 15px; background: white; border: 2px solid #e0e0e0; border-radius: 8px; text-decoration: none; color: #333; font-weight: 600; transition: all 0.2s;"
+                   onmouseover="this.style.borderColor='#F5B800'"
+                   onmouseout="this.style.borderColor='#e0e0e0'">
+                    <svg width="32" height="32" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M47.04 24.5333C47.04 22.9067 46.8933 21.44 46.5733 20H24V28.7467H37.12C36.56 31.8133 34.8267 34.3467 32.24 36.0533V41.8133H39.9733C44.4533 37.6533 47.04 31.6267 47.04 24.5333Z" fill="#4285F4"/>
+                        <path d="M24.0007 47.4667C30.3207 47.4667 35.6007 45.2933 39.974 41.8133L32.2407 36.0533C30.134 37.4933 27.414 38.3733 24.0007 38.3733C17.894 38.3733 12.7473 34.1867 10.854 28.6667H2.90735V34.6133C7.25402 43.2533 14.9607 47.4667 24.0007 47.4667Z" fill="#34A853"/>
+                        <path d="M10.8533 28.6667C10.3733 27.2267 10.1067 25.68 10.1067 24.0667C10.1067 22.4533 10.3733 20.9067 10.8533 19.4667V13.52H2.90667C1.17333 16.9333 0.133331 20.8 0.133331 24.0667C0.133331 27.3333 1.17333 31.2 2.90667 34.6133L10.8533 28.6667Z" fill="#FBBC05"/>
+                        <path d="M24.0007 9.76C27.7073 9.76 31.014 11.0667 33.6273 13.5467L40.5073 6.66667C35.5873 2.37333 30.3207 0.666667 24.0007 0.666667C14.9607 0.666667 7.25402 4.88 2.90735 13.52L10.854 19.4667C12.7473 13.9467 17.894 9.76 24.0007 9.76Z" fill="#EA4335"/>
+                    </svg>
+                    <span>Connect Google Account</span>
+                </a>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <a href="{% url 'chat:customer_profile' %}" style="color: #F5B800; text-decoration: none; font-weight: 600;">
+                    ← Back to Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

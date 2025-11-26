@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views, chatbot_settings_view
+from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth
 
 app_name = 'chat'
 
@@ -25,6 +25,10 @@ urlpatterns = [
     path('login/', account_login.user_login, name='login'),
     path('register/', account_login.user_register, name='register'),
     path('logout/', LogoutView.as_view(next_page='chat:homepage'), name='logout'),
+    
+    # Google-style auth (no password)
+    path('signin/', google_style_auth.google_style_login, name='google_style_login'),
+    path('signup/', google_style_auth.google_style_signup, name='google_style_signup'),
     
     # Admin dashboard
     path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
