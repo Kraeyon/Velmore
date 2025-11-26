@@ -33,11 +33,37 @@ def admin_dashboard(request):
     else:
         total_sales_display = f"₱{total_sales:.0f}"
     
-    # Recent orders
-    recent_orders = Booking.objects.select_related('customerid').all()[:10]
+    # Recent orders with customer info
+    recent_orders = Booking.objects.select_related('customerid').order_by('-bookingdate')[:10]
     
     # Recent activity logs
-    recent_logs = SystemLog.objects.all()[:5]
+    recent_logs = SystemLog.objects.order_by('-timestamp')[:5]
+    
+    # Additional statistics
+    total_customers = Customer.objects.count()
+    low_stock_items = InventoryProduct.objects.filter(stockquantity__lt=20, stockquantity__gt=0).count()
+    out_of_stock_items = InventoryProduct.objects.filter(stockquantity=0).count()
+    
+    # Monthly sales data for chart (last 5 months)
+    monthly_sales = []
+    month_labels = []
+    for i in range(4, -1, -1):
+        month_date = today - timedelta(days=30*i)
+        month_start = month_date.replace(day=1)
+        if i == 0:
+            month_end = today
+        else:
+            next_month = month_start + timedelta(days=32)
+            month_end = next_month.replace(day=1) - timedelta(days=1)
+        
+        sales = Booking.objects.filter(
+            bookingdate__date__gte=month_start,
+            bookingdate__date__lte=month_end,
+            status='Completed'
+        ).aggregate(total=Sum('price'))['total'] or 0
+        
+        monthly_sales.append(float(sales))
+        month_labels.append(month_start.strftime('%b'))
     
     context = {
         'total_orders_today': total_orders_today,
@@ -46,6 +72,11 @@ def admin_dashboard(request):
         'total_sales': total_sales_display,
         'recent_orders': recent_orders,
         'recent_logs': recent_logs,
+        'total_customers': total_customers,
+        'low_stock_items': low_stock_items,
+        'out_of_stock_items': out_of_stock_items,
+        'monthly_sales': monthly_sales,
+        'month_labels': month_labels,
     }
     return render(request, 'chat/admin_dashboard.html', context)
 

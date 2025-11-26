@@ -10,6 +10,42 @@
         color: #F5B800;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-completed {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .activity-time {
+        font-size: 11px;
+        color: #999;
+        margin-left: 8px;
+    }
+    
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
 </style>
 {% endblock %}
 
@@ -24,22 +60,22 @@
     
     <div class="stats-grid">
         <div class="stat-card">
-            <div class="stat-number">5</div>
+            <div class="stat-number">{{ total_orders_today }}</div>
             <div class="stat-label">Total Orders Today</div>
         </div>
         
         <div class="stat-card">
-            <div class="stat-number">15</div>
+            <div class="stat-number">{{ pending_orders }}</div>
             <div class="stat-label">Pending Orders</div>
         </div>
         
         <div class="stat-card">
-            <div class="stat-number">156</div>
+            <div class="stat-number">{{ completed_orders }}</div>
             <div class="stat-label">Completed Orders</div>
         </div>
         
         <div class="stat-card">
-            <div class="stat-number">₱4.3k</div>
+            <div class="stat-number">{{ total_sales }}</div>
             <div class="stat-label">Total Sales</div>
         </div>
     </div>
@@ -52,18 +88,31 @@
                     <tr>
                         <th>Order ID</th>
                         <th>Client name</th>
-                        <th>Order type</th>
+                        <th>Status</th>
                         <th>Date</th>
+                        <th>Price</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>#2025-001</td>
-                        <td>Juan Dela Cruz</td>
-                        <td>Sublimation</td>
-                        <td>11-03-2025</td>
-                    </tr>
-                    <!-- Add more rows as needed -->
+                    {% if recent_orders %}
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.bookingid }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>
+                                <span class="status-badge status-{{ order.status|lower }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>{{ order.bookingdate|date:"m-d-Y" }}</td>
+                            <td>₱{{ order.price|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #999;">No orders yet</td>
+                        </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
@@ -71,18 +120,19 @@
         <div class="card activity-log">
             <h2>Activity Log</h2>
             <div class="activity-list">
-                <div class="activity-item">
-                    <span class="activity-dot green"></span>
-                    <span class="activity-text">Order #2025-001 has been approved.</span>
-                </div>
-                <div class="activity-item">
-                    <span class="activity-dot red"></span>
-                    <span class="activity-text">Stock for sublimation (medium, small) is low.</span>
-                </div>
-                <div class="activity-item">
-                    <span class="activity-dot blue"></span>
-                    <span class="activity-text">Customer feedback received from Juan Dela Cruz.</span>
-                </div>
+                {% if recent_logs %}
+                    {% for log in recent_logs %}
+                    <div class="activity-item">
+                        <span class="activity-dot {% if log.actiontype == 'Created' %}green{% elif log.actiontype == 'Deleted' %}red{% else %}blue{% endif %}"></span>
+                        <span class="activity-text">{{ log.description }}</span>
+                        <span class="activity-time">{{ log.timestamp|timesince }} ago</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="activity-item">
+                        <span class="activity-text" style="color: #999;">No recent activity</span>
+                    </div>
+                {% endif %}
             </div>
             
             <div class="chart-section">
@@ -149,9 +199,9 @@ if (barCanvas) {
     barCanvas.width = barCanvas.offsetWidth || 800;
     barCanvas.height = 300;
     
-    const data = [1500, 2000, 4500, 2500, 7500];
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
-    const maxValue = 10000;
+    const data = {{ monthly_sales|safe }};
+    const labels = {{ month_labels|safe }};
+    const maxValue = Math.max(...data, 1000);
     const barWidth = 80;
     const spacing = 120;
     const chartHeight = 220;
