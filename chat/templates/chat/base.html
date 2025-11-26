@@ -81,6 +81,16 @@
                 <div class="bot-message">
                     <p>Hello! How can we help you today?</p>
                 </div>
+                <div class="quick-replies-container">
+                    <p class="quick-replies-label">💡 Try asking:</p>
+                    <div class="quick-replies" id="quickReplies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What are your prices?')">💰 Pricing</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about sublimation')">👕 Sublimation</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about tarpaulin')">🎨 Tarpaulin</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('How do I place an order?')">📦 Order</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What is your contact number?')">📞 Contact</button>
+                    </div>
+                </div>
             </div>
             <div class="chatbot-input">
                 <input type="text" id="chatInput" placeholder="Write your message...">
@@ -190,7 +200,8 @@
                     const messagesContainer = document.getElementById('chatMessages');
                     
                     if (data.messages.length > 0) {
-                        // Clear default message
+                        // Clear default message but keep quick replies
+                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
                         messagesContainer.innerHTML = '';
                         
                         data.messages.forEach(msg => {
@@ -199,6 +210,11 @@
                             messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
                             messagesContainer.appendChild(messageDiv);
                         });
+                        
+                        // Re-add quick replies at the end
+                        if (quickRepliesContainer) {
+                            messagesContainer.appendChild(quickRepliesContainer);
+                        }
                         
                         messagesContainer.scrollTop = messagesContainer.scrollHeight;
                         console.log('Loaded', data.messages.length, 'messages');
@@ -258,11 +274,19 @@
             const message = input.value.trim();
             
             if (message) {
-                // Add user message
+                // Save quick replies container
+                const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                
+                // Add user message before quick replies
                 const userMsg = document.createElement('div');
                 userMsg.className = 'user-message';
                 userMsg.innerHTML = '<p>' + escapeHtml(message) + '</p>';
-                messagesContainer.appendChild(userMsg);
+                
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(userMsg, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(userMsg);
+                }
                 
                 // Clear input
                 input.value = '';
@@ -274,7 +298,12 @@
                 const typingIndicator = document.createElement('div');
                 typingIndicator.className = 'bot-message typing-indicator';
                 typingIndicator.innerHTML = '<p>Typing...</p>';
-                messagesContainer.appendChild(typingIndicator);
+                
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(typingIndicator, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(typingIndicator);
+                }
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 
                 // Send to server
@@ -298,7 +327,13 @@
                         const botMsg = document.createElement('div');
                         botMsg.className = 'bot-message';
                         botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
-                        messagesContainer.appendChild(botMsg);
+                        
+                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                        if (quickRepliesContainer) {
+                            messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                        } else {
+                            messagesContainer.appendChild(botMsg);
+                        }
                         messagesContainer.scrollTop = messagesContainer.scrollHeight;
                     }
                 } catch (error) {
@@ -307,7 +342,13 @@
                     const botMsg = document.createElement('div');
                     botMsg.className = 'bot-message';
                     botMsg.innerHTML = '<p>Sorry, there was an error. Please try again or contact us at (123) 456-7890.</p>';
-                    messagesContainer.appendChild(botMsg);
+                    
+                    const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                    if (quickRepliesContainer) {
+                        messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                    } else {
+                        messagesContainer.appendChild(botMsg);
+                    }
                     messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 }
             }
@@ -317,6 +358,13 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        // Quick reply function
+        function sendQuickReply(message) {
+            const input = document.getElementById('chatInput');
+            input.value = message;
+            sendMessage();
         }
 
         // Allow Enter key to send message
