@@ -50,9 +50,16 @@
     margin: 0 auto;
 }
 
+.product-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
 .product-card {
     text-align: center;
     transition: transform 0.3s ease;
+    cursor: pointer;
 }
 
 .product-card:hover {
@@ -88,7 +95,23 @@
     color: #F5B800;
     text-transform: uppercase;
     letter-spacing: 2px;
-    margin: 0;
+    margin: 0 0 10px 0;
+}
+
+.product-info {
+    margin-top: 15px;
+}
+
+.product-price {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 5px 0;
+}
+
+.product-stock {
+    font-size: 0.9rem;
+    margin: 5px 0;
 }
 
 /* Footer Styles for Products Page */

@@ -11,9 +11,47 @@ from chat.models import Message, Room, Product
 from chat.forms import CustomUserCreationForm, ProductForm
 
 def homepage(request):
-    """Homepage - now accessible for all users"""
-    # No redirect - show homepage with personalized nav for logged-in users
-    return render(request, 'chat/homepage.html')
+    """Homepage - shows landing page for guests, dashboard for logged-in customers"""
+    if request.user.is_authenticated:
+        # If admin, redirect to admin dashboard
+        if request.user.is_staff:
+            return redirect('chat:admin_dashboard')
+        
+        # For regular users, show customer dashboard
+        from chat.models import Customer, Booking
+        
+        # Try to find customer by email
+        customer = None
+        try:
+            customer = Customer.objects.get(email=request.user.email)
+        except Customer.DoesNotExist:
+            # Create customer record if doesn't exist
+            customer = Customer.objects.create(
+                firstname=request.user.first_name,
+                lastname=request.user.last_name,
+                email=request.user.email
+            )
+        
+        # Get customer's bookings
+        bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
+        
+        # Calculate statistics
+        total_orders = bookings.count()
+        pending_orders = bookings.filter(status='Pending').count()
+        completed_orders = bookings.filter(status='Completed').count()
+        
+        context = {
+            'customer': customer,
+            'bookings': bookings,
+            'total_orders': total_orders,
+            'pending_orders': pending_orders,
+            'completed_orders': completed_orders,
+            'show_dashboard': True,
+        }
+        return render(request, 'chat/homepage.html', context)
+    
+    # For guests, show landing page
+    return render(request, 'chat/homepage.html', {'show_dashboard': False})
 
 def about_page(request):
     """About page - accessible for all users"""
@@ -21,25 +59,92 @@ def about_page(request):
 
 def products_page(request):
     """Products page - accessible for all users"""
-    return render(request, 'chat/products.html')
+    from chat.models import InventoryProduct
+    
+    # Get all available products from inventory
+    products = InventoryProduct.objects.filter(
+        availability=True,
+        stockquantity__gt=0
+    ).order_by('prod_name')
+    
+    context = {
+        'products': products,
+    }
+    return render(request, 'chat/products.html', context)
 
 def contact_page(request):
     """Contact page with form - accessible for all users"""
     if request.method == 'POST':
-        # Get form data
-        full_name = request.POST.get('full_name')
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
-        quantity = request.POST.get('quantity')
-        products = request.POST.getlist('products')
-        message = request.POST.get('message')
-        referral = request.POST.get('referral')
+        from chat.models import Customer, Booking, AdminStaff, SystemLog
+        from decimal import Decimal
+        from django.utils import timezone
         
-        # Here you can process the form data (save to database, send email, etc.)
-        # For now, just show a success message
-        messages.success(request, 'Thank you for contacting us! We will get back to you soon.')
-        return redirect('chat:contact')
+        # Get form data
+        full_name = request.POST.get('full_name', '')
+        email = request.POST.get('email', '')
+        phone = request.POST.get('phone', '')
+        quantity = request.POST.get('quantity', '1')
+        deadline = request.POST.get('deadline', '')
+        products = request.POST.getlist('products')
+        order_details = request.POST.get('order_details', '')
+        
+        try:
+            # Split full name
+            name_parts = full_name.strip().split(' ', 1)
+            first_name = name_parts[0]
+            last_name = name_parts[1] if len(name_parts) > 1 else ''
+            
+            # Get or create customer
+            customer, created = Customer.objects.get_or_create(
+                email=email,
+                defaults={
+                    'firstname': first_name,
+                    'lastname': last_name,
+                    'phonenumber': phone
+                }
+            )
+            
+            # Get first admin staff for assignment
+            admin_staff = AdminStaff.objects.first()
+            if not admin_staff:
+                # Create default admin if none exists
+                admin_staff = AdminStaff.objects.create(
+                    firstname='Admin',
+                    lastname='User',
+                    email='admin@velmore.com',
+                    role='Manager'
+                )
+            
+            # Create booking
+            products_str = ', '.join(products) if products else 'General Inquiry'
+            description = f"Products: {products_str}\nQuantity: {quantity}\n"
+            if deadline:
+                description += f"Deadline: {deadline}\n"
+            if order_details:
+                description += f"Details: {order_details}"
+            
+            booking = Booking.objects.create(
+                customerid=customer,
+                adminid=admin_staff,
+                bookingdate=timezone.now(),
+                status='Pending',
+                price=Decimal('0.00')  # Will be updated by admin
+            )
+            
+            # Create system log
+            SystemLog.objects.create(
+                actiontype='Created',
+                usertype='customer',
+                description=f'New order inquiry from {full_name} - Order #{booking.bookingid}',
+                userid=customer.customerid
+            )
+            
+            messages.success(request, f'Thank you for your inquiry! Your order #{booking.bookingid} has been received. We will contact you soon.')
+            return redirect('chat:contact')
+            
+        except Exception as e:
+            messages.error(request, f'An error occurred. Please try again or contact us directly.')
+            print(f"Contact form error: {e}")
     
     return render(request, 'chat/contact.html')
 
@@ -192,3 +297,453 @@ def admin_products_delete(request, product_id):
         product.delete()
         messages.success(request, 'Product deleted.')
     return redirect('chat:admin_products')
+
+
+
+@login_required
+def customer_orders(request):
+    """Customer orders page"""
+    from chat.models import Customer, Booking
+    
+    # Try to find customer by email
+    customer = None
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+    except Customer.DoesNotExist:
+        # Create customer record if doesn't exist
+        customer = Customer.objects.create(
+            firstname=request.user.first_name,
+            lastname=request.user.last_name,
+            email=request.user.email
+        )
+    
+    # Get customer's bookings
+    bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
+    
+    # Calculate statistics
+    total_orders = bookings.count()
+    pending_orders = bookings.filter(status='Pending').count()
+    completed_orders = bookings.filter(status='Completed').count()
+    
+    context = {
+        'customer': customer,
+        'bookings': bookings,
+        'total_orders': total_orders,
+        'pending_orders': pending_orders,
+        'completed_orders': completed_orders,
+    }
+    return render(request, 'chat/customer_orders.html', context)
+
+
+@login_required
+def customer_profile(request):
+    """Customer profile settings"""
+    from chat.models import Customer
+    
+    # Get or create customer
+    customer, created = Customer.objects.get_or_create(
+        email=request.user.email,
+        defaults={
+            'firstname': request.user.first_name,
+            'lastname': request.user.last_name
+        }
+    )
+    
+    if request.method == 'POST':
+        # Update user info
+        request.user.first_name = request.POST.get('first_name', '')
+        request.user.last_name = request.POST.get('last_name', '')
+        request.user.email = request.POST.get('email', '')
+        request.user.save()
+        
+        # Update customer info
+        customer.firstname = request.POST.get('first_name', '')
+        customer.lastname = request.POST.get('last_name', '')
+        customer.email = request.POST.get('email', '')
+        customer.phonenumber = request.POST.get('phone', '')
+        customer.address = request.POST.get('address', '')
+        customer.save()
+        
+        messages.success(request, 'Profile updated successfully!')
+        return redirect('chat:customer_profile')
+    
+    context = {
+        'customer': customer,
+    }
+    return render(request, 'chat/customer_profile.html', context)
+
+
+@login_required
+def customer_order_detail(request, order_id):
+    """View details of a specific order"""
+    from chat.models import Customer, Booking, SystemLog
+    
+    # Get customer
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+    except Customer.DoesNotExist:
+        messages.error(request, 'Customer profile not found.')
+        return redirect('chat:homepage')
+    
+    # Get booking
+    booking = get_object_or_404(Booking, bookingid=order_id, customerid=customer)
+    
+    # Handle order cancellation
+    if request.method == 'POST' and 'cancel_order' in request.POST:
+        if booking.status == 'Pending':
+            booking.status = 'Cancelled'
+            booking.save()
+            
+            # Log the cancellation
+            SystemLog.objects.create(
+                actiontype='Updated',
+                usertype='customer',
+                description=f'Order #{booking.bookingid} cancelled by customer',
+                userid=customer.customerid
+            )
+            
+            messages.success(request, 'Order cancelled successfully.')
+            return redirect('chat:customer_order_detail', order_id=order_id)
+        else:
+            messages.error(request, 'Only pending orders can be cancelled.')
+    
+    # Get order timeline/logs
+    order_logs = SystemLog.objects.filter(
+        description__contains=f'#{booking.bookingid}'
+    ).order_by('timestamp')
+    
+    context = {
+        'booking': booking,
+        'customer': customer,
+        'order_logs': order_logs,
+    }
+    return render(request, 'chat/customer_order_detail.html', context)
+
+
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_http_methods
+import json
+
+
+@require_http_methods(["POST"])
+def customer_chat_send(request):
+    """API endpoint for customer chat widget with AI auto-response"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=401)
+    
+    try:
+        data = json.loads(request.body)
+        message_content = data.get('message', '').strip().lower()
+        
+        if not message_content:
+            return JsonResponse({'success': False, 'error': 'Message cannot be empty'}, status=400)
+        
+        # Get or create admin support room
+        admin_room, created = Room.objects.get_or_create(
+            name='Admin Support',
+            defaults={'created_by': request.user, 'description': 'Customer support chat'}
+        )
+        
+        # Create customer message
+        customer_message = Message.objects.create(
+            room=admin_room,
+            user=request.user,
+            content=data.get('message', '').strip(),
+            is_ai_response=False
+        )
+        
+        # Generate AI response
+        ai_response = generate_ai_response(message_content)
+        
+        # Create AI response message
+        ai_message = Message.objects.create(
+            room=admin_room,
+            user=request.user,  # Same user for continuity
+            content=ai_response,
+            is_ai_response=True
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'message_id': customer_message.id,
+            'timestamp': customer_message.timestamp.strftime('%I:%M %p'),
+            'ai_response': {
+                'content': ai_response,
+                'timestamp': ai_message.timestamp.strftime('%I:%M %p')
+            }
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+def generate_ai_response(message):
+    """Generate AI response based on customer message"""
+    message = message.lower()
+    
+    # Greetings
+    if any(word in message for word in ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening']):
+        return "Hello! Welcome to Velmore Arts & Printing Services! 👋 How can I help you today? We offer sublimation, tarpaulin printing, lanyards, and more!"
+    
+    # Pricing inquiries
+    elif any(word in message for word in ['price', 'cost', 'how much', 'rate', 'pricing']):
+        return "Our prices vary depending on the product and quantity. Here are some starting prices:\n\n• Sublimation: Starting at ₱150\n• Tarpaulin: Starting at ₱500\n• Lanyards: Starting at ₱50\n• Mugs: Starting at ₱200\n\nFor exact quotes, please visit our Contact page or call us at (123) 456-7890!"
+    
+    # Product inquiries
+    elif any(word in message for word in ['sublimation', 'shirt', 't-shirt', 'tshirt']):
+        return "We offer high-quality sublimation printing on various apparel! 👕\n\nOur sublimation services include:\n• T-shirts (all sizes)\n• Polo shirts\n• Jerseys\n• Custom designs\n\nPrices start at ₱150. Would you like to place an order?"
+    
+    elif any(word in message for word in ['tarpaulin', 'tarp', 'banner']):
+        return "We provide professional tarpaulin printing services! 🎨\n\nFeatures:\n• Various sizes available\n• Weather-resistant material\n• Full-color printing\n• Fast turnaround\n\nPrices start at ₱500 for 3x5 feet. Need a custom size?"
+    
+    elif any(word in message for word in ['lanyard', 'id', 'lace']):
+        return "We create custom lanyards perfect for events and organizations! 🎫\n\nOptions:\n• Custom colors\n• Logo printing\n• Various attachments\n• Bulk discounts available\n\nStarting at ₱50 each. Minimum order: 50 pieces."
+    
+    elif any(word in message for word in ['mug', 'cup', 'tumbler']):
+        return "We print on mugs and tumblers! ☕\n\nAvailable products:\n• Ceramic mugs\n• Travel mugs\n• Tumblers\n• Custom designs\n\nPrices start at ₱200. Perfect for gifts or promotional items!"
+    
+    # Order/Delivery inquiries
+    elif any(word in message for word in ['order', 'buy', 'purchase', 'get']):
+        return "To place an order:\n\n1. Visit our Contact page\n2. Fill out the order form\n3. Upload your design (if any)\n4. We'll send you a quote within 24 hours\n\nOr call us directly at (123) 456-7890! 📞"
+    
+    elif any(word in message for word in ['delivery', 'shipping', 'deliver', 'ship']):
+        return "We offer delivery services! 🚚\n\n• Metro Manila: 1-2 days\n• Provincial: 3-5 days\n• Pickup available at our shop\n\nDelivery fees vary by location. Contact us for exact rates!"
+    
+    elif any(word in message for word in ['how long', 'turnaround', 'when', 'ready', 'time']):
+        return "Our typical turnaround times:\n\n• Sublimation: 2-3 days\n• Tarpaulin: 1-2 days\n• Lanyards: 5-7 days (bulk orders)\n• Mugs: 2-3 days\n\nRush orders available for additional fee! ⚡"
+    
+    # Location/Contact
+    elif any(word in message for word in ['location', 'address', 'where', 'find you']):
+        return "📍 Visit us at:\n123 Print Street, Manila\n\n📞 Contact:\nPhone: (123) 456-7890\nEmail: info@velmorearts.com\n\n🕐 Hours:\nMon-Sat: 9AM - 6PM\nSunday: Closed"
+    
+    elif any(word in message for word in ['contact', 'call', 'phone', 'email']):
+        return "You can reach us through:\n\n📞 Phone: (123) 456-7890\n📧 Email: info@velmorearts.com\n💬 Facebook: @VelmoreArts\n\nOr visit our Contact page to send us a message!"
+    
+    # Payment
+    elif any(word in message for word in ['payment', 'pay', 'cash', 'gcash', 'bank']):
+        return "We accept multiple payment methods:\n\n💳 Cash\n💰 GCash\n🏦 Bank Transfer\n💳 Credit/Debit Cards\n\n50% down payment required for bulk orders."
+    
+    # Design/Custom
+    elif any(word in message for word in ['design', 'custom', 'logo', 'artwork']):
+        return "We can help with your designs! 🎨\n\n• Bring your own design\n• We can create one for you\n• Logo design services available\n• Free design consultation\n\nJust send us your ideas and we'll make it happen!"
+    
+    # Bulk orders
+    elif any(word in message for word in ['bulk', 'wholesale', 'many', 'quantity', 'discount']):
+        return "We offer special rates for bulk orders! 📦\n\n• Minimum 50 pieces for bulk pricing\n• Volume discounts available\n• Perfect for events, companies, schools\n• Free delivery for large orders\n\nContact us for a custom quote!"
+    
+    # Thank you
+    elif any(word in message for word in ['thank', 'thanks', 'appreciate']):
+        return "You're welcome! 😊 Is there anything else I can help you with? Feel free to ask about our products, pricing, or place an order!"
+    
+    # Goodbye
+    elif any(word in message for word in ['bye', 'goodbye', 'see you', 'later']):
+        return "Thank you for chatting with us! 👋 Have a great day! Feel free to reach out anytime. We're here to help!"
+    
+    # Default response
+    else:
+        return "Thank you for your message! 😊\n\nI'm here to help with:\n• Product information\n• Pricing\n• Orders\n• Delivery\n• Custom designs\n\nWhat would you like to know? Or contact our team directly at (123) 456-7890 for immediate assistance!"
+
+
+
+def product_detail(request, product_id):
+    """Product detail page"""
+    from chat.models import InventoryProduct
+    
+    product = get_object_or_404(InventoryProduct, productid=product_id)
+    
+    # Get related products (same category)
+    related_products = InventoryProduct.objects.filter(
+        prod_type=product.prod_type,
+        availability=True,
+        stockquantity__gt=0
+    ).exclude(productid=product_id)[:4]
+    
+    context = {
+        'product': product,
+        'related_products': related_products,
+    }
+    return render(request, 'chat/product_detail.html', context)
+
+
+
+@login_required
+def cart_view(request):
+    """Shopping cart page"""
+    from chat.models import Cart
+    
+    cart, created = Cart.objects.get_or_create(user=request.user)
+    
+    context = {
+        'cart': cart,
+    }
+    return render(request, 'chat/cart.html', context)
+
+
+@login_required
+@require_http_methods(["POST"])
+def cart_add(request):
+    """Add item to cart"""
+    from chat.models import Cart, CartItem, InventoryProduct
+    
+    try:
+        data = json.loads(request.body)
+        product_id = data.get('product_id')
+        quantity = int(data.get('quantity', 1))
+        
+        product = get_object_or_404(InventoryProduct, productid=product_id)
+        
+        # Check stock
+        if product.stockquantity < quantity:
+            return JsonResponse({
+                'success': False,
+                'error': 'Not enough stock available'
+            }, status=400)
+        
+        # Get or create cart
+        cart, created = Cart.objects.get_or_create(user=request.user)
+        
+        # Add or update cart item
+        cart_item, created = CartItem.objects.get_or_create(
+            cart=cart,
+            product=product,
+            defaults={'quantity': quantity}
+        )
+        
+        if not created:
+            cart_item.quantity += quantity
+            if cart_item.quantity > product.stockquantity:
+                return JsonResponse({
+                    'success': False,
+                    'error': 'Not enough stock available'
+                }, status=400)
+            cart_item.save()
+        
+        return JsonResponse({
+            'success': True,
+            'cart_total': cart.total_items,
+            'message': 'Product added to cart'
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def cart_update(request):
+    """Update cart item quantity"""
+    from chat.models import CartItem
+    
+    try:
+        data = json.loads(request.body)
+        item_id = data.get('item_id')
+        quantity = int(data.get('quantity', 1))
+        
+        cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
+        
+        if quantity <= 0:
+            cart_item.delete()
+            return JsonResponse({'success': True, 'message': 'Item removed'})
+        
+        if quantity > cart_item.product.stockquantity:
+            return JsonResponse({
+                'success': False,
+                'error': 'Not enough stock available'
+            }, status=400)
+        
+        cart_item.quantity = quantity
+        cart_item.save()
+        
+        return JsonResponse({
+            'success': True,
+            'subtotal': float(cart_item.subtotal),
+            'cart_total': cart_item.cart.total_price
+        })
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_http_methods(["POST"])
+def cart_remove(request):
+    """Remove item from cart"""
+    from chat.models import CartItem
+    
+    try:
+        data = json.loads(request.body)
+        item_id = data.get('item_id')
+        
+        cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
+        cart_item.delete()
+        
+        return JsonResponse({'success': True, 'message': 'Item removed from cart'})
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def checkout(request):
+    """Checkout page"""
+    from chat.models import Cart, Customer, Booking, AdminStaff, SystemLog, CartItem
+    from decimal import Decimal
+    from django.utils import timezone
+    
+    cart = get_object_or_404(Cart, user=request.user)
+    
+    if not cart.items.exists():
+        messages.error(request, 'Your cart is empty.')
+        return redirect('chat:cart_view')
+    
+    if request.method == 'POST':
+        # Get or create customer
+        customer, created = Customer.objects.get_or_create(
+            email=request.user.email,
+            defaults={
+                'firstname': request.user.first_name,
+                'lastname': request.user.last_name
+            }
+        )
+        
+        # Get admin
+        admin_staff = AdminStaff.objects.first()
+        if not admin_staff:
+            admin_staff = AdminStaff.objects.create(
+                firstname='Admin',
+                lastname='User',
+                email='admin@velmore.com',
+                role='Manager'
+            )
+        
+        # Create booking
+        booking = Booking.objects.create(
+            customerid=customer,
+            adminid=admin_staff,
+            bookingdate=timezone.now(),
+            status='Pending',
+            price=Decimal(str(cart.total_price))
+        )
+        
+        # Log the order
+        items_list = ', '.join([f"{item.quantity}x {item.product.prod_name}" for item in cart.items.all()])
+        SystemLog.objects.create(
+            actiontype='Created',
+            usertype='customer',
+            description=f'New order #{booking.bookingid} - Items: {items_list}',
+            userid=customer.customerid
+        )
+        
+        # Clear cart
+        cart.items.all().delete()
+        
+        messages.success(request, f'Order #{booking.bookingid} placed successfully!')
+        return redirect('chat:customer_order_detail', order_id=booking.bookingid)
+    
+    context = {
+        'cart': cart,
+    }
+    return render(request, 'chat/checkout.html', context)

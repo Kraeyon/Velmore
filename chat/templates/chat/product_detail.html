@@ -1,0 +1,400 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}{{ product.prod_name }} - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail-container {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+    
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        text-decoration: none;
+        margin-bottom: 30px;
+        transition: all 0.3s;
+    }
+    
+    .back-link:hover {
+        color: #F5B800;
+    }
+    
+    .product-main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        margin-bottom: 60px;
+    }
+    
+    .product-image-section {
+        background: #f8f8f8;
+        border-radius: 15px;
+        padding: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .product-image-section img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 10px;
+    }
+    
+    .product-info-section {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+    
+    .product-title {
+        font-size: 36px;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin: 0;
+    }
+    
+    .product-price {
+        font-size: 42px;
+        font-weight: 700;
+        color: #F5B800;
+    }
+    
+    .product-stock {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+    
+    .stock-available {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .stock-low {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .stock-out {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .product-description {
+        font-size: 16px;
+        line-height: 1.8;
+        color: #666;
+    }
+    
+    .product-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .meta-label {
+        font-size: 12px;
+        color: #999;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+    
+    .meta-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+    }
+    
+    .btn {
+        padding: 16px 32px;
+        border-radius: 10px;
+        border: none;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    
+    .btn-primary {
+        background: #F5B800;
+        color: #1a1a1a;
+        flex: 1;
+    }
+    
+    .btn-primary:hover {
+        background: #C69320;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 184, 0, 0.4);
+    }
+    
+    .btn-secondary {
+        background: #1a1a1a;
+        color: white;
+        flex: 1;
+    }
+    
+    .btn-secondary:hover {
+        background: #333;
+    }
+    
+    .related-products {
+        margin-top: 80px;
+    }
+    
+    .related-products h2 {
+        font-size: 32px;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+    
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+    }
+    
+    .related-card {
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.3s;
+    }
+    
+    .related-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .related-image {
+        width: 100%;
+        height: 250px;
+        background: #f8f8f8;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+    
+    .related-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .related-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+    }
+    
+    .related-price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #F5B800;
+    }
+    
+    @media (max-width: 768px) {
+        .product-main {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .product-meta {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+async function addToCart(productId) {
+    try {
+        const response = await fetch('/cart/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                product_id: productId,
+                quantity: 1
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            alert('✓ Product added to cart!');
+            // Update cart count if element exists
+            const cartCount = document.getElementById('cartCount');
+            if (cartCount) {
+                cartCount.textContent = data.cart_total;
+            }
+        } else {
+            alert('Error: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to add product to cart');
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="product-detail-container">
+    <a href="{% url 'chat:products' %}" class="back-link">
+        ← Back to Products
+    </a>
+    
+    <div class="product-main">
+        <div class="product-image-section">
+            {% if product.prod_type == 'Paper Materials' %}
+                <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
+            {% elif 'Lanyard' in product.prod_name %}
+                <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ product.prod_name }}">
+            {% elif 'Bag' in product.prod_name %}
+                <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ product.prod_name }}">
+            {% elif 'Tumbler' in product.prod_name %}
+                <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ product.prod_name }}">
+            {% elif 'Mug' in product.prod_name %}
+                <img src="{% static 'images/product-mug.jpg' %}" alt="{{ product.prod_name }}">
+            {% else %}
+                <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
+            {% endif %}
+        </div>
+        
+        <div class="product-info-section">
+            <h1 class="product-title">{{ product.prod_name }}</h1>
+            
+            <div class="product-price">₱{{ product.price|floatformat:2 }}</div>
+            
+            <div>
+                {% if product.stockquantity > 20 %}
+                    <span class="product-stock stock-available">✓ In Stock</span>
+                {% elif product.stockquantity > 0 %}
+                    <span class="product-stock stock-low">⚠ Low Stock ({{ product.stockquantity }} left)</span>
+                {% else %}
+                    <span class="product-stock stock-out">✗ Out of Stock</span>
+                {% endif %}
+            </div>
+            
+            <div class="product-description">
+                {{ product.prod_description|default:"High-quality printing product from Velmore Arts. Contact us for custom designs and bulk orders." }}
+            </div>
+            
+            <div class="product-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Category</span>
+                    <span class="meta-value">{{ product.prod_type|default:"General" }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Product ID</span>
+                    <span class="meta-value">#{{ product.productid }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Availability</span>
+                    <span class="meta-value">{{ product.availability|yesno:"Available,Not Available" }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Stock</span>
+                    <span class="meta-value">{{ product.stockquantity }} units</span>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                {% if user.is_authenticated and not user.is_staff %}
+                    {% if product.stockquantity > 0 %}
+                    <button onclick="addToCart({{ product.productid }})" class="btn btn-primary">
+                        🛒 Add to Cart
+                    </button>
+                    {% else %}
+                    <button class="btn btn-primary" disabled style="opacity: 0.5; cursor: not-allowed;">
+                        Out of Stock
+                    </button>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'chat:contact' %}" class="btn btn-primary">
+                        📞 Order Now
+                    </a>
+                {% endif %}
+                <a href="{% url 'chat:contact' %}" class="btn btn-secondary">
+                    💬 Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    {% if related_products %}
+    <div class="related-products">
+        <h2>Related Products</h2>
+        <div class="related-grid">
+            {% for related in related_products %}
+            <a href="{% url 'chat:product_detail' related.productid %}" class="related-card">
+                <div class="related-image">
+                    {% if related.prod_type == 'Paper Materials' %}
+                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ related.prod_name }}">
+                    {% elif 'Lanyard' in related.prod_name %}
+                        <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ related.prod_name }}">
+                    {% elif 'Bag' in related.prod_name %}
+                        <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ related.prod_name }}">
+                    {% elif 'Tumbler' in related.prod_name %}
+                        <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ related.prod_name }}">
+                    {% elif 'Mug' in related.prod_name %}
+                        <img src="{% static 'images/product-mug.jpg' %}" alt="{{ related.prod_name }}">
+                    {% else %}
+                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ related.prod_name }}">
+                    {% endif %}
+                </div>
+                <div class="related-name">{{ related.prod_name }}</div>
+                <div class="related-price">₱{{ related.price|floatformat:2 }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

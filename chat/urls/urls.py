@@ -46,4 +46,22 @@ urlpatterns = [
     path('admin-dashboard/products/add/', account_login.admin_products_add, name='admin_products_add'),
     path('admin-dashboard/products/<int:product_id>/edit/', account_login.admin_products_edit, name='admin_products_edit'),
     path('admin-dashboard/products/<int:product_id>/delete/', account_login.admin_products_delete, name='admin_products_delete'),
+    
+    # Customer pages
+    path('my-orders/', account_login.customer_orders, name='customer_orders'),
+    path('my-orders/<int:order_id>/', account_login.customer_order_detail, name='customer_order_detail'),
+    path('profile/', account_login.customer_profile, name='customer_profile'),
+    
+    # Customer chat API
+    path('api/customer-chat/send/', account_login.customer_chat_send, name='api_customer_chat_send'),
+    
+    # Product detail
+    path('product/<int:product_id>/', account_login.product_detail, name='product_detail'),
+    
+    # Shopping cart
+    path('cart/', account_login.cart_view, name='cart_view'),
+    path('cart/add/', account_login.cart_add, name='cart_add'),
+    path('cart/update/', account_login.cart_update, name='cart_update'),
+    path('cart/remove/', account_login.cart_remove, name='cart_remove'),
+    path('checkout/', account_login.checkout, name='checkout'),
 ]

@@ -23,47 +23,49 @@
     <!-- Products Grid -->
     <section class="products-section">
         <div class="container">
-            <div class="products-grid">
-                <!-- Sublimation -->
-                <div class="product-card">
-                    <div class="product-image">
-                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="Sublimation">
-                    </div>
-                    <h3 class="product-name">SUBLIMATION</h3>
+            {% if products %}
+                <div class="products-grid">
+                    {% for product in products %}
+                    <a href="{% url 'chat:product_detail' product.productid %}" class="product-card-link">
+                        <div class="product-card">
+                            <div class="product-image">
+                                {% if product.prod_type == 'Paper Materials' %}
+                                    <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
+                                {% elif 'Lanyard' in product.prod_name %}
+                                    <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ product.prod_name }}">
+                                {% elif 'Bag' in product.prod_name %}
+                                    <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ product.prod_name }}">
+                                {% elif 'Tumbler' in product.prod_name %}
+                                    <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ product.prod_name }}">
+                                {% elif 'Mug' in product.prod_name %}
+                                    <img src="{% static 'images/product-mug.jpg' %}" alt="{{ product.prod_name }}">
+                                {% else %}
+                                    <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
+                                {% endif %}
+                            </div>
+                            <h3 class="product-name">{{ product.prod_name|upper }}</h3>
+                            <div class="product-info">
+                                <p class="product-price">₱{{ product.price|floatformat:2 }}</p>
+                                <p class="product-stock">
+                                    {% if product.stockquantity > 20 %}
+                                        <span style="color: #4CAF50;">In Stock</span>
+                                    {% elif product.stockquantity > 0 %}
+                                        <span style="color: #FF9800;">Low Stock ({{ product.stockquantity }})</span>
+                                    {% else %}
+                                        <span style="color: #F44336;">Out of Stock</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
                 </div>
-
-                <!-- Lanyard -->
-                <div class="product-card">
-                    <div class="product-image">
-                        <img src="{% static 'images/product-lanyard.jpg' %}" alt="Lanyard">
-                    </div>
-                    <h3 class="product-name">LANYARD</h3>
+            {% else %}
+                <div style="text-align: center; padding: 60px 20px;">
+                    <h3>No products available at the moment</h3>
+                    <p>Please check back later or <a href="{% url 'chat:contact' %}">contact us</a> for inquiries.</p>
                 </div>
-
-                <!-- Tote Bag -->
-                <div class="product-card">
-                    <div class="product-image">
-                        <img src="{% static 'images/product-totebag.jpg' %}" alt="Tote Bag">
-                    </div>
-                    <h3 class="product-name">TOTE BAG</h3>
-                </div>
-
-                <!-- Tumbler -->
-                <div class="product-card">
-                    <div class="product-image">
-                        <img src="{% static 'images/product-tumbler.jpg' %}" alt="Tumbler">
-                    </div>
-                    <h3 class="product-name">TUMBLER</h3>
-                </div>
-
-                <!-- Mug -->
-                <div class="product-card">
-                    <div class="product-image">
-                        <img src="{% static 'images/product-mug.jpg' %}" alt="Mug">
-                    </div>
-                    <h3 class="product-name">MUG</h3>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </section>
 
