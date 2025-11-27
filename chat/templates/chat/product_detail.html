@@ -233,55 +233,6 @@
 </style>
 {% endblock %}
 
-{% block extra_js %}
-<script>
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-
-async function addToCart(productId) {
-    try {
-        const response = await fetch('/cart/add/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken')
-            },
-            body: JSON.stringify({
-                product_id: productId,
-                quantity: 1
-            })
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            alert('✓ Product added to cart!');
-            // Update cart count if element exists
-            const cartCount = document.getElementById('cartCount');
-            if (cartCount) {
-                cartCount.textContent = data.cart_total;
-            }
-        } else {
-            alert('Error: ' + data.error);
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Failed to add product to cart');
-    }
-}
-</script>
 {% endblock %}
 
 {% block content %}
@@ -346,21 +297,9 @@ async function addToCart(productId) {
             </div>
             
             <div class="action-buttons">
-                {% if user.is_authenticated and not user.is_staff %}
-                    {% if product.stockquantity > 0 %}
-                    <button onclick="addToCart({{ product.productid }})" class="btn btn-primary">
-                        🛒 Add to Cart
-                    </button>
-                    {% else %}
-                    <button class="btn btn-primary" disabled style="opacity: 0.5; cursor: not-allowed;">
-                        Out of Stock
-                    </button>
-                    {% endif %}
-                {% else %}
-                    <a href="{% url 'chat:contact' %}" class="btn btn-primary">
-                        📞 Order Now
-                    </a>
-                {% endif %}
+                <a href="{% url 'chat:contact' %}" class="btn btn-primary">
+                    📞 Order Now
+                </a>
                 <a href="{% url 'chat:contact' %}" class="btn btn-secondary">
                     💬 Contact Us
                 </a>

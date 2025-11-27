@@ -120,14 +120,41 @@
         </div>
         
         <div class="chat-input-area">
-            <button class="attachment-btn" title="Attach file">📎</button>
-            <button class="emoji-btn" title="Emoji">😊</button>
+            <input type="file" id="fileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx" onchange="handleFileSelect(event)">
+            <button class="attachment-btn" title="Attach file" onclick="document.getElementById('fileInput').click()">📎</button>
+            <button class="emoji-btn" title="Emoji" onclick="toggleEmojiPicker()">😊</button>
             <input type="text" placeholder="Type a message..." class="chat-input" id="messageInput" data-recipient-id="">
             <button class="send-btn" id="sendBtn">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                     <path d="M22 2L11 13M22 2L15 22L11 13M22 2L2 8L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </button>
+        </div>
+        
+        <!-- Emoji Picker -->
+        <div id="emojiPicker" style="display: none; position: absolute; bottom: 80px; left: 60px; background: white; border: 1px solid #ddd; border-radius: 12px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 1000; max-width: 320px;">
+            <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; max-height: 200px; overflow-y: auto;">
+                <button onclick="insertEmoji('😊')" class="emoji-item">😊</button>
+                <button onclick="insertEmoji('😂')" class="emoji-item">😂</button>
+                <button onclick="insertEmoji('❤️')" class="emoji-item">❤️</button>
+                <button onclick="insertEmoji('👍')" class="emoji-item">👍</button>
+                <button onclick="insertEmoji('👋')" class="emoji-item">👋</button>
+                <button onclick="insertEmoji('🙏')" class="emoji-item">🙏</button>
+                <button onclick="insertEmoji('✅')" class="emoji-item">✅</button>
+                <button onclick="insertEmoji('❌')" class="emoji-item">❌</button>
+                <button onclick="insertEmoji('💯')" class="emoji-item">💯</button>
+                <button onclick="insertEmoji('🎉')" class="emoji-item">🎉</button>
+                <button onclick="insertEmoji('🔥')" class="emoji-item">🔥</button>
+                <button onclick="insertEmoji('⭐')" class="emoji-item">⭐</button>
+                <button onclick="insertEmoji('💰')" class="emoji-item">💰</button>
+                <button onclick="insertEmoji('📦')" class="emoji-item">📦</button>
+                <button onclick="insertEmoji('🚚')" class="emoji-item">🚚</button>
+                <button onclick="insertEmoji('📞')" class="emoji-item">📞</button>
+                <button onclick="insertEmoji('📧')" class="emoji-item">📧</button>
+                <button onclick="insertEmoji('⏰')" class="emoji-item">⏰</button>
+                <button onclick="insertEmoji('📅')" class="emoji-item">📅</button>
+                <button onclick="insertEmoji('✨')" class="emoji-item">✨</button>
+            </div>
         </div>
     </div>
     
@@ -187,6 +214,16 @@
                 <span class="info-icon">💬</span>
                 <span id="infoMessageCount">Loading...</span>
             </div>
+        </div>
+        
+        <div class="info-section">
+            <h4>Quick Actions</h4>
+            <button onclick="showPriceModal()" class="quick-action-btn">
+                💰 Set Price Quote
+            </button>
+            <button onclick="window.open('{% url 'chat:chatbot_settings' %}', '_blank')" class="quick-action-btn settings-btn">
+                ⚙️ Chatbot Settings
+            </button>
         </div>
         
         <div class="info-section">
@@ -429,5 +466,310 @@ setInterval(async function() {
         }
     }
 }, 10000);
+
+// Emoji Picker Functions
+function toggleEmojiPicker() {
+    const picker = document.getElementById('emojiPicker');
+    picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+}
+
+function insertEmoji(emoji) {
+    const input = document.getElementById('messageInput');
+    input.value += emoji;
+    input.focus();
+    toggleEmojiPicker();
+}
+
+// Close emoji picker when clicking outside
+document.addEventListener('click', function(e) {
+    const picker = document.getElementById('emojiPicker');
+    const emojiBtn = document.querySelector('.emoji-btn');
+    if (picker && !picker.contains(e.target) && e.target !== emojiBtn) {
+        picker.style.display = 'none';
+    }
+});
+
+// Price Quote Modal Functions
+function showPriceModal() {
+    if (!currentUserId) {
+        alert('Please select a customer first');
+        return;
+    }
+    document.getElementById('priceModal').style.display = 'flex';
+}
+
+function closePriceModal() {
+    document.getElementById('priceModal').style.display = 'none';
+    document.getElementById('priceForm').reset();
+    document.getElementById('priceMessage').value = '';
+}
+
+function updatePriceMessage() {
+    const product = document.getElementById('priceProduct').value;
+    const quantity = document.getElementById('priceQuantity').value;
+    const amount = document.getElementById('priceAmount').value;
+    
+    if (product && quantity && amount) {
+        const total = (parseFloat(amount) * parseInt(quantity)).toFixed(2);
+        const message = `📋 PRICE QUOTE\n\nProduct: ${product}\nQuantity: ${quantity}\nPrice: ₱${parseFloat(amount).toFixed(2)}\n\nTotal: ₱${total}\n\nPlease confirm if you'd like to proceed with this order.`;
+        document.getElementById('priceMessage').value = message;
+    }
+}
+
+async function sendPriceQuote(event) {
+    event.preventDefault();
+    
+    const message = document.getElementById('priceMessage').value.trim();
+    
+    if (!message) {
+        alert('Please enter a message');
+        return;
+    }
+    
+    const recipientId = document.getElementById('messageInput').dataset.recipientId;
+    
+    if (!recipientId) {
+        alert('Please select a customer first');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/chat/send/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify({
+                content: message,
+                recipient_id: recipientId
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Add message to UI
+            const container = document.getElementById('chatMessages');
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            
+            container.innerHTML += `
+                <div class="message sent">
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <p style="white-space: pre-line;">${escapeHtml(message)}</p>
+                        </div>
+                        <span class="message-time">${time}</span>
+                    </div>
+                </div>
+            `;
+            
+            container.scrollTop = container.scrollHeight;
+            
+            // Show success feedback and close modal after 2 seconds
+            const modal = document.getElementById('priceModal');
+            const modalContent = modal.querySelector('div');
+            const originalContent = modalContent.innerHTML;
+            
+            modalContent.innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">✅</div>
+                    <h3 style="margin: 0 0 10px 0; color: #28a745;">Quote Sent Successfully!</h3>
+                    <p style="color: #666; margin: 0;">Closing...</p>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                modalContent.innerHTML = originalContent;
+                closePriceModal();
+            }, 2000);
+        } else {
+            alert('Failed to send quote: ' + data.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to send quote. Please try again.');
+    }
+}
+
+// File Attachment Functions
+let selectedFile = null;
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        selectedFile = file;
+        
+        // Show file preview
+        const inputArea = document.querySelector('.chat-input-area');
+        let preview = document.getElementById('filePreview');
+        
+        if (!preview) {
+            preview = document.createElement('div');
+            preview.id = 'filePreview';
+            preview.className = 'file-preview';
+            inputArea.insertBefore(preview, inputArea.firstChild);
+        }
+        
+        const fileIcon = file.type.startsWith('image/') ? '🖼️' : '📄';
+        preview.innerHTML = `
+            ${fileIcon} ${file.name} (${(file.size / 1024).toFixed(1)} KB)
+            <button onclick="clearFile()">✕</button>
+        `;
+    }
+}
+
+function clearFile() {
+    selectedFile = null;
+    const preview = document.getElementById('filePreview');
+    if (preview) preview.remove();
+    document.getElementById('fileInput').value = '';
+}
 </script>
+
+<!-- Price Quote Modal -->
+<div id="priceModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+    <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+        <h3 style="margin: 0 0 20px 0; color: #1a1a1a;">Set Price Quote</h3>
+        <form id="priceForm" onsubmit="sendPriceQuote(event)">
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Product/Service</label>
+                <input type="text" id="priceProduct" placeholder="e.g., Sublimation T-shirt" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" oninput="updatePriceMessage()">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Quantity</label>
+                <input type="number" id="priceQuantity" placeholder="e.g., 50" min="1" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" oninput="updatePriceMessage()">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Price (₱)</label>
+                <input type="number" id="priceAmount" placeholder="e.g., 5000" min="0" step="0.01" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px;" oninput="updatePriceMessage()">
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Message (Edit as needed)</label>
+                <textarea id="priceMessage" rows="8" placeholder="Fill in the fields above to generate a quote message, or type your own custom message here..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; font-family: inherit; resize: vertical;" required></textarea>
+                <small style="color: #666; font-size: 12px;">You can edit this message before sending</small>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="closePriceModal()" style="flex: 1; padding: 12px; background: #6c757d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px;">Cancel</button>
+                <button type="submit" style="flex: 1; padding: 12px; background: #F5B800; color: #1a1a1a; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px;">Send Quote</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.quick-action-btn {
+    width: 100%;
+    padding: 12px;
+    background: #F5B800;
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.quick-action-btn:hover {
+    background: #C69320;
+    transform: translateY(-2px);
+}
+
+.quick-action-btn.settings-btn {
+    background: #6c757d;
+    color: white;
+    margin-top: 10px;
+}
+
+.quick-action-btn.settings-btn:hover {
+    background: #5a6268;
+}
+
+.emoji-item {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    padding: 0;
+}
+
+.emoji-item:hover {
+    background: #f0f0f0;
+    transform: scale(1.2);
+}
+
+.file-preview {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f0f0f0;
+    border-radius: 6px;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.file-preview button {
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+#emojiPicker {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.dark-mode #emojiPicker {
+    background: #2a2a2a;
+    border-color: #444;
+}
+
+.dark-mode .emoji-item:hover {
+    background: #3a3a3a;
+}
+
+.dark-mode #priceModal > div {
+    background: #2a2a2a !important;
+    color: white;
+}
+
+.dark-mode #priceModal input,
+.dark-mode #priceModal textarea {
+    background: #1a1a1a;
+    color: white;
+    border-color: #444;
+}
+
+.dark-mode #priceModal label {
+    color: #ddd !important;
+}
+
+.dark-mode #priceModal h3 {
+    color: white !important;
+}
+
+.dark-mode #priceModal small {
+    color: #999 !important;
+}
+</style>
+
 {% endblock %}
+

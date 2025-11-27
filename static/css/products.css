@@ -96,6 +96,11 @@
     text-transform: uppercase;
     letter-spacing: 2px;
     margin: 0 0 10px 0;
+    text-decoration: none;
+}
+
+.product-card-link .product-name {
+    text-decoration: none;
 }
 
 .product-info {

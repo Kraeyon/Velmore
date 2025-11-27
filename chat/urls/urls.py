@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views
+from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth
 
 app_name = 'chat'
 
@@ -26,6 +26,10 @@ urlpatterns = [
     path('register/', account_login.user_register, name='register'),
     path('logout/', LogoutView.as_view(next_page='chat:homepage'), name='logout'),
     
+    # Google-style auth (no password)
+    path('signin/', google_style_auth.google_style_login, name='google_style_login'),
+    path('signup/', google_style_auth.google_style_signup, name='google_style_signup'),
+    
     # Admin dashboard
     path('admin-dashboard/', admin_views.admin_dashboard, name='admin_dashboard'),
     path('admin-dashboard/orders/', admin_views.admin_orders, name='admin_orders'),
@@ -35,6 +39,7 @@ urlpatterns = [
     path('admin-dashboard/inventory/<int:product_id>/delete/', admin_views.admin_inventory_delete, name='admin_inventory_delete'),
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
+    path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
     
     # Chat API endpoints
     path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),
@@ -54,14 +59,8 @@ urlpatterns = [
     
     # Customer chat API
     path('api/customer-chat/send/', account_login.customer_chat_send, name='api_customer_chat_send'),
+    path('api/customer-chat/history/', account_login.customer_chat_history, name='api_customer_chat_history'),
     
     # Product detail
     path('product/<int:product_id>/', account_login.product_detail, name='product_detail'),
-    
-    # Shopping cart
-    path('cart/', account_login.cart_view, name='cart_view'),
-    path('cart/add/', account_login.cart_add, name='cart_add'),
-    path('cart/update/', account_login.cart_update, name='cart_update'),
-    path('cart/remove/', account_login.cart_remove, name='cart_remove'),
-    path('checkout/', account_login.checkout, name='checkout'),
 ]

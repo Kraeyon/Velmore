@@ -36,6 +36,17 @@
                         <div class="alert alert-{{ message.tags }}">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
+                
+                {% if not user.is_authenticated %}
+                    <div style="text-align: center; padding: 3rem; background: white; border-radius: 8px; margin: 2rem 0;">
+                        <h3 style="color: #C1A52D; margin-bottom: 1rem;">🔒 Sign In Required</h3>
+                        <p style="margin-bottom: 2rem; color: #666;">Please sign in to access the contact form and chat with us.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                            <a href="{% url 'chat:login' %}?next={{ request.path }}" class="btn-primary" style="background: #C1A52D; color: white; padding: 0.75rem 2rem; border-radius: 8px; text-decoration: none; font-weight: bold;">Sign In</a>
+                            <a href="{% url 'chat:register' %}?next={{ request.path }}" class="btn-secondary" style="background: white; color: #C1A52D; padding: 0.75rem 2rem; border-radius: 8px; text-decoration: none; font-weight: bold; border: 2px solid #C1A52D;">Create Account</a>
+                        </div>
+                    </div>
+                {% else %}
                     <form method="post" class="contact-form" enctype="multipart/form-data" style="padding: 2rem; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); background: none;">
                     {% csrf_token %}
                     <div class="main-row">
@@ -97,6 +108,7 @@
                         <button type="submit" class="btn-submit" style="background: #fff; color: #C1A52D; font-weight: bold; padding: 0.75rem 2rem; border-radius: 8px; border: none; font-size: 1.2rem; letter-spacing: 2px;">SUBMIT</button>
                     </div>
                 </form>
+                {% endif %}
             </div>
         </div>
     </section>

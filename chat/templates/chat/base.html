@@ -27,12 +27,6 @@
                 <a href="{% url 'chat:products' %}" class="nav-link {% block nav_products %}{% endblock %}">Our Products</a>
                 <a href="{% url 'chat:contact' %}" class="nav-link {% block nav_contact %}{% endblock %}">Contact</a>
                 {% if user.is_authenticated %}
-                    {% if not user.is_staff %}
-                    <a href="{% url 'chat:cart_view' %}" class="cart-link">
-                        <span class="cart-icon">🛒</span>
-                        <span class="cart-count" id="cartCount">0</span>
-                    </a>
-                    {% endif %}
                     <div class="user-menu">
                         <button class="user-menu-btn">
                             <span class="user-icon">👤</span>
@@ -42,9 +36,6 @@
                         <div class="user-dropdown">
                             <a href="{% url 'chat:customer_profile' %}" class="dropdown-item">
                                 <span>⚙️</span> Profile Settings
-                            </a>
-                            <a href="{% url 'chat:customer_orders' %}" class="dropdown-item">
-                                <span>📦</span> My Orders
                             </a>
                             <div class="dropdown-divider"></div>
                             <form method="post" action="{% url 'chat:logout' %}" style="margin: 0;">
@@ -65,7 +56,8 @@
     <!-- Page Content -->
     {% block content %}{% endblock %}
 
-    <!-- Chatbot Widget -->
+    <!-- Chatbot Widget - Only for authenticated users -->
+    {% if user.is_authenticated %}
     <div class="chatbot-widget" id="chatbot">
         <div class="chatbot-header">
             <div class="chatbot-title-area">
@@ -90,6 +82,15 @@
                 <div class="bot-message">
                     <p>Hello! How can we help you today?</p>
                 </div>
+                <div class="quick-replies-container">
+                    <p class="quick-replies-label">💡 Try asking:</p>
+                    <div class="quick-replies" id="quickReplies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What are your prices?')">💰 Pricing</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about sublimation')">👕 Sublimation</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about tarpaulin')">🎨 Tarpaulin</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What is your contact number?')">📞 Contact</button>
+                    </div>
+                </div>
             </div>
             <div class="chatbot-input">
                 <input type="text" id="chatInput" placeholder="Write your message...">
@@ -110,6 +111,7 @@
             <span>Let's Chat!</span>
         </div>
     </button>
+    {% endif %}
 
     <!-- Footer -->
     {% block footer %}
@@ -177,11 +179,68 @@
             if (chatbot.style.display === 'none') {
                 chatbot.style.display = 'block';
                 trigger.style.display = 'none';
+                // Load chat history when opening
+                loadChatHistory();
             } else {
                 chatbot.style.display = 'none';
                 trigger.style.display = 'flex';
             }
         }
+        
+        // Load chat history
+        async function loadChatHistory() {
+            {% if user.is_authenticated %}
+            try {
+                console.log('Loading chat history...');
+                const response = await fetch('/api/customer-chat/history/');
+                const data = await response.json();
+                
+                console.log('Chat history response:', data);
+                
+                if (data.success) {
+                    const messagesContainer = document.getElementById('chatMessages');
+                    
+                    if (data.messages.length > 0) {
+                        // Clear default message but keep quick replies
+                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                        messagesContainer.innerHTML = '';
+                        
+                        data.messages.forEach(msg => {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
+                            messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
+                            messagesContainer.appendChild(messageDiv);
+                        });
+                        
+                        // Re-add quick replies at the end
+                        if (quickRepliesContainer) {
+                            messagesContainer.appendChild(quickRepliesContainer);
+                            
+                            // Update quick replies based on last bot message
+                            const lastBotMessage = data.messages.reverse().find(msg => msg.is_admin);
+                            if (lastBotMessage) {
+                                updateQuickReplies(lastBotMessage.content);
+                            }
+                        }
+                        
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        console.log('Loaded', data.messages.length, 'messages');
+                    } else {
+                        console.log('No messages in history');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+            }
+            {% endif %}
+        }
+        
+        // Load history on page load if chat is open
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if user.is_authenticated %}
+            loadChatHistory();
+            {% endif %}
+        });
 
         function toggleDarkMode() {
             const chatbot = document.getElementById('chatbot');
@@ -222,11 +281,19 @@
             const message = input.value.trim();
             
             if (message) {
-                // Add user message
+                // Save quick replies container
+                const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                
+                // Add user message before quick replies
                 const userMsg = document.createElement('div');
                 userMsg.className = 'user-message';
                 userMsg.innerHTML = '<p>' + escapeHtml(message) + '</p>';
-                messagesContainer.appendChild(userMsg);
+                
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(userMsg, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(userMsg);
+                }
                 
                 // Clear input
                 input.value = '';
@@ -238,7 +305,12 @@
                 const typingIndicator = document.createElement('div');
                 typingIndicator.className = 'bot-message typing-indicator';
                 typingIndicator.innerHTML = '<p>Typing...</p>';
-                messagesContainer.appendChild(typingIndicator);
+                
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(typingIndicator, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(typingIndicator);
+                }
                 messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 
                 // Send to server
@@ -262,7 +334,17 @@
                         const botMsg = document.createElement('div');
                         botMsg.className = 'bot-message';
                         botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
-                        messagesContainer.appendChild(botMsg);
+                        
+                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                        if (quickRepliesContainer) {
+                            messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                        } else {
+                            messagesContainer.appendChild(botMsg);
+                        }
+                        
+                        // Update quick replies based on bot response
+                        updateQuickReplies(data.ai_response.content);
+                        
                         messagesContainer.scrollTop = messagesContainer.scrollHeight;
                     }
                 } catch (error) {
@@ -271,7 +353,13 @@
                     const botMsg = document.createElement('div');
                     botMsg.className = 'bot-message';
                     botMsg.innerHTML = '<p>Sorry, there was an error. Please try again or contact us at (123) 456-7890.</p>';
-                    messagesContainer.appendChild(botMsg);
+                    
+                    const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                    if (quickRepliesContainer) {
+                        messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                    } else {
+                        messagesContainer.appendChild(botMsg);
+                    }
                     messagesContainer.scrollTop = messagesContainer.scrollHeight;
                 }
             }
@@ -281,6 +369,92 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        // Quick reply function
+        function sendQuickReply(message) {
+            const input = document.getElementById('chatInput');
+            input.value = message;
+            sendMessage();
+        }
+        
+        // Update quick replies based on context
+        function updateQuickReplies(lastBotMessage) {
+            const quickRepliesDiv = document.getElementById('quickReplies');
+            if (!quickRepliesDiv) return;
+            
+            let suggestions = [];
+            const msg = lastBotMessage.toLowerCase();
+            
+            // Contextual suggestions based on bot response
+            if (msg.includes('price') || msg.includes('₱')) {
+                suggestions = [
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '☕', text: 'Mugs', message: 'Tell me about mugs' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else if (msg.includes('sublimation') || msg.includes('shirt')) {
+                suggestions = [
+                    { emoji: '💰', text: 'Price', message: 'How much for sublimation?' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '🎫', text: 'Lanyards', message: 'Tell me about lanyards' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else if (msg.includes('tarpaulin') || msg.includes('banner')) {
+                suggestions = [
+                    { emoji: '💰', text: 'Price', message: 'How much for tarpaulin?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '☕', text: 'Mugs', message: 'Tell me about mugs' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else if (msg.includes('lanyard') || msg.includes('id')) {
+                suggestions = [
+                    { emoji: '💰', text: 'Price', message: 'How much for lanyards?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else if (msg.includes('mug') || msg.includes('cup')) {
+                suggestions = [
+                    { emoji: '💰', text: 'Price', message: 'How much for mugs?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else if (msg.includes('contact') || msg.includes('phone') || msg.includes('call')) {
+                suggestions = [
+                    { emoji: '💰', text: 'Pricing', message: 'What are your prices?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' }
+                ];
+            } else if (msg.includes('hello') || msg.includes('welcome')) {
+                // Initial greeting suggestions
+                suggestions = [
+                    { emoji: '💰', text: 'Pricing', message: 'What are your prices?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            } else {
+                // Default suggestions
+                suggestions = [
+                    { emoji: '💰', text: 'Pricing', message: 'What are your prices?' },
+                    { emoji: '👕', text: 'Sublimation', message: 'Tell me about sublimation' },
+                    { emoji: '🎨', text: 'Tarpaulin', message: 'Tell me about tarpaulin' },
+                    { emoji: '📞', text: 'Contact', message: 'What is your contact number?' }
+                ];
+            }
+            
+            // Update the quick replies
+            quickRepliesDiv.innerHTML = '';
+            suggestions.forEach(suggestion => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-reply-btn';
+                btn.textContent = `${suggestion.emoji} ${suggestion.text}`;
+                btn.onclick = () => sendQuickReply(suggestion.message);
+                quickRepliesDiv.appendChild(btn);
+            });
         }
 
         // Allow Enter key to send message
