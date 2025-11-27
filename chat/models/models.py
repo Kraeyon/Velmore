@@ -20,6 +20,7 @@ class Message(models.Model):
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     is_ai_response = models.BooleanField(default=False)  # For future AI integration
+    read_by_admin = models.BooleanField(default=False)  # Track if admin has seen this message
     
     class Meta:
         ordering = ['timestamp']

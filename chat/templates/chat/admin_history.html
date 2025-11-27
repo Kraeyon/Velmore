@@ -137,12 +137,7 @@
 
 {% block content %}
 <div class="dashboard-content">
-    <header class="dashboard-header">
-        <h1>History</h1>
-        <div class="header-actions">
-            <button class="icon-btn">🔔</button>
-        </div>
-    </header>
+    {% include 'chat/components/admin_header.html' with page_title="History" %}
     
     <!-- Filter Section -->
     <div class="card">

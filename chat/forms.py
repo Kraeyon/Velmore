@@ -28,7 +28,7 @@ class ProductForm(forms.ModelForm):
 class InventoryProductForm(forms.ModelForm):
     class Meta:
         model = InventoryProduct
-        fields = ['prod_name', 'prod_description', 'prod_type', 'stockquantity', 'price', 'availability']
+        fields = ['prod_name', 'prod_description', 'prod_type', 'stockquantity', 'price', 'availability', 'image']
         widgets = {
             'prod_description': forms.Textarea(attrs={'rows': 3, 'class': 'form-input'}),
             'prod_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Enter product name'}),
@@ -36,11 +36,14 @@ class InventoryProductForm(forms.ModelForm):
                 ('', 'Select'),
                 ('Paper Materials', 'Paper Materials'),
                 ('Apparel', 'Apparel'),
+                ('Accessories', 'Accessories'),
+                ('Drinkware', 'Drinkware'),
                 ('Ink Cartridge', 'Ink Cartridge'),
                 ('Other', 'Other'),
             ]),
             'stockquantity': forms.NumberInput(attrs={'class': 'form-input', 'placeholder': '0'}),
             'price': forms.NumberInput(attrs={'class': 'form-input', 'placeholder': '₱0.00', 'step': '0.01'}),
+            'image': forms.FileInput(attrs={'class': 'form-input', 'accept': 'image/*'}),
         }
         labels = {
             'prod_name': 'Product Name',
@@ -49,4 +52,5 @@ class InventoryProductForm(forms.ModelForm):
             'stockquantity': 'Stock Quantity',
             'price': 'Selling Price',
             'availability': 'Available',
+            'image': 'Product Image',
         }

@@ -24,22 +24,15 @@
                     {% for product in products %}
                     <a href="{% url 'chat:product_detail' product.productid %}" class="no-underline group">
                         <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:-translate-y-2 hover:shadow-xl">
-                            <div class="overflow-hidden">
-                                {% if product.prod_type == 'Paper Materials' %}
-                                    <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-                                {% elif 'Lanyard' in product.prod_name %}
-                                    <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-                                {% elif 'Bag' in product.prod_name %}
-                                    <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-                                {% elif 'Tumbler' in product.prod_name %}
-                                    <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
-                                {% elif 'Mug' in product.prod_name %}
-                                    <img src="{% static 'images/product-mug.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                            <div class="overflow-hidden h-48 bg-gray-100 flex items-center justify-center">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
                                 {% else %}
-                                    <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                                    <div class="text-6xl text-gray-300">📦</div>
                                 {% endif %}
                             </div>
                             <div class="p-4">
+                                <p class="text-xs text-gray-500 mb-1">{{ product.prod_type|default:"General" }}</p>
                                 <h3 class="text-sm font-bold text-velmore-dark mb-2">{{ product.prod_name|upper }}</h3>
                                 <div class="flex justify-between items-center">
                                     <p class="text-lg font-bold text-velmore-gold">₱{{ product.price|floatformat:2 }}</p>
@@ -47,7 +40,7 @@
                                         {% if product.stockquantity > 20 %}
                                             <span class="text-green-500 font-medium">In Stock</span>
                                         {% elif product.stockquantity > 0 %}
-                                            <span class="text-orange-500 font-medium">Low Stock ({{ product.stockquantity }})</span>
+                                            <span class="text-orange-500 font-medium">Low Stock</span>
                                         {% else %}
                                             <span class="text-red-500 font-medium">Out of Stock</span>
                                         {% endif %}

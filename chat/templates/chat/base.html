@@ -59,43 +59,41 @@
 
     <!-- Chatbot Widget - Only for authenticated users -->
     {% if user.is_authenticated %}
-    <div class="fixed bottom-8 right-8 w-96 bg-white rounded-2xl shadow-xl z-50 transition-all duration-300 chatbot-widget" id="chatbot">
-        <div class="bg-white p-5 rounded-t-2xl flex justify-between items-start border-b border-gray-200">
-            <div>
-                <h3 class="text-velmore-gold text-xl font-bold m-0 mb-1">Let's Chat!</h3>
-                <div class="flex items-center gap-1.5 text-sm">
-                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span class="text-gray-500 text-sm">Online</span>
+    <div class="chatbot-widget" id="chatbot">
+        <div class="chatbot-header">
+            <div class="chatbot-title-area">
+                <h3>Let's Chat!</h3>
+                <div class="online-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Online</span>
                 </div>
             </div>
-            <div class="flex gap-2">
-                <button class="bg-black/5 border-none w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 text-base text-gray-700 hover:bg-black/10 hover:scale-110" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
+            <div class="chatbot-controls">
+                <button class="control-btn" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
                     <span class="moon-icon">🌙</span>
-                    <span class="sun-icon hidden">☀️</span>
+                    <span class="sun-icon" style="display:none;">☀️</span>
                 </button>
-                <button class="bg-black/5 border-none w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 text-lg font-bold text-gray-700 hover:bg-black/10 hover:scale-110" onclick="toggleChatbot()" title="Close">
-                    ✕
-                </button>
+                <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">✕</button>
             </div>
         </div>
-        <div class="flex flex-col h-[450px] bg-white rounded-b-2xl" id="chatbotBody">
-            <div class="flex-1 p-5 overflow-y-auto flex flex-col gap-4 bg-white" id="chatMessages">
-                <div class="max-w-[80%] py-3 px-4 rounded-2xl rounded-bl-sm bg-gray-100 text-gray-700 self-start leading-relaxed bot-message">
-                    <p class="m-0 text-sm">Hello! How can we help you today?</p>
+        <div class="chatbot-body" id="chatbotBody">
+            <div class="chatbot-messages" id="chatMessages">
+                <div class="bot-message">
+                    <p>Hello! How can we help you today?</p>
                 </div>
-                <div class="py-2 px-5 mt-1 quick-replies-container">
-                    <p class="text-xs text-gray-500 mb-1.5 font-medium">💡 Try asking:</p>
-                    <div class="flex flex-wrap gap-1.5" id="quickReplies">
-                        <button class="py-1.5 px-3 bg-white border border-gray-300 rounded-2xl text-xs cursor-pointer transition-all duration-200 text-gray-700 whitespace-nowrap shadow-sm hover:border-velmore-gold hover:bg-amber-50 hover:-translate-y-0.5 quick-reply-btn" onclick="sendQuickReply('What are your prices?')">💰 Pricing</button>
-                        <button class="py-1.5 px-3 bg-white border border-gray-300 rounded-2xl text-xs cursor-pointer transition-all duration-200 text-gray-700 whitespace-nowrap shadow-sm hover:border-velmore-gold hover:bg-amber-50 hover:-translate-y-0.5 quick-reply-btn" onclick="sendQuickReply('Tell me about sublimation')">👕 Sublimation</button>
-                        <button class="py-1.5 px-3 bg-white border border-gray-300 rounded-2xl text-xs cursor-pointer transition-all duration-200 text-gray-700 whitespace-nowrap shadow-sm hover:border-velmore-gold hover:bg-amber-50 hover:-translate-y-0.5 quick-reply-btn" onclick="sendQuickReply('Tell me about tarpaulin')">🎨 Tarpaulin</button>
-                        <button class="py-1.5 px-3 bg-white border border-gray-300 rounded-2xl text-xs cursor-pointer transition-all duration-200 text-gray-700 whitespace-nowrap shadow-sm hover:border-velmore-gold hover:bg-amber-50 hover:-translate-y-0.5 quick-reply-btn" onclick="sendQuickReply('What is your contact number?')">📞 Contact</button>
+                <div class="quick-replies-container">
+                    <p class="quick-replies-label">💡 Try asking:</p>
+                    <div class="quick-replies" id="quickReplies">
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What are your prices?')">💰 Pricing</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about sublimation')">👕 Sublimation</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about tarpaulin')">🎨 Tarpaulin</button>
+                        <button class="quick-reply-btn" onclick="sendQuickReply('What is your contact number?')">📞 Contact</button>
                     </div>
                 </div>
             </div>
-            <div class="flex gap-2.5 py-4 px-5 border-t border-gray-200 bg-white rounded-b-2xl">
-                <input type="text" id="chatInput" placeholder="Write your message..." class="flex-1 py-3 px-4 border border-gray-300 rounded-3xl text-sm outline-none transition-colors duration-300 bg-white text-gray-700 focus:border-velmore-gold">
-                <button onclick="sendMessage()" class="bg-gradient-to-br from-velmore-gold to-velmore-gold-dark border-none w-11 h-11 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 text-xl text-white hover:scale-105 hover:shadow-lg">
+            <div class="chatbot-input">
+                <input type="text" id="chatInput" placeholder="Write your message...">
+                <button onclick="sendMessage()" class="send-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="22" y1="2" x2="11" y2="13"></line>
                         <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -106,9 +104,9 @@
     </div>
 
     <!-- Chatbot Trigger Button (when minimized) -->
-    <button class="fixed bottom-8 right-8 bg-gradient-to-br from-velmore-gold to-velmore-gold-dark border-none py-3 px-5 rounded-3xl flex items-center gap-2.5 cursor-pointer shadow-xl transition-all duration-300 z-50 hover:-translate-y-1 hover:shadow-2xl chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
-        <div class="flex items-center gap-2.5 text-white font-semibold text-base whitespace-nowrap">
-            <div class="bg-velmore-dark text-velmore-gold w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm">VM</div>
+    <button class="chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
+        <div class="trigger-content">
+            <div class="logo-icon-small">VM</div>
             <span>Let's Chat!</span>
         </div>
     </button>
@@ -249,20 +247,38 @@
         function toggleDarkMode() {
             const chatbot = document.getElementById('chatbot');
             const trigger = document.getElementById('chatbotTrigger');
-            const moonIcon = document.querySelector('.moon-icon');
-            const sunIcon = document.querySelector('.sun-icon');
+            const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
+            const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
             
             chatbot.classList.toggle('dark-mode');
             trigger.classList.toggle('dark-mode');
             
             if (chatbot.classList.contains('dark-mode')) {
-                moonIcon.style.display = 'none';
-                sunIcon.style.display = 'inline';
+                localStorage.setItem('customerChatDarkMode', 'enabled');
+                if (moonIcon) moonIcon.style.display = 'none';
+                if (sunIcon) sunIcon.style.display = 'inline';
             } else {
-                moonIcon.style.display = 'inline';
-                sunIcon.style.display = 'none';
+                localStorage.setItem('customerChatDarkMode', 'disabled');
+                if (moonIcon) moonIcon.style.display = 'inline';
+                if (sunIcon) sunIcon.style.display = 'none';
             }
         }
+        
+        // Load customer chat dark mode preference on page load
+        (function() {
+            const darkMode = localStorage.getItem('customerChatDarkMode');
+            if (darkMode === 'enabled') {
+                const chatbot = document.getElementById('chatbot');
+                const trigger = document.getElementById('chatbotTrigger');
+                const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
+                const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
+                
+                if (chatbot) chatbot.classList.add('dark-mode');
+                if (trigger) trigger.classList.add('dark-mode');
+                if (moonIcon) moonIcon.style.display = 'none';
+                if (sunIcon) sunIcon.style.display = 'inline';
+            }
+        })();
 
         function getCookie(name) {
             let cookieValue = null;

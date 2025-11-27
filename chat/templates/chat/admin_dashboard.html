@@ -51,12 +51,7 @@
 
 {% block content %}
 <div class="dashboard-content">
-    <header class="dashboard-header">
-        <h1>Dashboard</h1>
-        <div class="header-actions">
-            <button class="icon-btn">🔔</button>
-        </div>
-    </header>
+    {% include 'chat/components/admin_header.html' with page_title="Dashboard" %}
     
     <div class="stats-grid">
         <div class="stat-card">

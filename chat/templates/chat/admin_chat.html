@@ -22,9 +22,9 @@
             <h2>Messages</h2>
             <div class="sidebar-header-actions">
                 <button class="theme-toggle-btn" onclick="toggleDarkMode()" title="Toggle Dark Mode">
-                    <span class="theme-icon">🌙</span>
+                    <span class="theme-icon-moon">🌙</span>
+                    <span class="theme-icon-sun" style="display:none;">☀️</span>
                 </button>
-                <button class="new-chat-btn">✏️</button>
             </div>
         </div>
         
@@ -221,7 +221,7 @@
             <button onclick="showPriceModal()" class="quick-action-btn">
                 💰 Set Price Quote
             </button>
-            <button class="quick-action-btn settings-btn" data-url="{% url 'chat:chatbot_settings' %}" onclick="window.open(this.dataset.url, '_blank')"></button>
+            <button class="quick-action-btn settings-btn" data-url="{% url 'chat:chatbot_settings' %}" onclick="window.open(this.dataset.url, '_blank')">
                 ⚙️ Chatbot Settings
             </button>
         </div>
@@ -259,25 +259,32 @@ const csrftoken = getCookie('csrftoken');
 // Dark Mode Toggle
 function toggleDarkMode() {
     const chatContainer = document.querySelector('.chat-container');
-    const icon = document.querySelector('.theme-icon');
+    const moonIcon = document.querySelector('.theme-icon-moon');
+    const sunIcon = document.querySelector('.theme-icon-sun');
     
     chatContainer.classList.toggle('dark-mode');
     
     if (chatContainer.classList.contains('dark-mode')) {
         localStorage.setItem('chatDarkMode', 'enabled');
-        icon.textContent = '☀️';
+        moonIcon.style.display = 'none';
+        sunIcon.style.display = 'inline';
     } else {
         localStorage.setItem('chatDarkMode', 'disabled');
-        icon.textContent = '🌙';
+        moonIcon.style.display = 'inline';
+        sunIcon.style.display = 'none';
     }
 }
 
 // Load dark mode preference
 document.addEventListener('DOMContentLoaded', function() {
     const darkMode = localStorage.getItem('chatDarkMode');
+    const moonIcon = document.querySelector('.theme-icon-moon');
+    const sunIcon = document.querySelector('.theme-icon-sun');
+    
     if (darkMode === 'enabled') {
         document.querySelector('.chat-container').classList.add('dark-mode');
-        document.querySelector('.theme-icon').textContent = '☀️';
+        if (moonIcon) moonIcon.style.display = 'none';
+        if (sunIcon) sunIcon.style.display = 'inline';
     }
     
     // Load first conversation if available
