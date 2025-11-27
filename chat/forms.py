@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from chat.models import Product, InventoryProduct
+from chat.models import InventoryProduct
 
 
 class CustomUserCreationForm(UserCreationForm):
@@ -14,15 +14,6 @@ class CustomUserCreationForm(UserCreationForm):
     class Meta:
         model = User
         fields = ('username', 'first_name', 'last_name', 'email', 'phone_number', 'address', 'password1', 'password2')
-
-
-class ProductForm(forms.ModelForm):
-    class Meta:
-        model = Product
-        fields = ['name', 'description', 'price', 'image']
-        widgets = {
-            'description': forms.Textarea(attrs={'rows': 3}),
-        }
 
 
 class InventoryProductForm(forms.ModelForm):

@@ -421,11 +421,31 @@
 
 /* Product Thumbnail */
 .product-thumbnail {
-    width: 50px;
-    height: 50px;
-    object-fit: cover;
+    width: 50px !important;
+    height: 50px !important;
+    max-width: 50px !important;
+    max-height: 50px !important;
+    min-width: 50px !important;
+    min-height: 50px !important;
+    object-fit: cover !important;
     border-radius: 8px;
     border: 1px solid #e0e0e0;
+    display: block;
+}
+
+/* Ensure table cell doesn't expand */
+.inventory-table td:first-child {
+    width: 70px !important;
+    max-width: 70px !important;
+    overflow: hidden;
+}
+
+.inventory-table td:first-child img {
+    width: 50px !important;
+    height: 50px !important;
+    max-width: 50px !important;
+    max-height: 50px !important;
+    object-fit: cover !important;
 }
 
 /* Checkbox Label */

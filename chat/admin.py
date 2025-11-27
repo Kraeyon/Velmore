@@ -1,7 +1,7 @@
 from django.contrib import admin
 from chat.models import (
-    Room, Message, Product, Customer, 
-    InventoryProduct, Service, AdminStaff, Booking, SystemLog, ChatbotSettings
+    Room, Message, Customer, 
+    InventoryProduct, AdminStaff, Booking, SystemLog, ChatbotSettings
 )
 
 @admin.register(Room)
@@ -34,15 +34,6 @@ class MessageAdmin(admin.ModelAdmin):
         return qs.select_related('user', 'room')
 
 
-@admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
-    list_display = ['name', 'price', 'created_at', 'updated_at']
-    search_fields = ['name', 'description']
-    list_filter = ['created_at', 'updated_at']
-    readonly_fields = ['created_at', 'updated_at']
-    date_hierarchy = 'created_at'
-
-
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
     list_display = ['customerid', 'firstname', 'lastname', 'email', 'phonenumber']
@@ -57,14 +48,6 @@ class InventoryProductAdmin(admin.ModelAdmin):
     search_fields = ['prod_name', 'prod_description']
     list_editable = ['stockquantity', 'price']
     list_per_page = 50
-
-
-@admin.register(Service)
-class ServiceAdmin(admin.ModelAdmin):
-    list_display = ['serviceid', 'serv_name', 'baseprice', 'isactive']
-    list_filter = ['isactive']
-    search_fields = ['serv_name', 'serv_description']
-    list_editable = ['baseprice', 'isactive']
 
 
 @admin.register(AdminStaff)
