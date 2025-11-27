@@ -7,73 +7,69 @@
 
 {% block content %}
     <!-- Hero Section -->
-    <section class="hero">
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-text">
-                    <h1>HIGH-QUALITY<br>PRINTING</h1>
-                    <p>Transform your ideas into reality with our premium printing services</p>
-                    <div class="hero-buttons">
+    <section class="bg-gradient-to-br from-amber-50 to-white py-20">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h1 class="text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-velmore-dark">HIGH-QUALITY<br>PRINTING</h1>
+                    <p class="text-lg text-gray-600 mb-8">Transform your ideas into reality with our premium printing services</p>
+                    <div class="flex gap-4 mb-10">
                         <a href="{% url 'chat:register' %}" class="btn-primary">Get Started</a>
                         <a href="#services" class="btn-secondary">View Services</a>
                     </div>
-                    <div class="hero-stats">
-                        <div class="stat">
-                            <strong>4k+</strong>
-                            <span>Orders</span>
+                    <div class="flex gap-10">
+                        <div class="flex flex-col">
+                            <strong class="text-3xl text-velmore-dark font-bold">4k+</strong>
+                            <span class="text-sm text-gray-600">Orders</span>
                         </div>
-                        <div class="stat">
-                            <strong>5k+</strong>
-                            <span>Reviews</span>
+                        <div class="flex flex-col">
+                            <strong class="text-3xl text-velmore-dark font-bold">5k+</strong>
+                            <span class="text-sm text-gray-600">Reviews</span>
                         </div>
                     </div>
                 </div>
-                <div class="hero-image">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/hero-shirt.png' %}" alt="Custom printed t-shirt" class="product-image">
+                <div class="flex justify-center items-center">
+                    <img src="{% static 'images/hero-shirt.png' %}" alt="Custom printed t-shirt" class="max-w-full h-auto rounded-2xl shadow-xl">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Custom Design Section -->
-    <section class="custom-design">
-        <div class="container">
-            <h2>How to enable custom design</h2>
-            <div class="design-steps">
-                <div class="step">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/step1-palette.png' %}" alt="Choose colors" class="step-image">
-                    <h3>Choose colors</h3>
-                    <p>Select from our wide range of color options</p>
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <h2 class="text-center text-4xl mb-16 text-velmore-dark font-bold">How to enable custom design</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="text-center p-8 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/step1-palette.png' %}" alt="Choose colors" class="w-28 h-28 mx-auto mb-5 rounded-2xl">
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Choose colors</h3>
+                    <p class="text-gray-600 text-sm">Select from our wide range of color options</p>
                 </div>
-                <div class="step">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/step2-design.png' %}" alt="Add your design" class="step-image">
-                    <h3>Add your design</h3>
-                    <p>Upload your custom artwork or logo</p>
+                <div class="text-center p-8 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/step2-design.png' %}" alt="Add your design" class="w-28 h-28 mx-auto mb-5 rounded-2xl">
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Add your design</h3>
+                    <p class="text-gray-600 text-sm">Upload your custom artwork or logo</p>
                 </div>
-                <div class="step">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/step3-done.png' %}" alt="Done" class="step-image">
-                    <h3>Done!</h3>
-                    <p>We'll handle the rest with care</p>
+                <div class="text-center p-8 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/step3-done.png' %}" alt="Done" class="w-28 h-28 mx-auto mb-5 rounded-2xl">
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Done!</h3>
+                    <p class="text-gray-600 text-sm">We'll handle the rest with care</p>
                 </div>
             </div>
         </div>
     </section>
 
+
     <!-- Create Store Section -->
-    <section class="create-store">
-        <div class="container">
-            <div class="store-content">
-                <div class="store-image">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/store-mockup.png' %}" alt="Create your store" class="mockup-image">
+    <section class="py-20 bg-amber-50">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="flex justify-center">
+                    <img src="{% static 'images/store-mockup.png' %}" alt="Create your store" class="max-w-full h-auto rounded-2xl shadow-xl">
                 </div>
-                <div class="store-text">
-                    <h2>Create a more & more</h2>
-                    <p>Build your custom merchandise store with our easy-to-use platform. Design, create, and sell your products effortlessly.</p>
+                <div>
+                    <h2 class="text-4xl mb-5 text-velmore-dark font-bold">Create a more & more</h2>
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">Build your custom merchandise store with our easy-to-use platform. Design, create, and sell your products effortlessly.</p>
                     <a href="{% url 'chat:register' %}" class="btn-primary">Get Started</a>
                 </div>
             </div>
@@ -81,86 +77,76 @@
     </section>
 
     <!-- Print Product Section -->
-    <section class="print-product">
-        <div class="container">
-            <div class="product-content">
-                <div class="product-text">
-                    <h2>Print your product</h2>
-                    <p>From t-shirts to mugs, we print on a variety of products with exceptional quality and attention to detail.</p>
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl mb-5 text-velmore-dark font-bold">Print your product</h2>
+                    <p class="text-lg text-gray-600 mb-8 leading-relaxed">From t-shirts to mugs, we print on a variety of products with exceptional quality and attention to detail.</p>
                     <a href="{% url 'chat:register' %}" class="btn-primary">Start Printing</a>
                 </div>
-                <div class="product-image">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/product-mockup.png' %}" alt="Print products" class="mockup-image">
+                <div class="flex justify-center">
+                    <img src="{% static 'images/product-mockup.png' %}" alt="Print products" class="max-w-full h-auto rounded-2xl shadow-xl">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- T-Shirt Products Section -->
-    <section class="tshirt-products" id="services">
-        <div class="container">
-            <h2>T-shirt Printing for Everyone</h2>
-            <div class="product-grid">
-                <div class="product-card">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/tshirt1.png' %}" alt="Product 1" class="product-img">
+    <section class="py-20 bg-gray-50" id="services">
+        <div class="max-w-7xl mx-auto px-5">
+            <h2 class="text-center text-4xl mb-16 text-velmore-dark font-bold">T-shirt Printing for Everyone</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+                <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/tshirt1.png' %}" alt="Product 1" class="w-full h-auto block">
                 </div>
-                <div class="product-card">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/tshirt2.png' %}" alt="Product 2" class="product-img">
+                <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/tshirt2.png' %}" alt="Product 2" class="w-full h-auto block">
                 </div>
-                <div class="product-card">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/tshirt3.png' %}" alt="Product 3" class="product-img">
+                <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/tshirt3.png' %}" alt="Product 3" class="w-full h-auto block">
                 </div>
-                <div class="product-card">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/tshirt4.png' %}" alt="Product 4" class="product-img">
+                <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/tshirt4.png' %}" alt="Product 4" class="w-full h-auto block">
                 </div>
-                <div class="product-card">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/tshirt5.png' %}" alt="Product 5" class="product-img">
+                <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer hover:-translate-y-2 hover:shadow-xl">
+                    <img src="{% static 'images/tshirt5.png' %}" alt="Product 5" class="w-full h-auto block">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Gallery Section -->
-    <section class="gallery">
-        <div class="container">
-            <div class="gallery-grid">
-                <div class="gallery-item large">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/gallery1.jpg' %}" alt="Gallery 1">
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="rounded-2xl overflow-hidden relative row-span-2">
+                    <img src="{% static 'images/gallery1.jpg' %}" alt="Gallery 1" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                 </div>
-                <div class="gallery-item">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/gallery2.jpg' %}" alt="Gallery 2">
+                <div class="rounded-2xl overflow-hidden relative">
+                    <img src="{% static 'images/gallery2.jpg' %}" alt="Gallery 2" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                 </div>
-                <div class="gallery-item">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/gallery3.jpg' %}" alt="Gallery 3">
+                <div class="rounded-2xl overflow-hidden relative">
+                    <img src="{% static 'images/gallery3.jpg' %}" alt="Gallery 3" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                 </div>
-                <div class="gallery-item">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/gallery4.jpg' %}" alt="Gallery 4">
+                <div class="rounded-2xl overflow-hidden relative">
+                    <img src="{% static 'images/gallery4.jpg' %}" alt="Gallery 4" class="w-full h-full object-cover transition-transform duration-300 hover:scale-105">
                 </div>
             </div>
         </div>
     </section>
 
+
     <!-- Testimonial Section -->
-    <section class="testimonial">
-        <div class="container">
-            <div class="testimonial-content">
-                <div class="testimonial-image">
-                    <!-- Editable: Replace src with your image path -->
-                    <img src="{% static 'images/testimonial.jpg' %}" alt="Customer testimonial" class="customer-image">
+    <section class="py-20 bg-gradient-to-br from-velmore-gold to-velmore-gold-dark text-velmore-dark">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="flex justify-center">
+                    <img src="{% static 'images/testimonial.jpg' %}" alt="Customer testimonial" class="max-w-full h-auto rounded-2xl shadow-2xl">
                 </div>
-                <div class="testimonial-text">
-                    <h2>Bring art and retailing to<br>you to meet in your<br>turn up</h2>
-                    <p>"The quality of their printing is outstanding! Our team shirts look professional and the colors are vibrant. Highly recommended!"</p>
+                <div>
+                    <h2 class="text-4xl mb-5 leading-snug font-bold">Bring art and retailing to<br>you to meet in your<br>turn up</h2>
+                    <p class="text-lg mb-8 leading-relaxed opacity-90">"The quality of their printing is outstanding! Our team shirts look professional and the colors are vibrant. Highly recommended!"</p>
                     <a href="{% url 'chat:register' %}" class="btn-dark">Sign Up for free</a>
                 </div>
             </div>
@@ -168,29 +154,29 @@
     </section>
 
     <!-- About Section -->
-    <section class="about" id="about">
-        <div class="container">
-            <h2>What People Says About Us</h2>
-            <div class="about-grid">
-                <div class="about-card">
-                    <div class="about-icon">🎨</div>
-                    <h3>Quality Products</h3>
-                    <p>We use only the finest materials and latest printing technology to ensure your products look amazing.</p>
+    <section class="py-20 bg-white" id="about">
+        <div class="max-w-7xl mx-auto px-5">
+            <h2 class="text-center text-4xl mb-16 text-velmore-dark font-bold">What People Says About Us</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center p-10 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="text-5xl mb-5">🎨</div>
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Quality Products</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">We use only the finest materials and latest printing technology to ensure your products look amazing.</p>
                 </div>
-                <div class="about-card">
-                    <div class="about-icon">⚡</div>
-                    <h3>Fast Turnaround</h3>
-                    <p>Quick processing and shipping means you get your custom products when you need them.</p>
+                <div class="text-center p-10 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="text-5xl mb-5">⚡</div>
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Fast Turnaround</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Quick processing and shipping means you get your custom products when you need them.</p>
                 </div>
-                <div class="about-card">
-                    <div class="about-icon">💯</div>
-                    <h3>100% Satisfaction</h3>
-                    <p>We stand behind our work with a satisfaction guarantee on all our printing services.</p>
+                <div class="text-center p-10 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="text-5xl mb-5">💯</div>
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">100% Satisfaction</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">We stand behind our work with a satisfaction guarantee on all our printing services.</p>
                 </div>
-                <div class="about-card">
-                    <div class="about-icon">🤝</div>
-                    <h3>Customer Support</h3>
-                    <p>Our dedicated team is here to help you every step of the way, from design to delivery.</p>
+                <div class="text-center p-10 bg-gray-50 rounded-2xl transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="text-5xl mb-5">🤝</div>
+                    <h3 class="text-xl mb-2 text-velmore-dark font-semibold">Customer Support</h3>
+                    <p class="text-gray-600 text-sm leading-relaxed">Our dedicated team is here to help you every step of the way, from design to delivery.</p>
                 </div>
             </div>
         </div>

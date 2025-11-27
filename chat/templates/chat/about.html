@@ -3,124 +3,123 @@
 
 {% block title %}About Us - Velmore Arts{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/about.css' %}">
-{% endblock %}
-
 {% block nav_about %}active{% endblock %}
 
 {% block content %}
     <!-- Hero Section -->
-    <section class="about-hero">
-        <div class="container">
-            <div class="hero-content">
-                <h1>YOU DREAM.<br><span class="highlight">WE PRINT.</span></h1>
-                <p>Transforming your creative visions into tangible reality</p>
-            </div>
-            <div class="hero-image">
-                <img src="{% static 'images/about-hero.jpg' %}" alt="Printing services" class="hero-img">
+    <section class="py-20 bg-gradient-to-br from-amber-50 to-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h1 class="text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-velmore-dark">YOU DREAM.<br><span class="text-velmore-gold">WE PRINT.</span></h1>
+                    <p class="text-lg text-gray-600">Transforming your creative visions into tangible reality</p>
+                </div>
+                <div class="flex justify-center">
+                    <img src="{% static 'images/about-hero.jpg' %}" alt="Printing services" class="max-w-full h-auto rounded-2xl shadow-xl">
+                </div>
             </div>
         </div>
     </section>
 
     <!-- How We Started Section -->
-    <section class="our-story">
-        <div class="container">
-            <div class="story-content">
-                <div class="story-image">
-                    <img src="{% static 'images/clothing-rack.jpg' %}" alt="How we started" class="story-img">
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="flex justify-center">
+                    <img src="{% static 'images/clothing-rack.jpg' %}" alt="How we started" class="max-w-full h-auto rounded-2xl shadow-xl">
                 </div>
-                <div class="story-text">
-                    <h2>HOW WE STARTED</h2>
-                    <p>Velmore Arts began with a simple vision: to bring high-quality printing services to everyone who dreams of creating custom products. What started as a small print shop has grown into a full-service printing company, serving thousands of satisfied customers.</p>
-                    <p>Our journey has been driven by passion, innovation, and an unwavering commitment to quality. We've invested in state-of-the-art equipment and trained our team to deliver exceptional results every time.</p>
-                    <p>Today, we're proud to be a trusted partner for businesses, organizations, and individuals looking to bring their creative ideas to life through custom printing.</p>
+                <div>
+                    <h2 class="text-3xl font-bold mb-6 text-velmore-dark">HOW WE STARTED</h2>
+                    <p class="text-gray-600 mb-4 leading-relaxed">Velmore Arts began with a simple vision: to bring high-quality printing services to everyone who dreams of creating custom products. What started as a small print shop has grown into a full-service printing company, serving thousands of satisfied customers.</p>
+                    <p class="text-gray-600 mb-4 leading-relaxed">Our journey has been driven by passion, innovation, and an unwavering commitment to quality. We've invested in state-of-the-art equipment and trained our team to deliver exceptional results every time.</p>
+                    <p class="text-gray-600 leading-relaxed">Today, we're proud to be a trusted partner for businesses, organizations, and individuals looking to bring their creative ideas to life through custom printing.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Our Mission Section -->
-    <section class="our-mission">
-        <div class="container">
-            <div class="mission-content">
-                <div class="mission-text">
-                    <h2>OUR MISSION</h2>
-                    <p>At Velmore Arts, our mission is to empower creativity through exceptional printing services. We believe that everyone should have access to professional-quality printing that brings their ideas to life.</p>
-                    <p>We are committed to:</p>
-                    <ul>
-                        <li>Delivering superior quality in every print job</li>
-                        <li>Providing exceptional customer service and support</li>
-                        <li>Using sustainable and eco-friendly practices</li>
-                        <li>Continuously innovating and improving our services</li>
-                        <li>Building lasting relationships with our customers</li>
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-3xl font-bold mb-6 text-velmore-dark">OUR MISSION</h2>
+                    <p class="text-gray-600 mb-4 leading-relaxed">At Velmore Arts, our mission is to empower creativity through exceptional printing services. We believe that everyone should have access to professional-quality printing that brings their ideas to life.</p>
+                    <p class="text-gray-600 mb-4 leading-relaxed">We are committed to:</p>
+                    <ul class="list-none p-0 m-0 space-y-2">
+                        <li class="flex items-center gap-2 text-gray-600"><span class="text-velmore-gold">✓</span> Delivering superior quality in every print job</li>
+                        <li class="flex items-center gap-2 text-gray-600"><span class="text-velmore-gold">✓</span> Providing exceptional customer service and support</li>
+                        <li class="flex items-center gap-2 text-gray-600"><span class="text-velmore-gold">✓</span> Using sustainable and eco-friendly practices</li>
+                        <li class="flex items-center gap-2 text-gray-600"><span class="text-velmore-gold">✓</span> Continuously innovating and improving our services</li>
+                        <li class="flex items-center gap-2 text-gray-600"><span class="text-velmore-gold">✓</span> Building lasting relationships with our customers</li>
                     </ul>
                 </div>
-                <div class="mission-image">
-                    <img src="{% static 'images/professional.jpg' %}" alt="Our mission" class="mission-img">
+                <div class="flex justify-center">
+                    <img src="{% static 'images/professional.jpg' %}" alt="Our mission" class="max-w-full h-auto rounded-2xl shadow-xl">
                 </div>
             </div>
         </div>
     </section>
 
+
     <!-- Our Team Section -->
-    <section class="our-team">
-        <div class="container">
-            <h2>OUR TEAM</h2>
-            <p class="team-intro">Meet the talented individuals behind Velmore Arts</p>
-            <div class="team-grid">
-                <div class="team-member">
-                    <div class="member-image">
-                        <img src="{% static 'images/team-member1.jpg' %}" alt="Team member">
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <h2 class="text-3xl font-bold mb-4 text-velmore-dark text-center">OUR TEAM</h2>
+            <p class="text-gray-600 text-center mb-12">Meet the talented individuals behind Velmore Arts</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="mb-4 overflow-hidden rounded-2xl">
+                        <img src="{% static 'images/team-member1.jpg' %}" alt="Team member" class="w-full h-64 object-cover">
                     </div>
-                    <h3>JOHN DOE</h3>
-                    <p class="role">Creative Director</p>
-                    <p class="bio">Leading our design team with 15+ years of experience in graphic design and print production.</p>
+                    <h3 class="text-xl font-bold text-velmore-dark mb-1">JOHN DOE</h3>
+                    <p class="text-velmore-gold font-medium mb-2">Creative Director</p>
+                    <p class="text-gray-600 text-sm">Leading our design team with 15+ years of experience in graphic design and print production.</p>
                 </div>
-                <div class="team-member">
-                    <div class="member-image">
-                        <img src="{% static 'images/team-member2.jpg' %}" alt="Team member">
+                <div class="text-center">
+                    <div class="mb-4 overflow-hidden rounded-2xl">
+                        <img src="{% static 'images/team-member2.jpg' %}" alt="Team member" class="w-full h-64 object-cover">
                     </div>
-                    <h3>JANE SMITH</h3>
-                    <p class="role">Production Manager</p>
-                    <p class="bio">Ensuring every order meets our high standards with expertise in printing technology.</p>
+                    <h3 class="text-xl font-bold text-velmore-dark mb-1">JANE SMITH</h3>
+                    <p class="text-velmore-gold font-medium mb-2">Production Manager</p>
+                    <p class="text-gray-600 text-sm">Ensuring every order meets our high standards with expertise in printing technology.</p>
                 </div>
-                <div class="team-member">
-                    <div class="member-image">
-                        <img src="{% static 'images/team-member3.jpg' %}" alt="Team member">
+                <div class="text-center">
+                    <div class="mb-4 overflow-hidden rounded-2xl">
+                        <img src="{% static 'images/team-member3.jpg' %}" alt="Team member" class="w-full h-64 object-cover">
                     </div>
-                    <h3>MIKE JOHNSON</h3>
-                    <p class="role">Customer Success Lead</p>
-                    <p class="bio">Dedicated to making sure every customer has an exceptional experience with us.</p>
+                    <h3 class="text-xl font-bold text-velmore-dark mb-1">MIKE JOHNSON</h3>
+                    <p class="text-velmore-gold font-medium mb-2">Customer Success Lead</p>
+                    <p class="text-gray-600 text-sm">Dedicated to making sure every customer has an exceptional experience with us.</p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Visit Us Section -->
-    <section class="visit-us">
-        <div class="container">
-            <h2>VISIT US</h2>
-            <div class="visit-content">
-                <div class="map-container">
-                    <img src="{% static 'images/map.jpg' %}" alt="Our location" class="map-img">
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-5">
+            <h2 class="text-3xl font-bold mb-12 text-velmore-dark text-center">VISIT US</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="rounded-2xl overflow-hidden shadow-xl">
+                    <img src="{% static 'images/map.jpg' %}" alt="Our location" class="w-full h-full object-cover min-h-[300px]">
                 </div>
-                <div class="contact-info">
-                    <div class="info-card">
-                        <h3>📍 Address</h3>
-                        <p>123 Print Street<br>Manila, Philippines 1000</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <h3 class="text-lg font-bold text-velmore-dark mb-2">📍 Address</h3>
+                        <p class="text-gray-600">123 Print Street<br>Manila, Philippines 1000</p>
                     </div>
-                    <div class="info-card">
-                        <h3>📞 Phone</h3>
-                        <p>(02) 8123-4567<br>+63 917 123 4567</p>
+                    <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <h3 class="text-lg font-bold text-velmore-dark mb-2">📞 Phone</h3>
+                        <p class="text-gray-600">(02) 8123-4567<br>+63 917 123 4567</p>
                     </div>
-                    <div class="info-card">
-                        <h3>📧 Email</h3>
-                        <p>info@velmorearts.com<br>support@velmorearts.com</p>
+                    <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <h3 class="text-lg font-bold text-velmore-dark mb-2">📧 Email</h3>
+                        <p class="text-gray-600">info@velmorearts.com<br>support@velmorearts.com</p>
                     </div>
-                    <div class="info-card">
-                        <h3>🕒 Business Hours</h3>
-                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 10:00 AM - 4:00 PM<br>Sunday: Closed</p>
+                    <div class="bg-white p-6 rounded-2xl shadow-md">
+                        <h3 class="text-lg font-bold text-velmore-dark mb-2">🕒 Business Hours</h3>
+                        <p class="text-gray-600">Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 10:00 AM - 4:00 PM<br>Sunday: Closed</p>
                     </div>
                 </div>
             </div>
@@ -128,20 +127,16 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="cta-section">
-        <div class="container">
-            <h2>Ready to bring your ideas to life?</h2>
-            <p>Join thousands of satisfied customers who trust Velmore Arts for their printing needs</p>
-            <div class="cta-buttons">
-                <a href="{% url 'chat:register' %}" class="btn-primary">Get Started Today</a>
-                <a href="{% url 'chat:homepage' %}#services" class="btn-secondary">View Our Services</a>
+    <section class="py-20 bg-gradient-to-br from-velmore-gold to-velmore-gold-dark text-velmore-dark">
+        <div class="max-w-7xl mx-auto px-5 text-center">
+            <h2 class="text-3xl font-bold mb-4">Ready to bring your ideas to life?</h2>
+            <p class="text-lg mb-8 opacity-90">Join thousands of satisfied customers who trust Velmore Arts for their printing needs</p>
+            <div class="flex gap-4 justify-center flex-wrap">
+                <a href="{% url 'chat:register' %}" class="btn-dark">Get Started Today</a>
+                <a href="{% url 'chat:homepage' %}#services" class="bg-white text-velmore-dark py-3.5 px-8 rounded-lg font-semibold transition-all duration-300 inline-block no-underline hover:bg-gray-100 hover:-translate-y-0.5 hover:shadow-lg">View Our Services</a>
             </div>
         </div>
     </section>
-{% endblock %}
-
-{% block footer %}
-    {{ block.super }}
 {% endblock %}
 
 {% block extra_js %}
