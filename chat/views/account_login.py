@@ -72,10 +72,13 @@ def products_page(request):
     }
     return render(request, 'chat/products.html', context)
 
-@login_required
 def contact_page(request):
-    """Contact page with form - requires authentication"""
+    """Contact page - viewable by all, form submission requires authentication"""
     if request.method == 'POST':
+        # Check if user is authenticated for form submission
+        if not request.user.is_authenticated:
+            messages.error(request, 'Please sign in to submit the contact form.')
+            return redirect('chat:login')
         from chat.models import Customer, Booking, AdminStaff, SystemLog
         from decimal import Decimal
         from django.utils import timezone
