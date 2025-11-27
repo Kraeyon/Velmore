@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"></body>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="container">
@@ -187,9 +187,13 @@
             }
         }
         
+        // Check if user is authenticated (set by Django)
+        const isAuthenticated = document.body.dataset.authenticated === 'true';
+        
         // Load chat history
         async function loadChatHistory() {
-            {% if user.is_authenticated %}
+            if (!isAuthenticated) return;
+            
             try {
                 console.log('Loading chat history...');
                 const response = await fetch('/api/customer-chat/history/');
@@ -232,14 +236,13 @@
             } catch (error) {
                 console.error('Error loading chat history:', error);
             }
-            {% endif %}
         }
         
         // Load history on page load if chat is open
         document.addEventListener('DOMContentLoaded', function() {
-            {% if user.is_authenticated %}
-            loadChatHistory();
-            {% endif %}
+            if (isAuthenticated) {
+                loadChatHistory();
+            }
         });
 
         function toggleDarkMode() {

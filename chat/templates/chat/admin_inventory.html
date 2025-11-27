@@ -103,7 +103,13 @@
                     <td>₱{{ product.price|floatformat:2 }}</td>
 
                     <td>
-                        <button class="action-link edit-btn" onclick="openEditModal({{ product.productid }}, '{{ product.prod_name }}', '{{ product.prod_description }}', '{{ product.category }}', {{ product.stockquantity }}, {{ product.price }})">Edit</button>
+                        <button class="action-link edit-btn" 
+                                data-id="{{ product.productid }}"
+                                data-name="{{ product.prod_name }}"
+                                data-description="{{ product.prod_description }}"
+                                data-category="{{ product.category }}"
+                                data-stock="{{ product.stockquantity }}"
+                                data-price="{{ product.price }}">Edit</button>
                         <form method="POST" action="{% url 'chat:admin_inventory_delete' product.productid %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this product?');">
                             {% csrf_token %}
                             <button type="submit" class="action-link delete-btn">Delete</button>
@@ -245,6 +251,22 @@ function openEditModal(id, name, description, category, stock, price) {
     document.getElementById('editProductModal').classList.add('active');
     document.body.style.overflow = 'hidden';
 }
+
+// Event delegation for edit buttons
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
+            const description = this.dataset.description;
+            const category = this.dataset.category;
+            const stock = this.dataset.stock;
+            const price = this.dataset.price;
+            
+            openEditModal(id, name, description, category, stock, price);
+        });
+    });
+});
 
 function closeEditProductModal() {
     document.getElementById('editProductModal').classList.remove('active');
