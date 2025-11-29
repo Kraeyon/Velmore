@@ -114,12 +114,14 @@ def my_preorders(request):
     pending_count = preorders.filter(status='pending').count()
     processing_count = preorders.filter(status__in=['confirmed', 'processing']).count()
     completed_count = preorders.filter(status='completed').count()
+    cancelled_count = preorders.filter(status='cancelled').count()
     
     context = {
         'preorders': preorders,
         'pending_count': pending_count,
         'processing_count': processing_count,
         'completed_count': completed_count,
+        'cancelled_count': cancelled_count,
     }
     return render(request, 'chat/my_preorders.html', context)
 

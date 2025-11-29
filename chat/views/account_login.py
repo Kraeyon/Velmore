@@ -341,6 +341,7 @@ def customer_orders(request):
     total_orders = bookings.count()
     pending_orders = bookings.filter(status='Pending').count()
     completed_orders = bookings.filter(status='Completed').count()
+    cancelled_orders = bookings.filter(status='Cancelled').count()
     
     context = {
         'customer': customer,
@@ -348,6 +349,7 @@ def customer_orders(request):
         'total_orders': total_orders,
         'pending_orders': pending_orders,
         'completed_orders': completed_orders,
+        'cancelled_orders': cancelled_orders,
     }
     return render(request, 'chat/customer_orders.html', context)
 
@@ -636,3 +638,131 @@ def customer_chat_history(request):
     except Exception as e:
         print(f"Error in customer_chat_history: {e}")  # Debug
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def user_notifications(request):
+    """User notifications page - shows order updates, admin replies, and alerts"""
+    from chat.models import PreOrder, Customer, Booking, SystemLog
+    
+    notifications = []
+    
+    # Get user's pre-orders with status updates
+    preorders = PreOrder.objects.filter(user=request.user).order_by('-created_at')
+    for order in preorders:
+        # Order creation notification
+        notifications.append({
+            'type': 'order',
+            'icon': '📦',
+            'title': f'Pre-order #{order.orderid} placed',
+            'message': f'Your pre-order for {order.product.prod_name} has been submitted.',
+            'timestamp': order.created_at,
+            'status': order.status,
+            'link': f'/receipt/{order.orderid}/'
+        })
+        
+        # Status update notifications
+        if order.status == 'confirmed':
+            notifications.append({
+                'type': 'status',
+                'icon': '✅',
+                'title': f'Pre-order #{order.orderid} confirmed',
+                'message': f'Your order for {order.product.prod_name} has been confirmed by admin.',
+                'timestamp': order.created_at,
+                'status': 'confirmed',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'processing':
+            notifications.append({
+                'type': 'status',
+                'icon': '⚙️',
+                'title': f'Pre-order #{order.orderid} is being processed',
+                'message': f'Your order for {order.product.prod_name} is now being processed.',
+                'timestamp': order.created_at,
+                'status': 'processing',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'completed':
+            notifications.append({
+                'type': 'completion',
+                'icon': '🎉',
+                'title': f'Pre-order #{order.orderid} completed!',
+                'message': f'Your order for {order.product.prod_name} has been completed.',
+                'timestamp': order.created_at,
+                'status': 'completed',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'cancelled':
+            notifications.append({
+                'type': 'cancelled',
+                'icon': '❌',
+                'title': f'Pre-order #{order.orderid} cancelled',
+                'message': f'Your order for {order.product.prod_name} has been cancelled.',
+                'timestamp': order.created_at,
+                'status': 'cancelled',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        
+        # Admin notes notification
+        if order.admin_notes:
+            notifications.append({
+                'type': 'admin_reply',
+                'icon': '💬',
+                'title': f'Admin message for order #{order.orderid}',
+                'message': order.admin_notes,
+                'timestamp': order.created_at,
+                'status': 'info',
+                'link': f'/receipt/{order.orderid}/'
+            })
+    
+    # Get customer bookings
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+        bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
+        for booking in bookings:
+            notifications.append({
+                'type': 'booking',
+                'icon': '📋',
+                'title': f'Booking #{booking.bookingid}',
+                'message': f'Booking status: {booking.status}',
+                'timestamp': booking.bookingdate,
+                'status': booking.status.lower(),
+                'link': f'/receipt/booking/{booking.bookingid}/'
+            })
+    except Customer.DoesNotExist:
+        pass
+    
+    # Get chat messages from admin (replies)
+    room_name = f'Support - {request.user.username}'
+    try:
+        room = Room.objects.filter(name=room_name).first()
+        if room:
+            admin_messages = Message.objects.filter(
+                room=room,
+                is_ai_response=False
+            ).exclude(user=request.user).order_by('-timestamp')[:10]
+            
+            for msg in admin_messages:
+                if msg.user.is_staff:
+                    notifications.append({
+                        'type': 'admin_reply',
+                        'icon': '💬',
+                        'title': 'Admin Reply',
+                        'message': msg.content[:100] + ('...' if len(msg.content) > 100 else ''),
+                        'timestamp': msg.timestamp,
+                        'status': 'info',
+                        'link': None
+                    })
+    except Exception:
+        pass
+    
+    # Sort all notifications by timestamp (most recent first)
+    notifications.sort(key=lambda x: x['timestamp'], reverse=True)
+    
+    # Limit to 50 most recent
+    notifications = notifications[:50]
+    
+    context = {
+        'notifications': notifications,
+    }
+    return render(request, 'chat/notifications.html', context)

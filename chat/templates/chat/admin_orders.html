@@ -217,6 +217,7 @@
                     <th>Total</th>
                     <th>Date</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -238,6 +239,9 @@
                         {% if order.booking %}
                         <br><small style="color: #065f46;">→ Order #{{ order.booking.bookingid }}</small>
                         {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'chat:view_receipt' order.orderid %}" class="action-link" style="color: #F5B800; text-decoration: none; font-weight: 600; font-size: 13px;">🧾 Receipt</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -271,7 +275,7 @@
                     <td>₱{{ order.price|floatformat:2|default:"0.00" }}</td>
                     <td><span class="status-badge status-{{ order.status|lower }}">{{ order.status|default:"Pending" }}</span></td>
                     <td>
-                        <button class="action-link" style="color: #F5B800; background: none; border: none; cursor: pointer; text-decoration: underline;">View</button>
+                        <a href="{% url 'chat:view_booking_receipt' order.bookingid %}" class="action-link" style="color: #F5B800; text-decoration: none; font-weight: 600; font-size: 13px;">🧾 Receipt</a>
                     </td>
                 </tr>
                 {% empty %}

@@ -1,0 +1,119 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Receipt #{{ order.orderid }} - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<style>
+    .receipt-container { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    .receipt-card { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; }
+    .receipt-header { background: linear-gradient(135deg, #1a1a1a, #2d2d2d); color: white; padding: 30px; text-align: center; }
+    .receipt-logo { font-size: 24px; font-weight: bold; color: #F5B800; margin-bottom: 8px; }
+    .receipt-body { padding: 30px; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-label { color: #666; font-size: 14px; }
+    .receipt-value { font-weight: 600; color: #1a1a1a; }
+    .receipt-total { background: #f9fafb; padding: 20px; margin: 20px -30px -30px; }
+    .receipt-total .receipt-row { border: none; font-size: 18px; }
+    .receipt-total .receipt-value { color: #F5B800; font-size: 24px; }
+    .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #dbeafe; color: #1e40af; }
+    .status-processing { background: #e9d5ff; color: #6b21a8; }
+    .status-completed { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .print-btn { background: #F5B800; color: #1a1a1a; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    @media print { .no-print { display: none; } .receipt-card { box-shadow: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-container">
+    <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <button onclick="window.print()" class="print-btn">🖨️ Print Receipt</button>
+        <a href="javascript:history.back()" style="margin-left: 12px; color: #666;">← Back</a>
+    </div>
+    
+    <div class="receipt-card">
+        <div class="receipt-header">
+            <div class="receipt-logo">VELMORE ARTS</div>
+            <p style="color: #999; font-size: 14px;">& Printing Services</p>
+            <h2 style="margin-top: 16px; font-size: 20px;">Order Receipt</h2>
+            <p style="color: #999; font-size: 14px;">#{{ order.orderid }}</p>
+        </div>
+        
+        <div class="receipt-body">
+            <div class="receipt-row">
+                <span class="receipt-label">Order Date</span>
+                <span class="receipt-value">{{ order.created_at|date:"F d, Y h:i A" }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Status</span>
+                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Source</span>
+                <span class="receipt-value">{{ order.get_source_display }}</span>
+            </div>
+            
+            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Customer Information</h4>
+            <div class="receipt-row">
+                <span class="receipt-label">Name</span>
+                <span class="receipt-value">{{ order.full_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Email</span>
+                <span class="receipt-value">{{ order.email }}</span>
+            </div>
+            {% if order.phone %}
+            <div class="receipt-row">
+                <span class="receipt-label">Phone</span>
+                <span class="receipt-value">{{ order.phone }}</span>
+            </div>
+            {% endif %}
+            
+            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Product Details</h4>
+            <div class="receipt-row">
+                <span class="receipt-label">Product</span>
+                <span class="receipt-value">{{ order.product.prod_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Category</span>
+                <span class="receipt-value">{{ order.product.prod_type|default:"General" }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Unit Price</span>
+                <span class="receipt-value">₱{{ order.unit_price|floatformat:2 }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Quantity</span>
+                <span class="receipt-value">{{ order.quantity }}</span>
+            </div>
+            {% if order.variations %}
+            <div class="receipt-row">
+                <span class="receipt-label">Variations</span>
+                <span class="receipt-value">{{ order.variations }}</span>
+            </div>
+            {% endif %}
+            {% if order.notes %}
+            <div class="receipt-row">
+                <span class="receipt-label">Notes</span>
+                <span class="receipt-value">{{ order.notes }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="receipt-total">
+                <div class="receipt-row">
+                    <span class="receipt-label" style="font-size: 16px;">Total Amount</span>
+                    <span class="receipt-value">₱{{ order.total_price|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <p style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
+        Thank you for your order! • velmore@gmail.com • (123) 456-7890
+    </p>
+</div>
+{% endblock %}

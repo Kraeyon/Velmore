@@ -13,11 +13,17 @@
                 <div class="inline-block bg-white p-8 rounded-2xl shadow-xl relative">
                     <div class="absolute -top-3 -left-3 w-6 h-6 bg-red-500 rounded-full"></div>
                     <div class="absolute -top-3 -right-3 w-6 h-6 bg-velmore-dark rounded-full"></div>
-                    <h1 class="text-4xl lg:text-5xl font-extrabold text-velmore-dark leading-tight">YOUR MESSAGE<br><span class="text-velmore-gold">MATTERS.</span></h1>
+                    <h1 class="text-4xl lg:text-5xl font-extrabold text-velmore-dark leading-tight">CUSTOM<br><span class="text-velmore-gold">REQUEST</span></h1>
                 </div>
-                <p class="mt-8 text-gray-600 text-lg leading-relaxed">Got questions about our services, partnerships, pricing<br>
-                    or need advice for your custom products?<br>
-                    Fill out our contact form</p>
+                <p class="mt-8 text-gray-600 text-lg leading-relaxed">
+                    Can't find what you're looking for in our <a href="{% url 'chat:products' %}" class="text-velmore-gold font-semibold hover:underline">Products</a> page?<br>
+                    Use this form to request custom items or services not currently available.
+                </p>
+                <div class="mt-4 inline-block bg-amber-50 border border-amber-200 rounded-lg px-6 py-3">
+                    <p class="text-amber-800 text-sm">
+                        💡 <strong>Tip:</strong> For products already listed, please use the <a href="{% url 'chat:products' %}" class="text-velmore-gold font-semibold hover:underline">Pre-Order</a> feature instead.
+                    </p>
+                </div>
             </div>
         </div>
     </section>
@@ -25,7 +31,8 @@
     <!-- Contact Form Section -->
     <section class="py-16 bg-velmore-gold">
         <div class="max-w-4xl mx-auto px-5">
-            <h2 class="text-3xl font-bold text-white text-center mb-8">FORM</h2>
+            <h2 class="text-3xl font-bold text-white text-center mb-2">CUSTOM REQUEST FORM</h2>
+            <p class="text-white/80 text-center mb-8">Request products or services not available in our catalog</p>
             {% if messages %}
                 {% for message in messages %}
                     <div class="bg-white/20 text-white p-4 rounded-lg mb-4">{{ message }}</div>
@@ -84,7 +91,7 @@
                             </div>
                         </div>
                     </div>
-                    <textarea name="order_details" rows="5" placeholder="Type your order's specific details. Please send attachments, if any at velmore@gmail.com." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all resize-none"></textarea>
+                    <textarea name="order_details" rows="5" placeholder="Describe the custom product or service you need. Include details like size, design, materials, etc. For attachments, email them to velmore@gmail.com." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all resize-none"></textarea>
                     <div class="text-white">
                         <label class="block">
                             Upload Your Logo (Optional)

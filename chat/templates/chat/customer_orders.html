@@ -204,14 +204,27 @@
             <div class="stat-number">{{ completed_orders }}</div>
             <div class="stat-label">Completed</div>
         </div>
+        
+        <div class="stat-card">
+            <div class="stat-number">{{ cancelled_orders }}</div>
+            <div class="stat-label">Cancelled</div>
+        </div>
     </div>
     
     <div class="orders-list">
-        <h2>Order History</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+            <h2 style="margin: 0;">Order History</h2>
+            <div class="filter-tabs" style="display: flex; gap: 8px;">
+                <button class="filter-tab active" onclick="filterBookings('all')" style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: #F5B800; color: #1a1a1a; cursor: pointer; font-weight: 600;">All</button>
+                <button class="filter-tab" onclick="filterBookings('Pending')" style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer;">Pending</button>
+                <button class="filter-tab" onclick="filterBookings('Completed')" style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer;">Completed</button>
+                <button class="filter-tab" onclick="filterBookings('Cancelled')" style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer;">Cancelled</button>
+            </div>
+        </div>
         
         {% if bookings %}
             {% for booking in bookings %}
-            <div class="order-card">
+            <div class="order-card" data-status="{{ booking.status }}">
                 <div class="order-header">
                     <div class="order-id">Order #{{ booking.bookingid }}</div>
                     <span class="status-badge status-{{ booking.status|lower }}">
@@ -242,7 +255,10 @@
                     </div>
                 </div>
                 
-                <a href="{% url 'chat:customer_order_detail' booking.bookingid %}" class="view-btn">View Details</a>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <a href="{% url 'chat:customer_order_detail' booking.bookingid %}" class="view-btn">View Details</a>
+                    <a href="{% url 'chat:view_booking_receipt' booking.bookingid %}" class="view-btn" style="background: #1a1a1a; color: white;">🧾 Receipt</a>
+                </div>
             </div>
             {% endfor %}
         {% else %}
@@ -255,4 +271,28 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterBookings(status) {
+    const cards = document.querySelectorAll('.order-card');
+    const tabs = document.querySelectorAll('.filter-tab');
+    
+    tabs.forEach(tab => {
+        tab.style.background = 'white';
+        tab.style.color = '#333';
+    });
+    event.target.style.background = '#F5B800';
+    event.target.style.color = '#1a1a1a';
+    
+    cards.forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
 {% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Receipt #{{ booking.bookingid }} - Velmore Arts{% endblock %}
+
+{% block extra_css %}
+<style>
+    .receipt-container { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    .receipt-card { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); overflow: hidden; }
+    .receipt-header { background: linear-gradient(135deg, #1a1a1a, #2d2d2d); color: white; padding: 30px; text-align: center; }
+    .receipt-logo { font-size: 24px; font-weight: bold; color: #F5B800; margin-bottom: 8px; }
+    .receipt-body { padding: 30px; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .receipt-row:last-child { border-bottom: none; }
+    .receipt-label { color: #666; font-size: 14px; }
+    .receipt-value { font-weight: 600; color: #1a1a1a; }
+    .receipt-total { background: #f9fafb; padding: 20px; margin: 20px -30px -30px; }
+    .receipt-total .receipt-row { border: none; font-size: 18px; }
+    .receipt-total .receipt-value { color: #F5B800; font-size: 24px; }
+    .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-completed { background: #d1fae5; color: #065f46; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .print-btn { background: #F5B800; color: #1a1a1a; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    @media print { .no-print { display: none; } .receipt-card { box-shadow: none; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-container">
+    <div class="no-print" style="text-align: center; margin-bottom: 20px;">
+        <button onclick="window.print()" class="print-btn">🖨️ Print Receipt</button>
+        <a href="javascript:history.back()" style="margin-left: 12px; color: #666;">← Back</a>
+    </div>
+    
+    <div class="receipt-card">
+        <div class="receipt-header">
+            <div class="receipt-logo">VELMORE ARTS</div>
+            <p style="color: #999; font-size: 14px;">& Printing Services</p>
+            <h2 style="margin-top: 16px; font-size: 20px;">Order Receipt</h2>
+            <p style="color: #999; font-size: 14px;">#{{ booking.bookingid }}</p>
+        </div>
+        
+        <div class="receipt-body">
+            <div class="receipt-row">
+                <span class="receipt-label">Order ID</span>
+                <span class="receipt-value">#{{ booking.bookingid }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Order Date</span>
+                <span class="receipt-value">{{ booking.bookingdate|date:"F d, Y h:i A" }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Status</span>
+                <span class="status-badge status-{{ booking.status|lower }}">{{ booking.status }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Order Type</span>
+                <span class="receipt-value">Booking</span>
+            </div>
+            
+            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Customer Information</h4>
+            {% if booking.customerid %}
+            <div class="receipt-row">
+                <span class="receipt-label">Name</span>
+                <span class="receipt-value">{{ booking.customerid.firstname }} {{ booking.customerid.lastname }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="receipt-label">Email</span>
+                <span class="receipt-value">{{ booking.customerid.email }}</span>
+            </div>
+            {% if booking.customerid.phonenumber %}
+            <div class="receipt-row">
+                <span class="receipt-label">Phone</span>
+                <span class="receipt-value">{{ booking.customerid.phonenumber }}</span>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="receipt-row">
+                <span class="receipt-label">Customer</span>
+                <span class="receipt-value">Walk-in Customer</span>
+            </div>
+            {% endif %}
+            
+            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Order Details</h4>
+            <div class="receipt-row">
+                <span class="receipt-label">Total Items</span>
+                <span class="receipt-value">{{ booking.total_items|default:"1" }}</span>
+            </div>
+            
+            <div class="receipt-total">
+                <div class="receipt-row">
+                    <span class="receipt-label" style="font-size: 16px;">Total Amount</span>
+                    <span class="receipt-value">₱{{ booking.price|floatformat:2|default:"0.00" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <p style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
+        Thank you for your order! • velmore@gmail.com • (123) 456-7890
+    </p>
+</div>
+{% endblock %}

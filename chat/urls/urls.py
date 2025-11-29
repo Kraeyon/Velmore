@@ -74,4 +74,11 @@ urlpatterns = [
     path('preorder/success/<int:order_id>/', preorder_views.preorder_success, name='preorder_success'),
     path('my-preorders/', preorder_views.my_preorders, name='my_preorders'),
     path('api/preorder/calculate/', preorder_views.calculate_total, name='api_preorder_calculate'),
+    
+    # Receipt
+    path('receipt/<int:order_id>/', admin_views.view_receipt, name='view_receipt'),
+    path('receipt/booking/<int:booking_id>/', admin_views.view_booking_receipt, name='view_booking_receipt'),
+    
+    # Notifications
+    path('notifications/', account_login.user_notifications, name='user_notifications'),
 ]

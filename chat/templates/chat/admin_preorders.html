@@ -258,6 +258,7 @@
                         {% endif %}
                     </td>
                     <td>
+                        <a href="{% url 'chat:view_receipt' order.orderid %}" class="action-btn view" style="text-decoration: none; margin-right: 4px;">🧾 Receipt</a>
                         <button class="action-btn update" onclick="openUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:'' }}')">Update</button>
                     </td>
                 </tr>

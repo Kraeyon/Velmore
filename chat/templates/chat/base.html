@@ -29,6 +29,7 @@
                 <a href="{% url 'chat:contact' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_contact %}{% endblock %}">Contact</a>
                 {% if user.is_authenticated %}
                 <a href="{% url 'chat:my_preorders' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_orders %}{% endblock %}">My Orders</a>
+                <a href="{% url 'chat:user_notifications' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_notifications %}{% endblock %}">Notifications</a>
                     <div class="relative user-menu">
                         <button class="bg-velmore-gold text-velmore-dark py-2.5 px-5 rounded-lg border-none font-semibold cursor-pointer flex items-center gap-2 transition-all duration-300 text-sm hover:bg-velmore-gold-dark hover:-translate-y-0.5 user-menu-btn">
                             <span class="text-base">👤</span>

@@ -18,29 +18,41 @@ def admin_dashboard(request):
     """Admin dashboard with statistics"""
     today = timezone.now().date()
     
-    # Get booking statistics
-    total_orders_today = Booking.objects.filter(bookingdate__date=today).count()
-    pending_orders = Booking.objects.filter(status='Pending').count()
-    completed_orders = Booking.objects.filter(status='Completed').count()
+    # Get all bookings and preorders counts (no double counting)
+    # Only count bookings that are NOT linked to a preorder
+    standalone_bookings = Booking.objects.exclude(
+        bookingid__in=PreOrder.objects.filter(booking__isnull=False).values_list('booking_id', flat=True)
+    )
     
-    # Get pre-order statistics
-    preorder_today = PreOrder.objects.filter(created_at__date=today).count()
+    # Total Orders = standalone bookings + all pre-orders
+    total_bookings = standalone_bookings.count()
+    total_preorders = PreOrder.objects.count()
+    total_orders_all = total_bookings + total_preorders
+    
+    # Pending Orders
+    pending_bookings = standalone_bookings.filter(status='Pending').count()
     pending_preorders = PreOrder.objects.filter(status='pending').count()
+    pending_orders = pending_bookings + pending_preorders
+    
+    # Completed Orders
+    completed_bookings = standalone_bookings.filter(status='Completed').count()
     completed_preorders = PreOrder.objects.filter(status='completed').count()
+    completed_orders = completed_bookings + completed_preorders
     
-    # Combined totals
-    total_orders_today += preorder_today
-    pending_orders += pending_preorders
-    completed_orders += completed_preorders
-    
-    # Calculate total sales (sum of all completed bookings + completed preorders)
-    booking_sales = Booking.objects.filter(status='Completed').aggregate(
+    # Calculate total sales (ONLY completed orders - no double counting)
+    # Standalone completed bookings
+    booking_sales = standalone_bookings.filter(status='Completed').aggregate(
         total=Sum('price')
     )['total'] or 0
+    # Completed preorders
     preorder_sales = PreOrder.objects.filter(status='completed').aggregate(
         total=Sum('total_price')
     )['total'] or 0
     total_sales = float(booking_sales) + float(preorder_sales)
+    
+    # Today's orders
+    total_orders_today = standalone_bookings.filter(bookingdate__date=today).count()
+    total_orders_today += PreOrder.objects.filter(created_at__date=today).count()
     
     # Format sales in thousands
     if total_sales >= 1000:
@@ -49,7 +61,7 @@ def admin_dashboard(request):
         total_sales_display = f"₱{total_sales:.0f}"
     
     # Recent orders - combine bookings and preorders
-    recent_bookings = list(Booking.objects.select_related('customerid').order_by('-bookingdate')[:5])
+    recent_bookings = list(standalone_bookings.select_related('customerid').order_by('-bookingdate')[:5])
     recent_preorders = list(PreOrder.objects.select_related('product', 'user').order_by('-created_at')[:5])
     
     # Recent activity logs
@@ -844,3 +856,34 @@ def admin_preorder_update(request, order_id):
             messages.error(request, 'Invalid status.')
     
     return redirect('chat:admin_preorders')
+
+
+def view_receipt(request, order_id):
+    """View receipt for a pre-order - accessible by both admin and order owner"""
+    order = get_object_or_404(PreOrder, orderid=order_id)
+    
+    # Check access: admin or order owner
+    if not request.user.is_staff and order.user != request.user:
+        messages.error(request, 'You do not have permission to view this receipt.')
+        return redirect('chat:my_preorders')
+    
+    return render(request, 'chat/receipt.html', {'order': order, 'order_type': 'preorder'})
+
+
+def view_booking_receipt(request, booking_id):
+    """View receipt for a booking - accessible by both admin and booking owner"""
+    booking = get_object_or_404(Booking, bookingid=booking_id)
+    
+    # Check access: admin or booking owner
+    if not request.user.is_staff:
+        try:
+            from chat.models import Customer
+            customer = Customer.objects.get(email=request.user.email)
+            if booking.customerid != customer:
+                messages.error(request, 'You do not have permission to view this receipt.')
+                return redirect('chat:customer_orders')
+        except Customer.DoesNotExist:
+            messages.error(request, 'You do not have permission to view this receipt.')
+            return redirect('chat:customer_orders')
+    
+    return render(request, 'chat/booking_receipt.html', {'booking': booking, 'order_type': 'booking'})
