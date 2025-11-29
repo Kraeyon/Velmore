@@ -19,3 +19,7 @@ gunicorn>=21.2.0           # For deploying on Linux/Unix servers
 
 # Image Processing
 Pillow
+
+# Cloud Media Storage
+cloudinary>=1.44.0
+django-cloudinary-storage>=0.3.0
