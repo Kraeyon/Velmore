@@ -1086,6 +1086,29 @@ body {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
+.quick-reply-btn.back-btn {
+    background: #f0f0f0;
+    border-color: #ccc;
+    color: #666;
+}
+
+.quick-reply-btn.back-btn:hover {
+    background: #e0e0e0;
+    border-color: #999;
+}
+
+.quick-reply-btn.category-btn {
+    background: #F5B800;
+    border-color: #F5B800;
+    color: #1a1a1a;
+    font-weight: 500;
+}
+
+.quick-reply-btn.category-btn:hover {
+    background: #C69320;
+    border-color: #C69320;
+}
+
 .chatbot-input {
     display: flex;
     gap: 10px;
