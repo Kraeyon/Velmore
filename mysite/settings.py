@@ -99,8 +99,11 @@ if DATABASE_URL:
             default=DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
-            ssl_require=True,
         )
+    }
+    # Fix SSL for Windows - use sslmode from URL, don't require CA cert
+    DATABASES['default']['OPTIONS'] = {
+        'sslmode': 'require',
     }
 else:
     # Fallback to individual env vars (local development)
