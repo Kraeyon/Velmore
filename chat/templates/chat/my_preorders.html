@@ -1,0 +1,68 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}My Pre-Orders - Velmore Arts{% endblock %}
+
+{% block content %}
+    <section class="py-12 bg-gradient-to-br from-amber-50 to-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <h1 class="text-3xl font-bold text-velmore-dark mb-2">My Pre-Orders</h1>
+            <p class="text-gray-600">Track and manage your pre-orders</p>
+        </div>
+    </section>
+
+    <section class="py-12 bg-white">
+        <div class="max-w-7xl mx-auto px-5">
+            {% if preorders %}
+                <div class="space-y-4">
+                    {% for order in preorders %}
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                        <div class="flex flex-col md:flex-row md:items-center gap-4">
+                            <!-- Product Image -->
+                            <div class="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                {% if order.product.image_url %}
+                                    <img src="{{ order.product.image_url }}" alt="{{ order.product.prod_name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-3xl text-gray-300">📦</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Order Info -->
+                            <div class="flex-1">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <p class="text-sm text-gray-500">Order #{{ order.orderid }}</p>
+                                        <h3 class="font-bold text-velmore-dark">{{ order.product.prod_name }}</h3>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium
+                                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                        {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
+                                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                                        {% elif order.status == 'completed' %}bg-green-100 text-green-800
+                                        {% else %}bg-red-100 text-red-800{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="mt-2 flex flex-wrap gap-4 text-sm text-gray-600">
+                                    <span>Qty: {{ order.quantity }}</span>
+                                    <span class="font-bold text-velmore-gold">₱{{ order.total_price|floatformat:2 }}</span>
+                                    <span>{{ order.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-16">
+                    <div class="text-6xl mb-4">📦</div>
+                    <h3 class="text-xl font-bold text-velmore-dark mb-2">No pre-orders yet</h3>
+                    <p class="text-gray-600 mb-6">Start shopping and place your first pre-order!</p>
+                    <a href="{% url 'chat:products' %}" class="bg-velmore-gold text-white py-3 px-6 rounded-lg font-bold transition-all hover:bg-velmore-gold-dark inline-block">
+                        Browse Products
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

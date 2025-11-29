@@ -3,4 +3,5 @@ from .customer import Customer
 from .inventory import InventoryProduct
 from .booking import AdminStaff, Booking, SystemLog
 from .chatbot_settings import ChatbotSettings
+from .preorder import PreOrder
 

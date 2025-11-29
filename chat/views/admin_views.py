@@ -8,7 +8,7 @@ from django.utils import timezone
 from datetime import timedelta
 from chat.models import (
     InventoryProduct, Booking, SystemLog, Customer, 
-    Message, Room
+    Message, Room, PreOrder
 )
 from chat.forms import InventoryProductForm
 
@@ -561,3 +561,66 @@ def mark_conversation_read(request, user_id):
         return JsonResponse({'success': True, 'messages_marked': 0})
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+def admin_preorders(request):
+    """Admin pre-orders management"""
+    preorders = PreOrder.objects.select_related('user', 'product').all()
+    
+    # Apply filters
+    status_filter = request.GET.get('status', '')
+    search_query = request.GET.get('search', '')
+    
+    if status_filter:
+        preorders = preorders.filter(status=status_filter)
+    
+    if search_query:
+        preorders = preorders.filter(
+            Q(orderid__icontains=search_query) |
+            Q(full_name__icontains=search_query) |
+            Q(product__prod_name__icontains=search_query)
+        )
+    
+    # Statistics
+    pending_count = PreOrder.objects.filter(status='pending').count()
+    total_revenue = PreOrder.objects.filter(status='completed').aggregate(
+        total=Sum('total_price')
+    )['total'] or 0
+    
+    context = {
+        'preorders': preorders,
+        'pending_count': pending_count,
+        'total_revenue': total_revenue,
+    }
+    return render(request, 'chat/admin_preorders.html', context)
+
+
+@staff_member_required
+def admin_preorder_update(request, order_id):
+    """Update pre-order status"""
+    preorder = get_object_or_404(PreOrder, orderid=order_id)
+    
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        admin_notes = request.POST.get('admin_notes', '')
+        
+        if new_status in dict(PreOrder.STATUS_CHOICES):
+            preorder.status = new_status
+            preorder.admin_notes = admin_notes
+            preorder.admin_notified = True
+            preorder.save()
+            
+            # Log the action
+            SystemLog.objects.create(
+                actiontype='PreOrder Updated',
+                usertype='admin',
+                description=f'Pre-order #{order_id} status changed to {new_status}',
+                userid=request.user.id
+            )
+            
+            messages.success(request, f'Pre-order #{order_id} updated successfully!')
+        else:
+            messages.error(request, 'Invalid status.')
+    
+    return redirect('chat:admin_preorders')

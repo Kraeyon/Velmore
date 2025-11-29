@@ -1,0 +1,51 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed - Velmore Arts{% endblock %}
+
+{% block content %}
+    <section class="py-20 bg-gradient-to-br from-green-50 to-white min-h-[70vh]">
+        <div class="max-w-2xl mx-auto px-5 text-center">
+            <div class="bg-white rounded-2xl shadow-xl p-10">
+                <div class="text-6xl mb-6">✅</div>
+                <h1 class="text-3xl font-bold text-velmore-dark mb-4">Pre-Order Submitted!</h1>
+                <p class="text-gray-600 mb-8">Thank you for your order. We'll contact you shortly to confirm the details.</p>
+
+                <div class="bg-gray-50 rounded-xl p-6 text-left mb-8">
+                    <h3 class="font-bold text-velmore-dark mb-4">Order Details</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Order ID:</span>
+                            <span class="font-medium">#{{ preorder.orderid }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Product:</span>
+                            <span class="font-medium">{{ preorder.product.prod_name }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Quantity:</span>
+                            <span class="font-medium">{{ preorder.quantity }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Total:</span>
+                            <span class="font-bold text-velmore-gold">₱{{ preorder.total_price|floatformat:2 }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Status:</span>
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-medium">{{ preorder.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <a href="{% url 'chat:my_preorders' %}" class="bg-velmore-gold text-white py-3 px-6 rounded-lg font-bold transition-all hover:bg-velmore-gold-dark">
+                        View My Orders
+                    </a>
+                    <a href="{% url 'chat:products' %}" class="bg-gray-100 text-velmore-dark py-3 px-6 rounded-lg font-bold transition-all hover:bg-gray-200">
+                        Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,183 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Pre-Order {{ product.prod_name }} - Velmore Arts{% endblock %}
+
+{% block nav_products %}active{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="py-12 bg-gradient-to-br from-amber-50 to-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="text-center">
+                <a href="{% url 'chat:product_detail' product.productid %}" class="inline-flex items-center gap-2 text-gray-600 hover:text-velmore-gold mb-6 transition-colors">
+                    ← Back to Product
+                </a>
+                <div class="inline-block bg-white p-8 rounded-2xl shadow-xl">
+                    <h1 class="text-3xl lg:text-4xl font-extrabold text-velmore-dark leading-tight">PRE-ORDER<br><span class="text-velmore-gold">FORM</span></h1>
+                </div>
+                <p class="mt-6 text-gray-600 text-lg">Complete your order for <strong>{{ product.prod_name }}</strong></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pre-Order Form Section -->
+    <section class="py-12 bg-velmore-gold">
+        <div class="max-w-4xl mx-auto px-5">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'error' %}bg-red-100 text-red-700{% else %}bg-white/20 text-white{% endif %} p-4 rounded-lg mb-4">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="space-y-6" id="preorderForm">
+                {% csrf_token %}
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Left Column: Product & User Info -->
+                    <div class="space-y-6">
+                        <!-- Product Summary Card -->
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <h3 class="text-lg font-bold text-velmore-dark mb-4">📦 Product Details</h3>
+                            <div class="flex gap-4">
+                                <div class="w-24 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                    {% if product.image_url %}
+                                        <img src="{{ product.image_url }}" alt="{{ product.prod_name }}" class="w-full h-full object-cover">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-4xl text-gray-300">📦</div>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs text-gray-500">{{ product.prod_type|default:"General" }}</p>
+                                    <h4 class="font-bold text-velmore-dark">{{ product.prod_name }}</h4>
+                                    <p class="text-2xl font-bold text-velmore-gold mt-2">₱{{ product.price|floatformat:2 }}</p>
+                                    <p class="text-sm text-gray-500">per unit</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Info (Pre-filled, Read-only display) -->
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <h3 class="text-lg font-bold text-velmore-dark mb-4">👤 Your Information</h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="text-xs text-gray-500 block">Full Name</label>
+                                    <p class="font-medium text-velmore-dark bg-gray-50 px-4 py-2 rounded-lg">{{ user_data.full_name|default:"Not provided" }}</p>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500 block">Email</label>
+                                    <p class="font-medium text-velmore-dark bg-gray-50 px-4 py-2 rounded-lg">{{ user_data.email|default:"Not provided" }}</p>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-500 block">Phone Number</label>
+                                    <p class="font-medium text-velmore-dark bg-gray-50 px-4 py-2 rounded-lg">{{ user_data.phone|default:"Not provided" }}</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-3">ℹ️ Update your profile to change these details</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Order Options -->
+                    <div class="space-y-6">
+                        <!-- Order Options -->
+                        <div class="bg-white/10 p-6 rounded-xl">
+                            <h3 class="text-lg font-bold text-white mb-4">🛒 Order Options</h3>
+
+                            <div class="space-y-4">
+                                <!-- Quantity -->
+                                <div>
+                                    <label class="text-white font-medium block mb-2">Quantity *</label>
+                                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max_quantity }}" required
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                                    <p class="text-white/70 text-sm mt-1">Max available: {{ max_quantity }} units</p>
+                                </div>
+
+                                <!-- Variations -->
+                                <div>
+                                    <label class="text-white font-medium block mb-2">Variations / Add-ons (Optional)</label>
+                                    <input type="text" name="variations" placeholder="e.g., Size: Large, Color: Blue"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                                </div>
+
+                                <!-- Delivery Date -->
+                                <div>
+                                    <label class="text-white font-medium block mb-2">Preferred Delivery Date (Optional)</label>
+                                    <input type="date" name="delivery_date" id="delivery_date"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                                </div>
+
+                                <!-- Notes -->
+                                <div>
+                                    <label class="text-white font-medium block mb-2">Additional Notes (Optional)</label>
+                                    <textarea name="notes" rows="3" placeholder="Any special instructions or requests..."
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all resize-none"></textarea>
+                                </div>
+
+                                <!-- Logo Upload -->
+                                <div>
+                                    <label class="text-white font-medium block mb-2">Upload Logo/Design (Optional)</label>
+                                    <input type="file" name="logo_file" accept="image/*"
+                                        class="w-full text-sm text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-white file:text-velmore-gold file:font-semibold hover:file:bg-gray-100">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="bg-white rounded-xl p-6 shadow-lg">
+                            <h3 class="text-lg font-bold text-velmore-dark mb-4">💰 Order Summary</h3>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-gray-600">
+                                    <span>Unit Price:</span>
+                                    <span>₱{{ product.price|floatformat:2 }}</span>
+                                </div>
+                                <div class="flex justify-between text-gray-600">
+                                    <span>Quantity:</span>
+                                    <span id="displayQuantity">1</span>
+                                </div>
+                                <hr class="my-3">
+                                <div class="flex justify-between text-xl font-bold text-velmore-dark">
+                                    <span>Total:</span>
+                                    <span id="totalPrice" class="text-velmore-gold">₱{{ product.price|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center pt-4">
+                    <button type="submit" class="bg-white text-velmore-gold font-bold py-4 px-12 rounded-lg text-xl tracking-wider transition-all duration-300 hover:bg-gray-100 hover:shadow-lg">
+                        SUBMIT PRE-ORDER
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const quantityInput = document.getElementById('quantity');
+    const displayQuantity = document.getElementById('displayQuantity');
+    const totalPrice = document.getElementById('totalPrice');
+    const unitPrice = {{ product.price|default:0 }};
+    const deliveryDate = document.getElementById('delivery_date');
+
+    // Set minimum delivery date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    deliveryDate.min = tomorrow.toISOString().split('T')[0];
+
+    // Update total when quantity changes
+    quantityInput.addEventListener('input', function() {
+        const qty = parseInt(this.value) || 1;
+        displayQuantity.textContent = qty;
+        const total = unitPrice * qty;
+        totalPrice.textContent = '₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    });
+});
+</script>
+{% endblock %}

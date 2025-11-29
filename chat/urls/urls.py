@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth
+from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth, preorder_views
 
 app_name = 'chat'
 
@@ -40,6 +40,8 @@ urlpatterns = [
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
     path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
+    path('admin-dashboard/preorders/', admin_views.admin_preorders, name='admin_preorders'),
+    path('admin-dashboard/preorders/<int:order_id>/update/', admin_views.admin_preorder_update, name='admin_preorder_update'),
     
     # Chat API endpoints
     path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),
@@ -65,4 +67,10 @@ urlpatterns = [
     
     # Product detail
     path('product/<int:product_id>/', account_login.product_detail, name='product_detail'),
+    
+    # Pre-order module
+    path('preorder/<int:product_id>/', preorder_views.preorder_form, name='preorder_form'),
+    path('preorder/success/<int:order_id>/', preorder_views.preorder_success, name='preorder_success'),
+    path('my-preorders/', preorder_views.my_preorders, name='my_preorders'),
+    path('api/preorder/calculate/', preorder_views.calculate_total, name='api_preorder_calculate'),
 ]
