@@ -51,12 +51,7 @@
 
 {% block content %}
 <div class="dashboard-content">
-    <header class="dashboard-header">
-        <h1>Dashboard</h1>
-        <div class="header-actions">
-            <button class="icon-btn">🔔</button>
-        </div>
-    </header>
+    {% include 'chat/components/admin_header.html' with page_title="Dashboard" %}
     
     <div class="stats-grid">
         <div class="stat-card">
@@ -157,7 +152,7 @@
     
     <div class="card sales-overview">
         <h2>Sales Overview</h2>
-        <canvas id="barChart"></canvas>
+        <canvas id="barChart" data-sales="{{ monthly_sales|safe }}" data-labels="{{ month_labels|safe }}"></canvas>
     </div>
 </div>
 
@@ -199,8 +194,8 @@ if (barCanvas) {
     barCanvas.width = barCanvas.offsetWidth || 800;
     barCanvas.height = 300;
     
-    const data = {{ monthly_sales|safe }};
-    const labels = {{ month_labels|safe }};
+    const data = JSON.parse(barCanvas.dataset.sales || '[]');
+    const labels = JSON.parse(barCanvas.dataset.labels || '[]');
     const maxValue = Math.max(...data, 1000);
     const barWidth = 80;
     const spacing = 120;

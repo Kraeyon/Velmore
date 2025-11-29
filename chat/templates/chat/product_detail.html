@@ -3,6 +3,8 @@
 
 {% block title %}{{ product.prod_name }} - Velmore Arts{% endblock %}
 
+{% block nav_products %}active{% endblock %}
+
 {% block extra_css %}
 <style>
     .product-detail-container {
@@ -233,8 +235,6 @@
 </style>
 {% endblock %}
 
-{% endblock %}
-
 {% block content %}
 <div class="product-detail-container">
     <a href="{% url 'chat:products' %}" class="back-link">
@@ -243,18 +243,10 @@
     
     <div class="product-main">
         <div class="product-image-section">
-            {% if product.prod_type == 'Paper Materials' %}
-                <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
-            {% elif 'Lanyard' in product.prod_name %}
-                <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ product.prod_name }}">
-            {% elif 'Bag' in product.prod_name %}
-                <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ product.prod_name }}">
-            {% elif 'Tumbler' in product.prod_name %}
-                <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ product.prod_name }}">
-            {% elif 'Mug' in product.prod_name %}
-                <img src="{% static 'images/product-mug.jpg' %}" alt="{{ product.prod_name }}">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.prod_name }}">
             {% else %}
-                <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ product.prod_name }}">
+                <div style="font-size: 120px; color: #ddd;">📦</div>
             {% endif %}
         </div>
         
@@ -314,18 +306,10 @@
             {% for related in related_products %}
             <a href="{% url 'chat:product_detail' related.productid %}" class="related-card">
                 <div class="related-image">
-                    {% if related.prod_type == 'Paper Materials' %}
-                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ related.prod_name }}">
-                    {% elif 'Lanyard' in related.prod_name %}
-                        <img src="{% static 'images/product-lanyard.jpg' %}" alt="{{ related.prod_name }}">
-                    {% elif 'Bag' in related.prod_name %}
-                        <img src="{% static 'images/product-totebag.jpg' %}" alt="{{ related.prod_name }}">
-                    {% elif 'Tumbler' in related.prod_name %}
-                        <img src="{% static 'images/product-tumbler.jpg' %}" alt="{{ related.prod_name }}">
-                    {% elif 'Mug' in related.prod_name %}
-                        <img src="{% static 'images/product-mug.jpg' %}" alt="{{ related.prod_name }}">
+                    {% if related.image %}
+                        <img src="{{ related.image.url }}" alt="{{ related.prod_name }}">
                     {% else %}
-                        <img src="{% static 'images/product-sublimation.jpg' %}" alt="{{ related.prod_name }}">
+                        <div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 60px; color: #ddd;">📦</div>
                     {% endif %}
                 </div>
                 <div class="related-name">{{ related.prod_name }}</div>

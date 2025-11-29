@@ -1,6 +1,6 @@
-from .models import Room, Message, Product
+from .models import Room, Message
 from .customer import Customer
-from .inventory import InventoryProduct, Service
+from .inventory import InventoryProduct
 from .booking import AdminStaff, Booking, SystemLog
 from .chatbot_settings import ChatbotSettings
 

@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Velmore brand colors */
+@layer base {
+    :root {
+        --velmore-gold: #F5B800;
+        --velmore-gold-dark: #E5A800;
+        --velmore-dark: #1a1a1a;
+    }
+}
+
+@layer components {
+    /* Avatar component */
+    .avatar-circle {
+        @apply w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-gray-900 flex items-center justify-center font-bold text-base;
+    }
+    
+    .avatar-circle-sm {
+        @apply w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-gray-900 flex items-center justify-center font-bold text-xs;
+    }
+    
+    .avatar-circle-lg {
+        @apply w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-gray-900 flex items-center justify-center font-bold text-3xl;
+    }
+    
+    /* Button components - Customer facing */
+    .btn-primary {
+        @apply bg-velmore-gold text-velmore-dark py-3.5 px-8 rounded-lg font-semibold transition-all duration-300 inline-block no-underline hover:bg-velmore-gold-dark hover:-translate-y-0.5 hover:shadow-lg;
+    }
+    
+    .btn-secondary {
+        @apply bg-transparent text-velmore-dark py-3.5 px-8 border-2 border-velmore-dark rounded-lg font-semibold transition-all duration-300 inline-block no-underline hover:bg-velmore-dark hover:text-velmore-gold;
+    }
+    
+    .btn-dark {
+        @apply bg-velmore-dark text-velmore-gold py-3.5 px-8 rounded-lg font-semibold transition-all duration-300 inline-block no-underline hover:bg-gray-800 hover:-translate-y-0.5 hover:shadow-lg;
+    }
+    
+    .btn-signin {
+        @apply bg-velmore-gold text-velmore-dark py-2.5 px-6 rounded-lg font-semibold transition-all duration-300 inline-flex items-center gap-2 no-underline hover:bg-velmore-gold-dark hover:-translate-y-0.5 hover:shadow-lg;
+    }
+    
+    .btn-icon {
+        @apply w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 flex items-center justify-center transition-all duration-200;
+    }
+    
+    /* Message bubbles */
+    .message-bubble-sent {
+        @apply bg-amber-400 text-gray-900 rounded-2xl rounded-br-sm px-4 py-3;
+    }
+    
+    .message-bubble-received {
+        @apply bg-white dark:bg-gray-700 text-gray-900 dark:text-white rounded-2xl rounded-bl-sm px-4 py-3;
+    }
+    
+    /* Card component */
+    .card {
+        @apply bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700;
+    }
+    
+    /* Input component */
+    .input-chat {
+        @apply flex-1 py-3 px-4 bg-gray-100 dark:bg-gray-700 rounded-full text-sm outline-none focus:bg-gray-200 dark:focus:bg-gray-600 transition-colors;
+    }
+}
+
+/* Dark mode support */
+@layer utilities {
+    .scrollbar-thin {
+        scrollbar-width: thin;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+        @apply bg-gray-100 dark:bg-gray-800;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        @apply bg-gray-400 dark:bg-gray-500;
+    }
+}

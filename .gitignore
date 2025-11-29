@@ -29,3 +29,5 @@ env/
 # Temporary Files
 tempCodeRunnerFile.*
 *.tmp
+
+/node_modules/

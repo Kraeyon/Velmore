@@ -16,13 +16,7 @@
 
 {% block content %}
 <div class="dashboard-content">
-    <header class="dashboard-header">
-        <h1>Inventory</h1>
-        <div class="header-actions">
-            <button class="icon-btn">🔔</button>
-            <button class="icon-btn">👤</button>
-        </div>
-    </header>
+    {% include 'chat/components/admin_header.html' with page_title="Inventory" %}
     
     <div class="stats-grid inventory-stats">
         <div class="stat-card">
@@ -94,7 +88,13 @@
             <tbody>
                 {% for product in products %}
                 <tr>
-                    <td><div class="product-image-placeholder">📦</div></td>
+                    <td style="width: 70px; max-width: 70px;">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.prod_name }}" class="product-thumbnail" style="width: 50px; height: 50px; max-width: 50px; max-height: 50px; object-fit: cover;">
+                        {% else %}
+                            <div class="product-image-placeholder">📦</div>
+                        {% endif %}
+                    </td>
                     <td>{{ product.prod_name }}</td>
                     <td>{{ product.category|default:"N/A" }}</td>
                     <td>{{ product.stockquantity }} {{ product.unit }}</td>
@@ -103,7 +103,15 @@
                     <td>₱{{ product.price|floatformat:2 }}</td>
 
                     <td>
-                        <button class="action-link edit-btn" onclick="openEditModal({{ product.productid }}, '{{ product.prod_name }}', '{{ product.prod_description }}', '{{ product.category }}', {{ product.stockquantity }}, {{ product.price }})">Edit</button>
+                        <button class="action-link edit-btn" 
+                                data-id="{{ product.productid }}"
+                                data-name="{{ product.prod_name }}"
+                                data-description="{{ product.prod_description }}"
+                                data-category="{{ product.category }}"
+                                data-stock="{{ product.stockquantity }}"
+                                data-price="{{ product.price }}"
+                                data-image="{% if product.image %}{{ product.image.url }}{% endif %}"
+                                data-availability="{{ product.availability }}">Edit</button>
                         <form method="POST" action="{% url 'chat:admin_inventory_delete' product.productid %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this product?');">
                             {% csrf_token %}
                             <button type="submit" class="action-link delete-btn">Delete</button>
@@ -130,7 +138,7 @@
             <button class="modal-close" onclick="closeAddProductModal()">✕</button>
         </div>
         <div class="modal-body">
-            <form id="addProductForm" method="POST" action="{% url 'chat:admin_inventory_add' %}">
+            <form id="addProductForm" method="POST" action="{% url 'chat:admin_inventory_add' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <div class="form-row">
                     <div class="form-group">
@@ -143,6 +151,8 @@
                             <option value="">Select</option>
                             <option value="Paper Materials">Paper Materials</option>
                             <option value="Apparel">Apparel</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Drinkware">Drinkware</option>
                             <option value="Ink Cartridge">Ink Cartridge</option>
                             <option value="Other">Other</option>
                         </select>
@@ -161,8 +171,20 @@
                 </div>
                 
                 <div class="form-group full-width">
+                    <label>Product Image</label>
+                    <input type="file" name="image" class="form-input" accept="image/*" id="addImageInput">
+                    <div id="addImagePreview" class="image-preview"></div>
+                </div>
+                
+                <div class="form-group full-width">
                     <label>Description</label>
                     <textarea name="prod_description" class="form-input" rows="3" placeholder="Enter product description"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="availability" checked> Available for sale
+                    </label>
                 </div>
                 
                 <button type="submit" class="submit-btn">Add Product</button>
@@ -178,7 +200,7 @@
             <button class="modal-close" onclick="closeEditProductModal()">✕</button>
         </div>
         <div class="modal-body">
-            <form id="editProductForm" method="POST">
+            <form id="editProductForm" method="POST" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" id="edit_product_id" name="product_id">
                 <div class="form-row">
@@ -192,6 +214,8 @@
                             <option value="">Select</option>
                             <option value="Paper Materials">Paper Materials</option>
                             <option value="Apparel">Apparel</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Drinkware">Drinkware</option>
                             <option value="Ink Cartridge">Ink Cartridge</option>
                             <option value="Other">Other</option>
                         </select>
@@ -210,8 +234,21 @@
                 </div>
                 
                 <div class="form-group full-width">
+                    <label>Product Image</label>
+                    <div id="editCurrentImage" class="current-image"></div>
+                    <input type="file" name="image" class="form-input" accept="image/*" id="editImageInput">
+                    <div id="editImagePreview" class="image-preview"></div>
+                </div>
+                
+                <div class="form-group full-width">
                     <label>Description</label>
                     <textarea id="edit_prod_description" name="prod_description" class="form-input" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="edit_availability" name="availability"> Available for sale
+                    </label>
                 </div>
                 
                 <button type="submit" class="submit-btn">Update Product</button>
@@ -224,6 +261,9 @@
 function openAddProductModal() {
     document.getElementById('addProductModal').classList.add('active');
     document.body.style.overflow = 'hidden';
+    // Reset form
+    document.getElementById('addProductForm').reset();
+    document.getElementById('addImagePreview').innerHTML = '';
 }
 
 function closeAddProductModal() {
@@ -231,13 +271,26 @@ function closeAddProductModal() {
     document.body.style.overflow = 'auto';
 }
 
-function openEditModal(id, name, description, category, stock, price) {
+function openEditModal(id, name, description, category, stock, price, imageUrl, availability) {
     document.getElementById('edit_product_id').value = id;
     document.getElementById('edit_prod_name').value = name;
     document.getElementById('edit_prod_description').value = description || '';
     document.getElementById('edit_category').value = category || '';
     document.getElementById('edit_stockquantity').value = stock;
     document.getElementById('edit_price').value = price;
+    document.getElementById('edit_availability').checked = availability === 'True' || availability === true;
+    
+    // Show current image if exists
+    const currentImageDiv = document.getElementById('editCurrentImage');
+    if (imageUrl) {
+        currentImageDiv.innerHTML = `<p style="margin-bottom: 8px; color: #666; font-size: 12px;">Current Image:</p><img src="${imageUrl}" alt="Current product image" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
+    } else {
+        currentImageDiv.innerHTML = '<p style="color: #999; font-size: 12px;">No image uploaded</p>';
+    }
+    
+    // Clear new image preview
+    document.getElementById('editImagePreview').innerHTML = '';
+    document.getElementById('editImageInput').value = '';
     
     const form = document.getElementById('editProductForm');
     form.action = `/admin-dashboard/inventory/${id}/edit/`;
@@ -245,6 +298,54 @@ function openEditModal(id, name, description, category, stock, price) {
     document.getElementById('editProductModal').classList.add('active');
     document.body.style.overflow = 'hidden';
 }
+
+// Event delegation for edit buttons
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.dataset.id;
+            const name = this.dataset.name;
+            const description = this.dataset.description;
+            const category = this.dataset.category;
+            const stock = this.dataset.stock;
+            const price = this.dataset.price;
+            const image = this.dataset.image;
+            const availability = this.dataset.availability;
+            
+            openEditModal(id, name, description, category, stock, price, image, availability);
+        });
+    });
+    
+    // Image preview for add form
+    document.getElementById('addImageInput')?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('addImagePreview');
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<p style="margin: 8px 0; color: #666; font-size: 12px;">Preview:</p><img src="${e.target.result}" alt="Preview" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.innerHTML = '';
+        }
+    });
+    
+    // Image preview for edit form
+    document.getElementById('editImageInput')?.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        const preview = document.getElementById('editImagePreview');
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.innerHTML = `<p style="margin: 8px 0; color: #666; font-size: 12px;">New Image Preview:</p><img src="${e.target.result}" alt="Preview" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.innerHTML = '';
+        }
+    });
+});
 
 function closeEditProductModal() {
     document.getElementById('editProductModal').classList.remove('active');

@@ -5,49 +5,50 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Velmore Arts & Printing Services{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
     <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"></body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="container">
-            <div class="logo">
-                <div class="logo-icon">
-                    <img src="{% static 'images/logo.png' %}" alt="VM Logo" style="height:48px;width:auto;object-fit:contain;vertical-align:middle;">
+    <nav class="bg-white py-5 shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-5 flex justify-between items-center">
+            <div class="flex items-center gap-4 text-velmore-dark">
+                <div class="bg-velmore-dark text-velmore-gold w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl">
+                    <img src="{% static 'images/logo.png' %}" alt="VM Logo" class="h-12 w-auto object-contain">
                 </div>
-                <div class="logo-text">
-                    <strong>VELMORE ARTS</strong><br>
+                <div class="text-xs leading-tight">
+                    <strong class="text-base font-bold">VELMORE ARTS</strong><br>
                     <span>& PRINTING SERVICES</span>
                 </div>
             </div>
-            <div class="nav-links">
-                <a href="{% url 'chat:homepage' %}" class="nav-link {% block nav_home %}{% endblock %}">Home</a>
-                <a href="{% url 'chat:about' %}" class="nav-link {% block nav_about %}{% endblock %}">About</a>
-                <a href="{% url 'chat:products' %}" class="nav-link {% block nav_products %}{% endblock %}">Our Products</a>
-                <a href="{% url 'chat:contact' %}" class="nav-link {% block nav_contact %}{% endblock %}">Contact</a>
+            <div class="flex items-end gap-8 h-16">
+                <a href="{% url 'chat:homepage' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_home %}{% endblock %}">Home</a>
+                <a href="{% url 'chat:about' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_about %}{% endblock %}">About</a>
+                <a href="{% url 'chat:products' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_products %}{% endblock %}">Our Products</a>
+                <a href="{% url 'chat:contact' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_contact %}{% endblock %}">Contact</a>
                 {% if user.is_authenticated %}
-                    <div class="user-menu">
-                        <button class="user-menu-btn">
-                            <span class="user-icon">👤</span>
+                    <div class="relative user-menu">
+                        <button class="bg-velmore-gold text-velmore-dark py-2.5 px-5 rounded-lg border-none font-semibold cursor-pointer flex items-center gap-2 transition-all duration-300 text-sm hover:bg-velmore-gold-dark hover:-translate-y-0.5 user-menu-btn">
+                            <span class="text-base">👤</span>
                             <span>{{ user.username }}</span>
-                            <span class="dropdown-arrow">▼</span>
+                            <span class="text-xs transition-transform duration-300">▼</span>
                         </button>
-                        <div class="user-dropdown">
-                            <a href="{% url 'chat:customer_profile' %}" class="dropdown-item">
+                        <div class="absolute top-full right-0 mt-2.5 bg-white rounded-lg shadow-xl min-w-[180px] opacity-0 invisible -translate-y-2.5 transition-all duration-300 z-50 user-dropdown">
+                            <a href="{% url 'chat:customer_profile' %}" class="flex items-center gap-2.5 py-3 px-5 text-gray-700 no-underline transition-colors duration-200 rounded-t-lg hover:bg-gray-100 hover:text-velmore-gold">
                                 <span>⚙️</span> Profile Settings
                             </a>
-                            <div class="dropdown-divider"></div>
-                            <form method="post" action="{% url 'chat:logout' %}" style="margin: 0;">
+                            <div class="h-px bg-gray-200 my-1"></div>
+                            <form method="post" action="{% url 'chat:logout' %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="dropdown-item" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 12px 20px; display: flex; align-items: center; gap: 10px;">
+                                <button type="submit" class="w-full text-left bg-transparent border-none cursor-pointer py-3 px-5 flex items-center gap-2.5 text-gray-700 text-sm font-sans rounded-b-lg transition-colors duration-200 hover:bg-gray-100 hover:text-velmore-gold">
                                     <span>🚪</span> Logout
                                 </button>
                             </form>
                         </div>
                     </div>
                 {% else %}
-                    <a href="{% url 'chat:login' %}" class="btn-signin">Sign In</a>
+                    <a href="{% url 'chat:login' %}" class="bg-velmore-gold text-velmore-dark py-2.5 px-6 rounded-lg no-underline font-semibold transition-all duration-300 inline-flex items-center gap-2 hover:bg-velmore-gold-dark hover:-translate-y-0.5 hover:shadow-lg">Sign In</a>
                 {% endif %}
             </div>
         </div>
@@ -70,11 +71,9 @@
             <div class="chatbot-controls">
                 <button class="control-btn" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
                     <span class="moon-icon">🌙</span>
-                    <span class="sun-icon" style="display: none;">☀️</span>
+                    <span class="sun-icon" style="display:none;">☀️</span>
                 </button>
-                <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">
-                    ✕
-                </button>
+                <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">✕</button>
             </div>
         </div>
         <div class="chatbot-body" id="chatbotBody">
@@ -115,38 +114,38 @@
 
     <!-- Footer -->
     {% block footer %}
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-section">
-                    <div class="logo">
-                        <div class="logo-icon">VM</div>
-                        <div class="logo-text">
-                            <strong>VELMORE ARTS</strong><br>
+    <footer class="bg-velmore-dark text-white py-16">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
+                <div>
+                    <div class="flex items-center gap-4 mb-5">
+                        <div class="bg-velmore-dark border border-velmore-gold text-velmore-gold w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl">VM</div>
+                        <div class="text-xs leading-tight">
+                            <strong class="text-base font-bold">VELMORE ARTS</strong><br>
                             <span>& PRINTING SERVICES</span>
                         </div>
                     </div>
-                    <p>High-quality printing services for all your custom merchandise needs.</p>
+                    <p class="text-gray-400 leading-relaxed">High-quality printing services for all your custom merchandise needs.</p>
                 </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="{% url 'chat:homepage' %}">Home</a></li>
-                        <li><a href="{% url 'chat:about' %}">About</a></li>
-                        <li><a href="{% url 'chat:products' %}">Our Products</a></li>
-                        <li><a href="{% url 'chat:register' %}">Get Started</a></li>
+                <div>
+                    <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Quick Links</h3>
+                    <ul class="list-none p-0 m-0">
+                        <li class="mb-2.5"><a href="{% url 'chat:homepage' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Home</a></li>
+                        <li class="mb-2.5"><a href="{% url 'chat:about' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">About</a></li>
+                        <li class="mb-2.5"><a href="{% url 'chat:products' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Our Products</a></li>
+                        <li class="mb-2.5"><a href="{% url 'chat:register' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Get Started</a></li>
                     </ul>
                 </div>
-                <div class="footer-section">
-                    <h3>Contact</h3>
-                    <ul>
-                        <li>Email: info@velmorearts.com</li>
-                        <li>Phone: (123) 456-7890</li>
-                        <li>Address: 123 Print Street, Manila</li>
+                <div>
+                    <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Contact</h3>
+                    <ul class="list-none p-0 m-0 text-gray-400">
+                        <li class="mb-2.5">Email: info@velmorearts.com</li>
+                        <li class="mb-2.5">Phone: (123) 456-7890</li>
+                        <li class="mb-2.5">Address: 123 Print Street, Manila</li>
                     </ul>
                 </div>
             </div>
-            <div class="footer-bottom">
+            <div class="text-center pt-5 border-t border-gray-700 text-gray-500">
                 <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
             </div>
         </div>
@@ -187,9 +186,13 @@
             }
         }
         
+        // Check if user is authenticated (set by Django)
+        const isAuthenticated = document.body.dataset.authenticated === 'true';
+        
         // Load chat history
         async function loadChatHistory() {
-            {% if user.is_authenticated %}
+            if (!isAuthenticated) return;
+            
             try {
                 console.log('Loading chat history...');
                 const response = await fetch('/api/customer-chat/history/');
@@ -232,33 +235,50 @@
             } catch (error) {
                 console.error('Error loading chat history:', error);
             }
-            {% endif %}
         }
         
         // Load history on page load if chat is open
         document.addEventListener('DOMContentLoaded', function() {
-            {% if user.is_authenticated %}
-            loadChatHistory();
-            {% endif %}
+            if (isAuthenticated) {
+                loadChatHistory();
+            }
         });
 
         function toggleDarkMode() {
             const chatbot = document.getElementById('chatbot');
             const trigger = document.getElementById('chatbotTrigger');
-            const moonIcon = document.querySelector('.moon-icon');
-            const sunIcon = document.querySelector('.sun-icon');
+            const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
+            const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
             
             chatbot.classList.toggle('dark-mode');
             trigger.classList.toggle('dark-mode');
             
             if (chatbot.classList.contains('dark-mode')) {
-                moonIcon.style.display = 'none';
-                sunIcon.style.display = 'inline';
+                localStorage.setItem('customerChatDarkMode', 'enabled');
+                if (moonIcon) moonIcon.style.display = 'none';
+                if (sunIcon) sunIcon.style.display = 'inline';
             } else {
-                moonIcon.style.display = 'inline';
-                sunIcon.style.display = 'none';
+                localStorage.setItem('customerChatDarkMode', 'disabled');
+                if (moonIcon) moonIcon.style.display = 'inline';
+                if (sunIcon) sunIcon.style.display = 'none';
             }
         }
+        
+        // Load customer chat dark mode preference on page load
+        (function() {
+            const darkMode = localStorage.getItem('customerChatDarkMode');
+            if (darkMode === 'enabled') {
+                const chatbot = document.getElementById('chatbot');
+                const trigger = document.getElementById('chatbotTrigger');
+                const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
+                const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
+                
+                if (chatbot) chatbot.classList.add('dark-mode');
+                if (trigger) trigger.classList.add('dark-mode');
+                if (moonIcon) moonIcon.style.display = 'none';
+                if (sunIcon) sunIcon.style.display = 'inline';
+            }
+        })();
 
         function getCookie(name) {
             let cookieValue = null;

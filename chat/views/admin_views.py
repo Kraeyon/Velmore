@@ -135,7 +135,7 @@ def admin_inventory(request):
 def admin_inventory_add(request):
     """Add new inventory product"""
     if request.method == 'POST':
-        form = InventoryProductForm(request.POST)
+        form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save()
             
@@ -161,7 +161,7 @@ def admin_inventory_edit(request, product_id):
     product = get_object_or_404(InventoryProduct, productid=product_id)
     
     if request.method == 'POST':
-        form = InventoryProductForm(request.POST, instance=product)
+        form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             product = form.save()
             
@@ -276,11 +276,12 @@ def admin_chat(request):
             room=room
         ).order_by('-timestamp').first()
         
-        # Count unread messages (customer messages that aren't AI responses)
+        # Count UNREAD messages (customer messages that aren't AI responses and not read)
         unread_count = Message.objects.filter(
             room=room,
             user=customer,
-            is_ai_response=False
+            is_ai_response=False,
+            read_by_admin=False
         ).count()
         
         conversations.append({
@@ -322,6 +323,14 @@ def get_conversation(request, user_id):
                 'email': user.email,
                 'initials': f"{user.first_name[0] if user.first_name else user.username[0]}{user.last_name[0] if user.last_name else ''}".upper()
             }})
+        
+        # Mark all customer messages in this room as read by admin
+        Message.objects.filter(
+            room=customer_room,
+            user=user,
+            is_ai_response=False,
+            read_by_admin=False
+        ).update(read_by_admin=True)
         
         # Get ALL messages in this customer's room
         messages_list = Message.objects.filter(
@@ -457,5 +466,95 @@ def get_conversations_list(request):
         })
     except Room.DoesNotExist:
         return JsonResponse({'success': True, 'conversations': []})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["GET"])
+def get_chat_notifications(request):
+    """Get chat notifications for the admin header bell icon"""
+    try:
+        from django.db.models import Max, Count, Q
+        from django.utils import timezone
+        
+        # Get all support rooms (one per customer)
+        support_rooms = Room.objects.filter(
+            name__startswith='Support - '
+        ).annotate(
+            last_message_time=Max('messages__timestamp')
+        ).order_by('-last_message_time')[:10]  # Limit to 10 most recent
+        
+        conversations = []
+        total_unread = 0
+        
+        for room in support_rooms:
+            # Get the customer (room creator)
+            customer = room.created_by
+            
+            # Get last message in this room
+            last_msg = Message.objects.filter(
+                room=room
+            ).order_by('-timestamp').first()
+            
+            # Count UNREAD customer messages (not AI responses and not read by admin)
+            unread_count = Message.objects.filter(
+                room=room,
+                user=customer,
+                is_ai_response=False,
+                read_by_admin=False
+            ).count()
+            
+            has_unread = unread_count > 0
+            if has_unread:
+                total_unread += unread_count
+            
+            conversations.append({
+                'user_id': customer.id,
+                'username': customer.username,
+                'full_name': f"{customer.first_name} {customer.last_name}".strip() if customer.first_name else customer.username,
+                'initials': f"{customer.first_name[0] if customer.first_name else customer.username[0]}{customer.last_name[0] if customer.last_name else ''}".upper(),
+                'last_message': last_msg.content[:50] + '...' if last_msg and len(last_msg.content) > 50 else (last_msg.content if last_msg else ''),
+                'last_message_time': last_msg.timestamp.strftime('%I:%M %p') if last_msg else '',
+                'has_unread': has_unread,
+                'unread_count': unread_count,
+                'room_id': room.id
+            })
+        
+        return JsonResponse({
+            'success': True,
+            'conversations': conversations,
+            'total_unread': total_unread
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def mark_conversation_read(request, user_id):
+    """Mark all messages from a user as read"""
+    try:
+        user = get_object_or_404(User, id=user_id)
+        
+        # Get this customer's individual room
+        room_name = f'Support - {user.username}'
+        customer_room = Room.objects.filter(name=room_name).first()
+        
+        if customer_room:
+            # Mark all customer messages in this room as read
+            updated = Message.objects.filter(
+                room=customer_room,
+                user=user,
+                is_ai_response=False,
+                read_by_admin=False
+            ).update(read_by_admin=True)
+            
+            return JsonResponse({
+                'success': True,
+                'messages_marked': updated
+            })
+        
+        return JsonResponse({'success': True, 'messages_marked': 0})
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
