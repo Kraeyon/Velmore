@@ -459,7 +459,7 @@ document.getElementById('chatSearch')?.addEventListener('input', function(e) {
     });
 });
 
-// Auto-refresh conversations every 10 seconds
+// Auto-refresh conversations every 3 seconds for real-time chat
 setInterval(async function() {
     if (currentUserId) {
         try {
@@ -472,7 +472,7 @@ setInterval(async function() {
             console.error('Error refreshing messages:', error);
         }
     }
-}, 10000);
+}, 3000);
 
 // Emoji Picker Functions
 function toggleEmojiPicker() {

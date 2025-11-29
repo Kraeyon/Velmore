@@ -1238,3 +1238,180 @@ body {
     40% { content: '..'; }
     60%, 100% { content: '...'; }
 }
+
+
+/* Contact Agent Button - Icon style in input area */
+.contact-agent-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.2s;
+    opacity: 0.7;
+    flex-shrink: 0;
+}
+
+.contact-agent-btn:hover {
+    background: rgba(245, 184, 0, 0.15);
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.chatbot-widget.dark-mode .contact-agent-btn:hover {
+    background: rgba(245, 184, 0, 0.2);
+}
+
+/* Contact Agent Modal */
+.contact-agent-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.contact-agent-modal-content {
+    background: white;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.contact-agent-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.contact-agent-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #1a1a1a;
+}
+
+.close-modal-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #999;
+    transition: color 0.2s;
+}
+
+.close-modal-btn:hover {
+    color: #333;
+}
+
+.contact-agent-modal-body {
+    padding: 20px;
+}
+
+.contact-agent-modal-body p {
+    margin: 0 0 15px 0;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.contact-agent-modal-body textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+}
+
+.contact-agent-modal-body textarea:focus {
+    outline: none;
+    border-color: #F5B800;
+}
+
+.contact-agent-modal-footer {
+    display: flex;
+    gap: 10px;
+    padding: 15px 20px 20px;
+}
+
+.contact-agent-modal-footer .cancel-btn {
+    flex: 1;
+    padding: 12px;
+    background: #f5f5f5;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #666;
+}
+
+.contact-agent-modal-footer .cancel-btn:hover {
+    background: #eee;
+}
+
+.contact-agent-modal-footer .submit-btn {
+    flex: 1;
+    padding: 12px;
+    background: linear-gradient(135deg, #F5B800 0%, #C69320 100%);
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #1a1a1a;
+}
+
+.contact-agent-modal-footer .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245, 184, 0, 0.4);
+}
+
+.contact-agent-modal-footer .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Agent Request Notification in Chat */
+.agent-request-message {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%) !important;
+    border: 1px solid #ffc107;
+    color: #856404 !important;
+}
+
+.agent-request-message p {
+    color: #856404 !important;
+}

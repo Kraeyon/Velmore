@@ -458,25 +458,37 @@ def send_message(request):
         if not recipient_id:
             return JsonResponse({'success': False, 'error': 'Recipient not specified'}, status=400)
         
-        # Get or create admin room
-        admin_room, created = Room.objects.get_or_create(
-            name='Admin Support',
-            defaults={'created_by': request.user, 'description': 'Customer support chat'}
-        )
+        # Get the recipient user
+        recipient = get_object_or_404(User, id=recipient_id)
         
-        # Create message
+        # Get the customer's specific support room
+        room_name = f'Support - {recipient.username}'
+        customer_room = Room.objects.filter(name=room_name).first()
+        
+        if not customer_room:
+            # Create the room if it doesn't exist
+            customer_room = Room.objects.create(
+                name=room_name,
+                created_by=recipient,
+                description=f'Support chat for {recipient.username}'
+            )
+        
+        # Create message in the customer's room
         message = Message.objects.create(
-            room=admin_room,
+            room=customer_room,
             user=request.user,
             content=content,
             is_ai_response=False
         )
         
+        # Set admin as active in this chat (disables AI responses for 30 minutes)
+        customer_room.set_admin_active(request.user, duration_minutes=30)
+        
         # Log the action
         SystemLog.objects.create(
             actiontype='Message Sent',
             usertype='admin',
-            description=f'Admin sent message to user {recipient_id}',
+            description=f'Admin sent message to user {recipient.username}',
             userid=request.user.id
         )
         
@@ -887,3 +899,133 @@ def view_booking_receipt(request, booking_id):
             return redirect('chat:customer_orders')
     
     return render(request, 'chat/booking_receipt.html', {'booking': booking, 'order_type': 'booking'})
+
+
+# Contact Agent Request Endpoints
+@require_http_methods(["POST"])
+def request_contact_agent(request):
+    """Customer requests to speak with a live agent"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=401)
+    
+    try:
+        from chat.models import ContactAgentRequest, Room, Message
+        from django.contrib.auth.models import User
+        
+        data = json.loads(request.body)
+        message = data.get('message', '').strip()
+        
+        # Create the contact agent request
+        agent_request = ContactAgentRequest.objects.create(
+            user=request.user,
+            message=message,
+            status='pending'
+        )
+        
+        # Get or create the customer's support room
+        room_name = f'Support - {request.user.username}'
+        support_room, created = Room.objects.get_or_create(
+            name=room_name,
+            defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
+        )
+        
+        # Create a system message in the chat indicating agent request
+        system_message = f"🔔 Customer requested to speak with a live agent."
+        if message:
+            system_message += f"\n\nReason: {message}"
+        
+        # Get admin user for system message
+        admin_user = User.objects.filter(is_staff=True).first()
+        if admin_user:
+            Message.objects.create(
+                room=support_room,
+                user=request.user,
+                content=system_message,
+                is_ai_response=False,
+                read_by_admin=False
+            )
+        
+        return JsonResponse({
+            'success': True,
+            'request_id': agent_request.id,
+            'message': 'Your request has been sent. An agent will be with you shortly.'
+        })
+        
+    except json.JSONDecodeError:
+        return JsonResponse({'success': False, 'error': 'Invalid JSON'}, status=400)
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["GET"])
+def get_agent_requests(request):
+    """Get pending contact agent requests for admin notification"""
+    try:
+        from chat.models import ContactAgentRequest
+        
+        # Get pending requests
+        pending_requests = ContactAgentRequest.objects.filter(
+            status='pending'
+        ).select_related('user').order_by('-created_at')[:10]
+        
+        requests_data = [{
+            'id': req.id,
+            'user_id': req.user.id,
+            'username': req.user.username,
+            'full_name': f"{req.user.first_name} {req.user.last_name}".strip() or req.user.username,
+            'initials': f"{req.user.first_name[0] if req.user.first_name else req.user.username[0]}{req.user.last_name[0] if req.user.last_name else ''}".upper(),
+            'message': req.message[:100] + '...' if len(req.message) > 100 else req.message,
+            'created_at': req.created_at.strftime('%I:%M %p'),
+            'time_ago': _time_ago(req.created_at)
+        } for req in pending_requests]
+        
+        return JsonResponse({
+            'success': True,
+            'requests': requests_data,
+            'total_pending': pending_requests.count()
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def acknowledge_agent_request(request, request_id):
+    """Admin acknowledges a contact agent request"""
+    try:
+        from chat.models import ContactAgentRequest
+        from django.utils import timezone
+        
+        agent_request = get_object_or_404(ContactAgentRequest, id=request_id)
+        agent_request.status = 'acknowledged'
+        agent_request.acknowledged_by = request.user
+        agent_request.acknowledged_at = timezone.now()
+        agent_request.save()
+        
+        return JsonResponse({
+            'success': True,
+            'message': 'Request acknowledged'
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+def _time_ago(dt):
+    """Helper function to get human-readable time ago"""
+    from django.utils import timezone
+    now = timezone.now()
+    diff = now - dt
+    
+    seconds = diff.total_seconds()
+    if seconds < 60:
+        return 'Just now'
+    elif seconds < 3600:
+        mins = int(seconds / 60)
+        return f'{mins}m ago'
+    elif seconds < 86400:
+        hours = int(seconds / 3600)
+        return f'{hours}h ago'
+    else:
+        days = int(seconds / 86400)
+        return f'{days}d ago'

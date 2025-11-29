@@ -51,6 +51,11 @@ urlpatterns = [
     path('api/chat/notifications/', admin_views.get_chat_notifications, name='api_chat_notifications'),
     path('api/chat/mark-read/<int:user_id>/', admin_views.mark_conversation_read, name='api_mark_conversation_read'),
     
+    # Contact Agent API endpoints
+    path('api/chat/contact-agent/', admin_views.request_contact_agent, name='api_contact_agent'),
+    path('api/chat/agent-requests/', admin_views.get_agent_requests, name='api_agent_requests'),
+    path('api/chat/agent-requests/<int:request_id>/acknowledge/', admin_views.acknowledge_agent_request, name='api_acknowledge_agent_request'),
+    
     # Keep old product routes for backward compatibility
     path('admin-dashboard/products/', account_login.admin_products, name='admin_products'),
     path('admin-dashboard/products/add/', account_login.admin_products_add, name='admin_products_add'),

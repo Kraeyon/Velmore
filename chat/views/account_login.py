@@ -460,20 +460,30 @@ def customer_chat_send(request):
         
         # Get or create INDIVIDUAL room for this customer
         room_name = f'Support - {request.user.username}'
-        admin_room, created = Room.objects.get_or_create(
+        customer_room, created = Room.objects.get_or_create(
             name=room_name,
             defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
         )
         
         # Create customer message
         customer_message = Message.objects.create(
-            room=admin_room,
+            room=customer_room,
             user=request.user,
             content=data.get('message', '').strip(),
             is_ai_response=False
         )
         
-        # Generate AI response
+        # Check if an admin is actively chatting - if so, skip AI response
+        if customer_room.is_admin_active():
+            return JsonResponse({
+                'success': True,
+                'message_id': customer_message.id,
+                'timestamp': customer_message.timestamp.strftime('%I:%M %p'),
+                'ai_response': None,  # No AI response when admin is active
+                'admin_active': True
+            })
+        
+        # Generate AI response (only when no admin is active)
         ai_response = generate_ai_response(message_content)
         
         # Get or create admin user for AI responses
@@ -492,7 +502,7 @@ def customer_chat_send(request):
         
         # Create AI response message as admin
         ai_message = Message.objects.create(
-            room=admin_room,
+            room=customer_room,
             user=admin_user,  # AI responds as admin
             content=ai_response,
             is_ai_response=True
@@ -505,7 +515,8 @@ def customer_chat_send(request):
             'ai_response': {
                 'content': ai_response,
                 'timestamp': ai_message.timestamp.strftime('%I:%M %p')
-            }
+            },
+            'admin_active': False
         })
         
     except json.JSONDecodeError:

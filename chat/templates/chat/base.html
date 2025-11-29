@@ -94,6 +94,9 @@
                 </div>
             </div>
             <div class="chatbot-input">
+                <button class="contact-agent-btn" onclick="showContactAgentModal()" title="Talk to a live agent">
+                    👤
+                </button>
                 <input type="text" id="chatInput" placeholder="Write your message...">
                 <button onclick="sendMessage()" class="send-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -101,6 +104,24 @@
                         <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                     </svg>
                 </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Contact Agent Modal -->
+    <div class="contact-agent-modal" id="contactAgentModal" style="display: none;">
+        <div class="contact-agent-modal-content">
+            <div class="contact-agent-modal-header">
+                <h3>👤 Contact a Live Agent</h3>
+                <button class="close-modal-btn" onclick="hideContactAgentModal()">✕</button>
+            </div>
+            <div class="contact-agent-modal-body">
+                <p>Need help from a real person? Let us know what you need assistance with and an agent will respond shortly.</p>
+                <textarea id="contactAgentMessage" placeholder="Briefly describe what you need help with (optional)..." rows="3"></textarea>
+            </div>
+            <div class="contact-agent-modal-footer">
+                <button class="cancel-btn" onclick="hideContactAgentModal()">Cancel</button>
+                <button class="submit-btn" onclick="submitContactAgentRequest()">Request Agent</button>
             </div>
         </div>
     </div>
@@ -190,48 +211,59 @@
         
         // Check if user is authenticated (set by Django)
         const isAuthenticated = document.body.dataset.authenticated === 'true';
+        let lastMessageCount = 0;
+        let chatPollingInterval = null;
         
         // Load chat history
-        async function loadChatHistory() {
+        async function loadChatHistory(isPolling = false) {
             if (!isAuthenticated) return;
             
             try {
-                console.log('Loading chat history...');
                 const response = await fetch('/api/customer-chat/history/');
                 const data = await response.json();
                 
-                console.log('Chat history response:', data);
-                
                 if (data.success) {
                     const messagesContainer = document.getElementById('chatMessages');
+                    const currentMessageCount = data.messages.length;
                     
-                    if (data.messages.length > 0) {
-                        // Clear default message but keep quick replies
-                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                        messagesContainer.innerHTML = '';
+                    // Only update if there are new messages or first load
+                    if (currentMessageCount !== lastMessageCount || !isPolling) {
+                        lastMessageCount = currentMessageCount;
                         
-                        data.messages.forEach(msg => {
-                            const messageDiv = document.createElement('div');
-                            messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
-                            messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
-                            messagesContainer.appendChild(messageDiv);
-                        });
-                        
-                        // Re-add quick replies at the end
-                        if (quickRepliesContainer) {
-                            messagesContainer.appendChild(quickRepliesContainer);
+                        if (data.messages.length > 0) {
+                            // Save quick replies HTML
+                            const quickRepliesHTML = `
+                                <div class="quick-replies-container">
+                                    <p class="quick-replies-label">💡 Try asking:</p>
+                                    <div class="quick-replies" id="quickReplies">
+                                        <button class="quick-reply-btn" onclick="sendQuickReply('What are your prices?')">💰 Pricing</button>
+                                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about sublimation')">👕 Sublimation</button>
+                                        <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about tarpaulin')">🎨 Tarpaulin</button>
+                                        <button class="quick-reply-btn" onclick="sendQuickReply('What is your contact number?')">📞 Contact</button>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            messagesContainer.innerHTML = '';
+                            
+                            data.messages.forEach(msg => {
+                                const messageDiv = document.createElement('div');
+                                messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
+                                messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
+                                messagesContainer.appendChild(messageDiv);
+                            });
+                            
+                            // Re-add quick replies
+                            messagesContainer.insertAdjacentHTML('beforeend', quickRepliesHTML);
                             
                             // Update quick replies based on last bot message
-                            const lastBotMessage = data.messages.reverse().find(msg => msg.is_admin);
+                            const lastBotMessage = [...data.messages].reverse().find(msg => msg.is_admin);
                             if (lastBotMessage) {
                                 updateQuickReplies(lastBotMessage.content);
                             }
+                            
+                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
                         }
-                        
-                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                        console.log('Loaded', data.messages.length, 'messages');
-                    } else {
-                        console.log('No messages in history');
                     }
                 }
             } catch (error) {
@@ -239,10 +271,27 @@
             }
         }
         
+        // Start polling for new messages
+        function startChatPolling() {
+            if (chatPollingInterval) return;
+            chatPollingInterval = setInterval(() => {
+                loadChatHistory(true);
+            }, 3000); // Poll every 3 seconds
+        }
+        
+        // Stop polling
+        function stopChatPolling() {
+            if (chatPollingInterval) {
+                clearInterval(chatPollingInterval);
+                chatPollingInterval = null;
+            }
+        }
+        
         // Load history on page load if chat is open
         document.addEventListener('DOMContentLoaded', function() {
             if (isAuthenticated) {
                 loadChatHistory();
+                startChatPolling(); // Start auto-refresh
             }
         });
 
@@ -351,23 +400,26 @@
                     // Remove typing indicator
                     typingIndicator.remove();
                     
-                    if (data.success && data.ai_response) {
-                        // Show AI response
-                        const botMsg = document.createElement('div');
-                        botMsg.className = 'bot-message';
-                        botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
-                        
-                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                        if (quickRepliesContainer) {
-                            messagesContainer.insertBefore(botMsg, quickRepliesContainer);
-                        } else {
-                            messagesContainer.appendChild(botMsg);
+                    if (data.success) {
+                        if (data.ai_response) {
+                            // Show AI response
+                            const botMsg = document.createElement('div');
+                            botMsg.className = 'bot-message';
+                            botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
+                            
+                            const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                            if (quickRepliesContainer) {
+                                messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                            } else {
+                                messagesContainer.appendChild(botMsg);
+                            }
+                            
+                            // Update quick replies based on bot response
+                            updateQuickReplies(data.ai_response.content);
+                            
+                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
                         }
-                        
-                        // Update quick replies based on bot response
-                        updateQuickReplies(data.ai_response.content);
-                        
-                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                        // If admin is active, no message shown - just wait for admin reply
                     }
                 } catch (error) {
                     console.error('Error sending message:', error);
@@ -483,6 +535,87 @@
         document.getElementById('chatInput').addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 sendMessage();
+            }
+        });
+        
+        // Contact Agent Functions
+        function showContactAgentModal() {
+            document.getElementById('contactAgentModal').style.display = 'flex';
+        }
+        
+        function hideContactAgentModal() {
+            document.getElementById('contactAgentModal').style.display = 'none';
+            document.getElementById('contactAgentMessage').value = '';
+        }
+        
+        async function submitContactAgentRequest() {
+            const messageInput = document.getElementById('contactAgentMessage');
+            const submitBtn = document.querySelector('.contact-agent-modal-footer .submit-btn');
+            const message = messageInput.value.trim();
+            
+            // Disable button during request
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            try {
+                const response = await fetch('/api/chat/contact-agent/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Add confirmation message to chat
+                    const messagesContainer = document.getElementById('chatMessages');
+                    const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                    
+                    // Add user request message
+                    const requestMsg = document.createElement('div');
+                    requestMsg.className = 'user-message agent-request-message';
+                    requestMsg.innerHTML = '<p>🔔 I would like to speak with a live agent' + (message ? ': ' + escapeHtml(message) : '') + '</p>';
+                    
+                    if (quickRepliesContainer) {
+                        messagesContainer.insertBefore(requestMsg, quickRepliesContainer);
+                    } else {
+                        messagesContainer.appendChild(requestMsg);
+                    }
+                    
+                    // Add bot confirmation
+                    const confirmMsg = document.createElement('div');
+                    confirmMsg.className = 'bot-message';
+                    confirmMsg.innerHTML = '<p>✅ Your request has been sent! An agent will be with you shortly. Please stay in the chat.</p>';
+                    
+                    if (quickRepliesContainer) {
+                        messagesContainer.insertBefore(confirmMsg, quickRepliesContainer);
+                    } else {
+                        messagesContainer.appendChild(confirmMsg);
+                    }
+                    
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    // Close modal
+                    hideContactAgentModal();
+                } else {
+                    alert('Failed to send request: ' + (data.error || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to send request. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Request Agent';
+            }
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('contactAgentModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideContactAgentModal();
             }
         });
     </script>
