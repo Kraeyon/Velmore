@@ -3,48 +3,211 @@
 
 {% block title %}Order Confirmed - Velmore Arts{% endblock %}
 
-{% block content %}
-    <section class="py-20 bg-gradient-to-br from-green-50 to-white min-h-[70vh]">
-        <div class="max-w-2xl mx-auto px-5 text-center">
-            <div class="bg-white rounded-2xl shadow-xl p-10">
-                <div class="text-6xl mb-6">✅</div>
-                <h1 class="text-3xl font-bold text-velmore-dark mb-4">Pre-Order Submitted!</h1>
-                <p class="text-gray-600 mb-8">Thank you for your order. We'll contact you shortly to confirm the details.</p>
+{% block extra_css %}
+<style>
+    .success-hero {
+        background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .success-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 60%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1));
+        transform: rotate(15deg);
+    }
+    .success-icon {
+        width: 100px;
+        height: 100px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        margin: 0 auto 24px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        animation: bounceIn 0.6s ease-out;
+    }
+    @keyframes bounceIn {
+        0% { transform: scale(0); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    .order-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .timeline-item {
+        display: flex;
+        gap: 16px;
+        padding: 16px 0;
+    }
+    .timeline-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #d1d5db;
+        margin-top: 4px;
+        flex-shrink: 0;
+    }
+    .timeline-dot.active {
+        background: #F5B800;
+        box-shadow: 0 0 0 4px rgba(245, 184, 0, 0.2);
+    }
+    .timeline-dot.completed {
+        background: #10b981;
+    }
+</style>
+{% endblock %}
 
-                <div class="bg-gray-50 rounded-xl p-6 text-left mb-8">
-                    <h3 class="font-bold text-velmore-dark mb-4">Order Details</h3>
-                    <div class="space-y-2 text-sm">
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Order ID:</span>
-                            <span class="font-medium">#{{ preorder.orderid }}</span>
+{% block content %}
+    <!-- Success Hero -->
+    <section class="success-hero py-16">
+        <div class="max-w-3xl mx-auto px-5 text-center relative z-10">
+            <div class="success-icon">✅</div>
+            <h1 class="text-4xl font-bold text-white mb-4">Order Submitted!</h1>
+            <p class="text-green-100 text-lg">Thank you for your order. We'll contact you shortly to confirm the details.</p>
+        </div>
+    </section>
+
+    <!-- Order Details -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-3xl mx-auto px-5">
+            <div class="order-card">
+                <!-- Order Header -->
+                <div class="bg-gradient-to-r from-velmore-dark to-gray-800 p-6 text-white">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <p class="text-gray-400 text-sm">Order Number</p>
+                            <p class="text-2xl font-bold">#{{ preorder.orderid }}</p>
                         </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Product:</span>
-                            <span class="font-medium">{{ preorder.product.prod_name }}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Quantity:</span>
-                            <span class="font-medium">{{ preorder.quantity }}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Total:</span>
-                            <span class="font-bold text-velmore-gold">₱{{ preorder.total_price|floatformat:2 }}</span>
-                        </div>
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Status:</span>
-                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-medium">{{ preorder.get_status_display }}</span>
+                        <div class="text-right">
+                            <p class="text-gray-400 text-sm">Order Date</p>
+                            <p class="font-semibold">{{ preorder.created_at|date:"F d, Y" }}</p>
                         </div>
                     </div>
                 </div>
-
-                <div class="flex gap-4 justify-center flex-wrap">
-                    <a href="{% url 'chat:my_preorders' %}" class="bg-velmore-gold text-white py-3 px-6 rounded-lg font-bold transition-all hover:bg-velmore-gold-dark">
-                        View My Orders
-                    </a>
-                    <a href="{% url 'chat:products' %}" class="bg-gray-100 text-velmore-dark py-3 px-6 rounded-lg font-bold transition-all hover:bg-gray-200">
-                        Continue Shopping
-                    </a>
+                
+                <!-- Product Info -->
+                <div class="p-6 border-b border-gray-100">
+                    <div class="flex gap-6">
+                        <div class="w-24 h-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
+                            {% if preorder.product.image_url %}
+                                <img src="{{ preorder.product.image_url }}" alt="{{ preorder.product.prod_name }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center text-4xl text-gray-300">📦</div>
+                            {% endif %}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-xs text-gray-500 uppercase tracking-wide">{{ preorder.product.prod_type|default:"General" }}</p>
+                            <h3 class="text-xl font-bold text-velmore-dark">{{ preorder.product.prod_name }}</h3>
+                            <div class="mt-3 flex flex-wrap gap-6 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Quantity:</span>
+                                    <span class="font-semibold">{{ preorder.quantity }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Unit Price:</span>
+                                    <span class="font-semibold">₱{{ preorder.unit_price|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                
+                <!-- Order Summary -->
+                <div class="p-6 bg-gray-50">
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-600">Total Amount</span>
+                        <span class="text-3xl font-bold text-velmore-gold">₱{{ preorder.total_price|floatformat:2 }}</span>
+                    </div>
+                </div>
+                
+                <!-- Order Status Timeline -->
+                <div class="p-6 border-t border-gray-100">
+                    <h4 class="font-bold text-velmore-dark mb-4">Order Status</h4>
+                    <div class="space-y-0">
+                        <div class="timeline-item">
+                            <div class="timeline-dot active"></div>
+                            <div>
+                                <p class="font-semibold text-velmore-dark">Order Placed</p>
+                                <p class="text-sm text-gray-500">{{ preorder.created_at|date:"M d, Y h:i A" }}</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div>
+                                <p class="font-semibold text-gray-400">Awaiting Confirmation</p>
+                                <p class="text-sm text-gray-400">We'll review and confirm your order</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div>
+                                <p class="font-semibold text-gray-400">Processing</p>
+                                <p class="text-sm text-gray-400">Your order is being prepared</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div>
+                                <p class="font-semibold text-gray-400">Completed</p>
+                                <p class="text-sm text-gray-400">Ready for pickup/delivery</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Additional Details -->
+                {% if preorder.variations or preorder.notes or preorder.delivery_date %}
+                <div class="p-6 border-t border-gray-100">
+                    <h4 class="font-bold text-velmore-dark mb-4">Additional Details</h4>
+                    <div class="space-y-3 text-sm">
+                        {% if preorder.delivery_date %}
+                        <div class="flex gap-3">
+                            <span class="text-gray-500 w-32">Delivery Date:</span>
+                            <span class="font-medium">{{ preorder.delivery_date|date:"F d, Y" }}</span>
+                        </div>
+                        {% endif %}
+                        {% if preorder.variations %}
+                        <div class="flex gap-3">
+                            <span class="text-gray-500 w-32">Variations:</span>
+                            <span class="font-medium">{{ preorder.variations }}</span>
+                        </div>
+                        {% endif %}
+                        {% if preorder.notes %}
+                        <div class="flex gap-3">
+                            <span class="text-gray-500 w-32">Notes:</span>
+                            <span class="font-medium">{{ preorder.notes }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
+                <a href="{% url 'chat:my_preorders' %}" class="inline-flex items-center justify-center gap-2 bg-velmore-gold text-velmore-dark py-4 px-8 rounded-xl font-bold transition-all hover:bg-yellow-400 hover:shadow-lg">
+                    <span>📋</span> View All Orders
+                </a>
+                <a href="{% url 'chat:products' %}" class="inline-flex items-center justify-center gap-2 bg-white text-velmore-dark py-4 px-8 rounded-xl font-bold border-2 border-gray-200 transition-all hover:border-velmore-gold hover:shadow-lg">
+                    <span>🛍️</span> Continue Shopping
+                </a>
+            </div>
+            
+            <!-- Help Text -->
+            <div class="text-center mt-8 p-6 bg-blue-50 rounded-xl">
+                <p class="text-blue-800">
+                    <span class="font-semibold">Need help?</span> Contact us at <a href="{% url 'chat:contact' %}" class="text-velmore-gold hover:underline">our contact page</a> or call (123) 456-7890
+                </p>
             </div>
         </div>
     </section>

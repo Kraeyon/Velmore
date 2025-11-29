@@ -604,11 +604,48 @@ def admin_preorder_update(request, order_id):
     if request.method == 'POST':
         new_status = request.POST.get('status')
         admin_notes = request.POST.get('admin_notes', '')
+        old_status = preorder.status
         
         if new_status in dict(PreOrder.STATUS_CHOICES):
             preorder.status = new_status
             preorder.admin_notes = admin_notes
             preorder.admin_notified = True
+            
+            # If status changed to completed, create a Booking record
+            if new_status == 'completed' and old_status != 'completed' and not preorder.booking:
+                # Get or create customer record
+                customer = None
+                try:
+                    customer = Customer.objects.filter(email=preorder.email).first()
+                    if not customer:
+                        # Create customer from preorder data
+                        name_parts = preorder.full_name.split(' ', 1)
+                        customer = Customer.objects.create(
+                            firstname=name_parts[0],
+                            lastname=name_parts[1] if len(name_parts) > 1 else '',
+                            email=preorder.email,
+                            phonenumber=preorder.phone
+                        )
+                except Exception:
+                    pass
+                
+                # Create booking record
+                booking = Booking.objects.create(
+                    status='Completed',
+                    total_items=preorder.quantity,
+                    price=preorder.total_price,
+                    customerid=customer
+                )
+                preorder.booking = booking
+                
+                # Log the booking creation
+                SystemLog.objects.create(
+                    actiontype='Order Created',
+                    usertype='admin',
+                    description=f'Order #{booking.bookingid} created from pre-order #{order_id}',
+                    userid=request.user.id
+                )
+            
             preorder.save()
             
             # Log the action

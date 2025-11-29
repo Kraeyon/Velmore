@@ -106,9 +106,21 @@ def preorder_success(request, order_id):
 
 @login_required
 def my_preorders(request):
-    """Display user's pre-orders"""
-    preorders = PreOrder.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'chat/my_preorders.html', {'preorders': preorders})
+    """Display user's pre-orders with stats"""
+    preorders = PreOrder.objects.filter(user=request.user).select_related('product', 'booking').order_by('-created_at')
+    
+    # Calculate stats
+    pending_count = preorders.filter(status='pending').count()
+    processing_count = preorders.filter(status__in=['confirmed', 'processing']).count()
+    completed_count = preorders.filter(status='completed').count()
+    
+    context = {
+        'preorders': preorders,
+        'pending_count': pending_count,
+        'processing_count': processing_count,
+        'completed_count': completed_count,
+    }
+    return render(request, 'chat/my_preorders.html', context)
 
 
 def calculate_total(request):

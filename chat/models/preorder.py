@@ -42,6 +42,15 @@ class PreOrder(models.Model):
     # Admin notification
     admin_notified = models.BooleanField(default=False)
     admin_notes = models.TextField(blank=True, null=True)
+    
+    # Link to booking when completed
+    booking = models.ForeignKey(
+        'Booking',
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='preorders'
+    )
 
     class Meta:
         db_table = 'preorder'

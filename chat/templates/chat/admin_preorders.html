@@ -251,7 +251,12 @@
                     <td>{{ order.quantity }}</td>
                     <td>₱{{ order.total_price|floatformat:2 }}</td>
                     <td>{{ order.created_at|date:"M d, Y" }}</td>
-                    <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        {% if order.booking %}
+                        <br><small style="color: #065f46; margin-top: 4px; display: inline-block;">→ Order #{{ order.booking.bookingid }}</small>
+                        {% endif %}
+                    </td>
                     <td>
                         <button class="action-btn update" onclick="openUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:'' }}')">Update</button>
                     </td>
@@ -286,6 +291,9 @@
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
                 </select>
+                <p style="font-size: 12px; color: #666; margin-top: 8px;">
+                    ℹ️ Setting status to "Completed" will automatically create an Order record.
+                </p>
             </div>
             <div class="form-group">
                 <label>Admin Notes</label>
