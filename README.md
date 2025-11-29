@@ -23,6 +23,18 @@ The setup script will:
 
 ### 2. Configure Database
 
+**Option A: Neon Cloud Database (Recommended)**
+
+1. Go to [console.neon.tech](https://console.neon.tech)
+2. Create a new project (or use existing)
+3. Copy the connection string from the dashboard
+4. Edit `.env` and set:
+```
+DATABASE_URL=postgresql://username:password@ep-xxx.region.aws.neon.tech/neondb?sslmode=require
+```
+
+**Option B: Local PostgreSQL**
+
 Edit `.env` file with your PostgreSQL password:
 ```
 DB_PASSWORD=your_actual_postgresql_password
@@ -188,7 +200,7 @@ git pull
 ## 🚀 Tech Stack
 
 - **Backend:** Django 5.1.3
-- **Database:** PostgreSQL 17+
+- **Database:** PostgreSQL (Neon Cloud or Local)
 - **Frontend:** HTML5, CSS3, JavaScript
 - **Styling:** Custom CSS with Tailwind utilities
 - **Authentication:** Django Auth System
@@ -198,8 +210,9 @@ git pull
 
 ## 📦 Key Dependencies
 
-- Django 5.1.3
+- Django 5.2.7
 - psycopg2-binary (PostgreSQL adapter)
+- dj-database-url (Neon/DATABASE_URL support)
 - python-dotenv (Environment variables)
 - whitenoise (Static file serving)
 - Pillow (Image handling)
