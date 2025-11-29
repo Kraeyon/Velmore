@@ -158,8 +158,8 @@
 
 <script>
 // Chart data from Django
-const monthlySalesData = {{ monthly_sales|safe }};
-const monthLabelsData = {{ month_labels|safe }};
+const monthlySalesData = JSON.parse('{{ monthly_sales|escapejs }}');
+const monthLabelsData = JSON.parse('{{ month_labels|escapejs }}');
 </script>
 <script>
 // Pie Chart - only show if there's data

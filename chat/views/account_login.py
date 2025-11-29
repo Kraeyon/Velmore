@@ -264,22 +264,25 @@ def admin_chat(request):
 
 @staff_member_required
 def admin_products(request):
-    products = Product.objects.all()
-    form = ProductForm()
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
+    products = InventoryProduct.objects.all()
+    form = InventoryProductForm()
     return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
 
 
 @staff_member_required
 def admin_products_add(request):
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES)
+        form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, 'Product added successfully.')
             return redirect('chat:admin_products')
         else:
-            # Re-render list with errors and show modal
-            products = Product.objects.all()
+            products = InventoryProduct.objects.all()
             return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
 
     return redirect('chat:admin_products')
@@ -287,24 +290,26 @@ def admin_products_add(request):
 
 @staff_member_required
 def admin_products_edit(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
+    product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES, instance=product)
+        form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
             messages.success(request, 'Product updated successfully.')
             return redirect('chat:admin_products')
         else:
-            products = Product.objects.all()
-            # indicate which product had errors so the modal can open for that product
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.id})
+            products = InventoryProduct.objects.all()
+            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.productid})
 
     return redirect('chat:admin_products')
 
 
 @staff_member_required
 def admin_products_delete(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
+    from chat.models import InventoryProduct
+    product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
         product.delete()
         messages.success(request, 'Product deleted.')

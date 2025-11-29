@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.models import User
@@ -75,8 +76,8 @@ def admin_dashboard(request):
         'total_customers': total_customers,
         'low_stock_items': low_stock_items,
         'out_of_stock_items': out_of_stock_items,
-        'monthly_sales': monthly_sales,
-        'month_labels': month_labels,
+        'monthly_sales': json.dumps(monthly_sales),
+        'month_labels': json.dumps(month_labels),
     }
     return render(request, 'chat/admin_dashboard.html', context)
 
@@ -135,9 +136,11 @@ def admin_inventory(request):
 def admin_inventory_add(request):
     """Add new inventory product"""
     if request.method == 'POST':
+        print(f"FILES received: {request.FILES}")  # Debug
         form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save()
+            print(f"Product saved with image: {product.image}")  # Debug
             
             # Log the action
             SystemLog.objects.create(

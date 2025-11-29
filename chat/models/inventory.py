@@ -15,13 +15,16 @@ class InventoryProduct(models.Model):
     @property
     def image_url(self):
         """Return image URL - handles both uploaded files and external URLs"""
-        if self.image:
-            # Check if it's an external URL (starts with http)
-            image_str = str(self.image)
-            if image_str.startswith('http://') or image_str.startswith('https://'):
-                return image_str
-            # Otherwise return the media URL
-            return self.image.url
+        if self.image and str(self.image).strip():
+            try:
+                # Check if it's an external URL (starts with http)
+                image_str = str(self.image)
+                if image_str.startswith('http://') or image_str.startswith('https://'):
+                    return image_str
+                # Otherwise return the media URL
+                return self.image.url
+            except Exception:
+                return None
         return None
 
     class Meta:
