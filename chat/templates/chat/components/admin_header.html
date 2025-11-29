@@ -2,15 +2,16 @@
 <header class="dashboard-header">
     <h1>{{ page_title|default:"Dashboard" }}</h1>
     <div class="header-actions">
+        <!-- Combined Notifications -->
         <div class="notification-wrapper">
-            <a href="{% url 'chat:admin_chat' %}" class="icon-btn notification-btn" id="notificationBtn" title="Chat Notifications">
+            <button class="icon-btn notification-btn" id="notificationBtn" title="Notifications">
                 🔔
                 <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
-            </a>
+            </button>
             <div class="notification-dropdown" id="notificationDropdown">
                 <div class="notification-header">
-                    <h3>Chat Messages</h3>
-                    <a href="{% url 'chat:admin_chat' %}">View All</a>
+                    <h3>Notifications</h3>
+                    <a href="{% url 'chat:admin_chat' %}">View All Chats</a>
                 </div>
                 <div class="notification-list" id="notificationList">
                     <div class="notification-empty">Loading...</div>
@@ -26,15 +27,24 @@
 }
 
 .notification-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
     position: relative;
-    text-decoration: none;
-    color: inherit;
+    font-size: 20px;
+    padding: 8px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.notification-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
 }
 
 .notification-badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: -2px;
+    right: -2px;
     background: #f44336;
     color: white;
     font-size: 11px;
@@ -46,6 +56,12 @@
     align-items: center;
     justify-content: center;
     padding: 0 4px;
+    animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
 }
 
 .notification-dropdown {
@@ -56,8 +72,8 @@
     background: white;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    min-width: 320px;
-    max-height: 400px;
+    min-width: 360px;
+    max-height: 500px;
     overflow: hidden;
     opacity: 0;
     visibility: hidden;
@@ -78,6 +94,7 @@
     align-items: center;
     padding: 15px 20px;
     border-bottom: 1px solid #eee;
+    background: #fafafa;
 }
 
 .notification-header h3 {
@@ -98,8 +115,28 @@
 }
 
 .notification-list {
-    max-height: 300px;
+    max-height: 400px;
     overflow-y: auto;
+}
+
+/* Section Headers */
+.notification-section-header {
+    padding: 10px 20px;
+    background: #f5f5f5;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notification-section-header.urgent {
+    background: #fff3cd;
+    color: #856404;
 }
 
 .notification-item {
@@ -169,14 +206,53 @@
     background: #fffbf0;
 }
 
-.notification-unread .notification-name::after {
-    content: '';
-    display: inline-block;
-    width: 8px;
-    height: 8px;
+/* Agent Request Styles */
+.agent-request-item {
+    background: #fff8e6;
+    border-left: 3px solid #F5B800;
+}
+
+.agent-request-item:hover {
+    background: #fff3cd;
+}
+
+.agent-request-item .notification-avatar {
+    background: linear-gradient(135deg, #dc3545, #c82333) !important;
+    color: white !important;
+}
+
+.go-to-chat-btn {
     background: #F5B800;
-    border-radius: 50%;
-    margin-left: 8px;
+    color: #1a1a1a;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    display: inline-block;
+}
+
+.go-to-chat-btn:hover {
+    background: #C69320;
+    transform: translateY(-1px);
+}
+
+.unread-count-badge {
+    background: #F5B800;
+    color: #1a1a1a;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 5px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 </style>
 
@@ -187,13 +263,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const notificationBadge = document.getElementById('notificationBadge');
     const notificationList = document.getElementById('notificationList');
     
-    // Toggle dropdown on click (but don't navigate)
+    // Toggle dropdown
     notificationBtn.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
         notificationDropdown.classList.toggle('show');
         if (notificationDropdown.classList.contains('show')) {
-            loadNotifications();
+            loadAllNotifications();
         }
     });
     
@@ -204,50 +280,91 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Load notifications
-    async function loadNotifications() {
+    // Load all notifications (agent requests + chat messages)
+    async function loadAllNotifications() {
         try {
-            const response = await fetch('/api/chat/notifications/');
-            const data = await response.json();
+            const [agentRes, chatRes] = await Promise.all([
+                fetch('/api/chat/agent-requests/'),
+                fetch('/api/chat/notifications/')
+            ]);
             
-            if (data.success) {
-                renderNotifications(data.conversations);
-                updateBadge(data.total_unread);
-            }
+            const agentData = await agentRes.json();
+            const chatData = await chatRes.json();
+            
+            renderCombinedNotifications(
+                agentData.success ? agentData.requests : [],
+                chatData.success ? chatData.conversations : [],
+                agentData.success ? agentData.total_pending : 0,
+                chatData.success ? chatData.total_unread : 0
+            );
         } catch (error) {
             console.error('Error loading notifications:', error);
             notificationList.innerHTML = '<div class="notification-empty">Failed to load notifications</div>';
         }
     }
     
-    function renderNotifications(conversations) {
-        if (!conversations || conversations.length === 0) {
-            notificationList.innerHTML = '<div class="notification-empty">No new messages</div>';
-            return;
+    function renderCombinedNotifications(agentRequests, conversations, agentCount, unreadCount) {
+        let html = '';
+        const totalCount = agentCount + unreadCount;
+        
+        // Update badge
+        if (totalCount > 0) {
+            notificationBadge.textContent = totalCount > 99 ? '99+' : totalCount;
+            notificationBadge.style.display = 'flex';
+        } else {
+            notificationBadge.style.display = 'none';
         }
         
-        notificationList.innerHTML = conversations.map(conv => `
-            <a href="/admin-dashboard/chat/?user=${conv.user_id}" 
-               class="notification-item ${conv.has_unread ? 'notification-unread' : ''}"
-               data-user-id="${conv.user_id}"
-               onclick="markAsRead(event, ${conv.user_id})">
-                <div class="notification-avatar">${conv.initials}</div>
-                <div class="notification-content">
-                    <div class="notification-name">${conv.full_name}${conv.unread_count > 0 ? ` <span style="background:#F5B800;color:#1a1a1a;padding:2px 6px;border-radius:10px;font-size:11px;margin-left:5px;">${conv.unread_count}</span>` : ''}</div>
-                    <div class="notification-message">${conv.last_message || 'No messages yet'}</div>
-                    <div class="notification-time">${conv.last_message_time || ''}</div>
+        // Agent Requests Section (if any)
+        if (agentRequests && agentRequests.length > 0) {
+            html += `<div class="notification-section-header urgent">👤 Agent Requests (${agentRequests.length})</div>`;
+            html += agentRequests.map(req => `
+                <div class="notification-item agent-request-item" data-request-id="${req.id}">
+                    <div class="notification-avatar">${req.initials}</div>
+                    <div class="notification-content">
+                        <div class="notification-name">${req.full_name}</div>
+                        <div class="notification-message">${req.message || 'Wants to speak with an agent'}</div>
+                        <div class="notification-time">${req.time_ago}</div>
+                        <button class="go-to-chat-btn" onclick="acknowledgeAndGoToChat(event, ${req.id}, ${req.user_id})">
+                            Go to Chat
+                        </button>
+                    </div>
                 </div>
-            </a>
-        `).join('');
+            `).join('');
+        }
+        
+        // Chat Messages Section
+        if (conversations && conversations.length > 0) {
+            html += `<div class="notification-section-header">💬 Chat Messages</div>`;
+            html += conversations.map(conv => `
+                <a href="/admin-dashboard/chat/?user=${conv.user_id}" 
+                   class="notification-item ${conv.has_unread ? 'notification-unread' : ''}"
+                   onclick="markAsRead(event, ${conv.user_id})">
+                    <div class="notification-avatar">${conv.initials}</div>
+                    <div class="notification-content">
+                        <div class="notification-name">
+                            ${conv.full_name}
+                            ${conv.unread_count > 0 ? `<span class="unread-count-badge">${conv.unread_count}</span>` : ''}
+                        </div>
+                        <div class="notification-message">${conv.last_message || 'No messages yet'}</div>
+                        <div class="notification-time">${conv.last_message_time || ''}</div>
+                    </div>
+                </a>
+            `).join('');
+        }
+        
+        // Empty state
+        if (!html) {
+            html = '<div class="notification-empty">No notifications</div>';
+        }
+        
+        notificationList.innerHTML = html;
     }
     
-    // Mark conversation as read when clicking
+    // Mark conversation as read
     window.markAsRead = async function(event, userId) {
         try {
-            // Get CSRF token
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
-                              document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
-            
+            const csrfToken = getCsrfToken();
             await fetch(`/api/chat/mark-read/${userId}/`, {
                 method: 'POST',
                 headers: {
@@ -255,25 +372,41 @@ document.addEventListener('DOMContentLoaded', function() {
                     'X-CSRFToken': csrfToken
                 }
             });
-            // Don't prevent default - let the link navigate
         } catch (error) {
             console.error('Error marking as read:', error);
         }
     };
     
-    function updateBadge(count) {
-        if (count > 0) {
-            notificationBadge.textContent = count > 99 ? '99+' : count;
-            notificationBadge.style.display = 'flex';
-        } else {
-            notificationBadge.style.display = 'none';
+    // Acknowledge agent request and go to chat
+    window.acknowledgeAndGoToChat = async function(event, requestId, userId) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        try {
+            const csrfToken = getCsrfToken();
+            await fetch(`/api/chat/agent-requests/${requestId}/acknowledge/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            });
+        } catch (error) {
+            console.error('Error acknowledging request:', error);
         }
+        
+        window.location.href = `/admin-dashboard/chat/?user=${userId}`;
+    };
+    
+    function getCsrfToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]')?.value || 
+               document.cookie.split('; ').find(row => row.startsWith('csrftoken='))?.split('=')[1];
     }
     
-    // Initial load of badge count
-    loadNotifications();
+    // Initial load
+    loadAllNotifications();
     
-    // Refresh every 30 seconds
-    setInterval(loadNotifications, 30000);
+    // Refresh every 15 seconds
+    setInterval(loadAllNotifications, 15000);
 });
 </script>

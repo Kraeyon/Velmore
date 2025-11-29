@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth
+from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth, preorder_views
 
 app_name = 'chat'
 
@@ -40,13 +40,22 @@ urlpatterns = [
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
     path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
+    path('admin-dashboard/preorders/', admin_views.admin_preorders, name='admin_preorders'),
+    path('admin-dashboard/preorders/<int:order_id>/update/', admin_views.admin_preorder_update, name='admin_preorder_update'),
+    path('admin-dashboard/orders/add/', admin_views.admin_add_order, name='admin_add_order'),
     
     # Chat API endpoints
     path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),
     path('api/chat/conversation/<int:user_id>/', admin_views.get_conversation, name='api_get_conversation'),
     path('api/chat/send/', admin_views.send_message, name='api_send_message'),
+    path('api/chat/send-file/', admin_views.send_message_with_file, name='api_send_message_with_file'),
     path('api/chat/notifications/', admin_views.get_chat_notifications, name='api_chat_notifications'),
     path('api/chat/mark-read/<int:user_id>/', admin_views.mark_conversation_read, name='api_mark_conversation_read'),
+    
+    # Contact Agent API endpoints
+    path('api/chat/contact-agent/', admin_views.request_contact_agent, name='api_contact_agent'),
+    path('api/chat/agent-requests/', admin_views.get_agent_requests, name='api_agent_requests'),
+    path('api/chat/agent-requests/<int:request_id>/acknowledge/', admin_views.acknowledge_agent_request, name='api_acknowledge_agent_request'),
     
     # Keep old product routes for backward compatibility
     path('admin-dashboard/products/', account_login.admin_products, name='admin_products'),
@@ -61,8 +70,22 @@ urlpatterns = [
     
     # Customer chat API
     path('api/customer-chat/send/', account_login.customer_chat_send, name='api_customer_chat_send'),
+    path('api/customer-chat/send-file/', account_login.customer_chat_send_with_file, name='api_customer_chat_send_with_file'),
     path('api/customer-chat/history/', account_login.customer_chat_history, name='api_customer_chat_history'),
     
     # Product detail
     path('product/<int:product_id>/', account_login.product_detail, name='product_detail'),
+    
+    # Pre-order module
+    path('preorder/<int:product_id>/', preorder_views.preorder_form, name='preorder_form'),
+    path('preorder/success/<int:order_id>/', preorder_views.preorder_success, name='preorder_success'),
+    path('my-preorders/', preorder_views.my_preorders, name='my_preorders'),
+    path('api/preorder/calculate/', preorder_views.calculate_total, name='api_preorder_calculate'),
+    
+    # Receipt
+    path('receipt/<int:order_id>/', admin_views.view_receipt, name='view_receipt'),
+    path('receipt/booking/<int:booking_id>/', admin_views.view_booking_receipt, name='view_booking_receipt'),
+    
+    # Notifications
+    path('notifications/', account_login.user_notifications, name='user_notifications'),
 ]

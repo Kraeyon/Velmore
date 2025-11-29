@@ -264,22 +264,25 @@ def admin_chat(request):
 
 @staff_member_required
 def admin_products(request):
-    products = Product.objects.all()
-    form = ProductForm()
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
+    products = InventoryProduct.objects.all()
+    form = InventoryProductForm()
     return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
 
 
 @staff_member_required
 def admin_products_add(request):
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES)
+        form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             messages.success(request, 'Product added successfully.')
             return redirect('chat:admin_products')
         else:
-            # Re-render list with errors and show modal
-            products = Product.objects.all()
+            products = InventoryProduct.objects.all()
             return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
 
     return redirect('chat:admin_products')
@@ -287,24 +290,26 @@ def admin_products_add(request):
 
 @staff_member_required
 def admin_products_edit(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
+    from chat.models import InventoryProduct
+    from chat.forms import InventoryProductForm
+    product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
-        form = ProductForm(request.POST, request.FILES, instance=product)
+        form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
             messages.success(request, 'Product updated successfully.')
             return redirect('chat:admin_products')
         else:
-            products = Product.objects.all()
-            # indicate which product had errors so the modal can open for that product
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.id})
+            products = InventoryProduct.objects.all()
+            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.productid})
 
     return redirect('chat:admin_products')
 
 
 @staff_member_required
 def admin_products_delete(request, product_id):
-    product = get_object_or_404(Product, pk=product_id)
+    from chat.models import InventoryProduct
+    product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
         product.delete()
         messages.success(request, 'Product deleted.')
@@ -336,6 +341,7 @@ def customer_orders(request):
     total_orders = bookings.count()
     pending_orders = bookings.filter(status='Pending').count()
     completed_orders = bookings.filter(status='Completed').count()
+    cancelled_orders = bookings.filter(status='Cancelled').count()
     
     context = {
         'customer': customer,
@@ -343,6 +349,7 @@ def customer_orders(request):
         'total_orders': total_orders,
         'pending_orders': pending_orders,
         'completed_orders': completed_orders,
+        'cancelled_orders': cancelled_orders,
     }
     return render(request, 'chat/customer_orders.html', context)
 
@@ -453,20 +460,30 @@ def customer_chat_send(request):
         
         # Get or create INDIVIDUAL room for this customer
         room_name = f'Support - {request.user.username}'
-        admin_room, created = Room.objects.get_or_create(
+        customer_room, created = Room.objects.get_or_create(
             name=room_name,
             defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
         )
         
         # Create customer message
         customer_message = Message.objects.create(
-            room=admin_room,
+            room=customer_room,
             user=request.user,
             content=data.get('message', '').strip(),
             is_ai_response=False
         )
         
-        # Generate AI response
+        # Check if an admin is actively chatting - if so, skip AI response
+        if customer_room.is_admin_active():
+            return JsonResponse({
+                'success': True,
+                'message_id': customer_message.id,
+                'timestamp': customer_message.timestamp.strftime('%I:%M %p'),
+                'ai_response': None,  # No AI response when admin is active
+                'admin_active': True
+            })
+        
+        # Generate AI response (only when no admin is active)
         ai_response = generate_ai_response(message_content)
         
         # Get or create admin user for AI responses
@@ -485,7 +502,7 @@ def customer_chat_send(request):
         
         # Create AI response message as admin
         ai_message = Message.objects.create(
-            room=admin_room,
+            room=customer_room,
             user=admin_user,  # AI responds as admin
             content=ai_response,
             is_ai_response=True
@@ -498,7 +515,8 @@ def customer_chat_send(request):
             'ai_response': {
                 'content': ai_response,
                 'timestamp': ai_message.timestamp.strftime('%I:%M %p')
-            }
+            },
+            'admin_active': False
         })
         
     except json.JSONDecodeError:
@@ -519,59 +537,102 @@ def generate_ai_response(message):
     if any(word in message for word in ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening']):
         return settings.greeting_message
     
+    # Products/Services list
+    elif any(word in message for word in ['products', 'services', 'what do you sell', 'what do you offer', 'available', 'catalog', 'menu']):
+        return "Here's what we offer at Velmore Arts:\n\nAPPAREL PRINTING:\n• Sublimation (T-shirts, Polo, Jerseys)\n• DTF Printing (A4 & A3 sizes)\n\nLARGE FORMAT:\n• Tarpaulin / Banners\n• Signages\n\nSTICKERS & VINYL:\n• Die-cut Stickers\n• Vinyl Decals\n• Labels\n• Car Decals\n\nPROMOTIONAL ITEMS:\n• Mugs & Tumblers\n• Lanyards\n• Keychains\n• Fans\n\nID & DOCUMENTS:\n• ID Card Printing\n• Lamination\n\nSERVICES:\n• Custom Design\n• Layout & Mock-up\n\nAsk me about any product for more details and pricing."
+    
+    # Quotation inquiries
+    elif any(word in message for word in ['quote', 'quotation', 'estimate', 'inquiry', 'inquire']):
+        return settings.quotation_message.replace('{contact_phone}', settings.contact_phone)
+    
+    # Order status inquiries
+    elif any(word in message for word in ['status', 'track', 'tracking', 'where is my order', 'order status', 'pending', 'progress']):
+        return settings.order_status_message.replace('{contact_phone}', settings.contact_phone)
+    
+    # Payment inquiries
+    elif any(word in message for word in ['payment', 'pay', 'cash', 'gcash', 'bank', 'down payment', 'terms']):
+        return settings.payment_terms_message.replace('{contact_phone}', settings.contact_phone)
+    
     # Pricing inquiries
     elif any(word in message for word in ['price', 'cost', 'how much', 'rate', 'pricing']):
-        return f"Our prices vary depending on the product and quantity. Here are some starting prices:\n\n• Sublimation: Starting at ₱{settings.sublimation_price}\n• Tarpaulin: Starting at ₱{settings.tarpaulin_price}\n• Lanyards: Starting at ₱{settings.lanyard_price}\n• Mugs: Starting at ₱{settings.mug_price}\n\nFor exact quotes, please visit our Contact page or call us at {settings.contact_phone}!"
+        dtf_a4 = getattr(settings, 'dtf_a4_price', 50.00)
+        dtf_a3 = getattr(settings, 'dtf_a3_price', 80.00)
+        sticker = getattr(settings, 'sticker_price', 50.00)
+        tumbler = getattr(settings, 'tumbler_price', 350.00)
+        keychain = getattr(settings, 'keychain_price', 30.00)
+        id_print = getattr(settings, 'id_printing_price', 50.00)
+        lamination = getattr(settings, 'lamination_price', 20.00)
+        return f"Our prices vary depending on the product and quantity. Here are some starting prices:\n\nApparel & DTF:\n• Sublimation: P{settings.sublimation_price}\n• DTF A4: P{dtf_a4} | DTF A3: P{dtf_a3}\n\nTarpaulin & Banners:\n• Tarpaulin: P{settings.tarpaulin_price}/sq.ft\n\nStickers & Vinyl:\n• Stickers: Starting at P{sticker}\n\nPromotional Items:\n• Mugs: P{settings.mug_price} | Tumblers: P{tumbler}\n• Lanyards: P{settings.lanyard_price} | Keychains: P{keychain}\n\nID & Services:\n• ID Printing: P{id_print} | Lamination: P{lamination}\n\nPricing factors: material, size, design complexity, quantity, finishing work.\n\nFor exact quotes, call us at {settings.contact_phone}."
+    
+    # DTF printing inquiries
+    elif any(word in message for word in ['dtf', 'film', 'transfer']):
+        dtf_a4 = getattr(settings, 'dtf_a4_price', 50.00)
+        dtf_a3 = getattr(settings, 'dtf_a3_price', 80.00)
+        return f"We offer DTF (Direct to Film) printing.\n\nDTF Features:\n• Works on cotton, polyester, and blends\n• Vibrant, full-color prints\n• Durable and wash-resistant\n• Available in A4 and A3 sizes\n\nPrices:\n• A4 size: P{dtf_a4}\n• A3 size: P{dtf_a3}\n\nPerfect for custom apparel."
     
     # Product inquiries
     elif any(word in message for word in ['sublimation', 'shirt', 't-shirt', 'tshirt']):
-        return f"We offer high-quality sublimation printing on various apparel! 👕\n\nOur sublimation services include:\n• T-shirts (all sizes)\n• Polo shirts\n• Jerseys\n• Custom designs\n\nPrices start at ₱{settings.sublimation_price}. Would you like to place an order?"
+        return f"We offer high-quality sublimation printing on various apparel.\n\nOur sublimation services include:\n• T-shirts (all sizes)\n• Polo shirts\n• Jerseys\n• Custom designs\n\nPrices start at P{settings.sublimation_price}. Would you like to place an order?"
     
     elif any(word in message for word in ['tarpaulin', 'tarp', 'banner']):
-        return f"We provide professional tarpaulin printing services! 🎨\n\nFeatures:\n• Various sizes available\n• Weather-resistant material\n• Full-color printing\n• Fast turnaround\n\nPrices start at ₱{settings.tarpaulin_price} for 3x5 feet. Need a custom size?"
+        return f"We provide professional tarpaulin printing services.\n\nFeatures:\n• Various sizes available\n• Weather-resistant material\n• Full-color printing\n• Fast turnaround\n\nPrices start at P{settings.tarpaulin_price}/sq.ft. Need a custom size?"
     
-    elif any(word in message for word in ['lanyard', 'id', 'lace']):
-        return f"We create custom lanyards perfect for events and organizations! 🎫\n\nOptions:\n• Custom colors\n• Logo printing\n• Various attachments\n• Bulk discounts available\n\nStarting at ₱{settings.lanyard_price} each. Minimum order: 50 pieces."
+    elif any(word in message for word in ['lanyard', 'lace']):
+        return f"We create custom lanyards perfect for events and organizations.\n\nOptions:\n• Custom colors\n• Logo printing\n• Various attachments\n• Bulk discounts available\n\nStarting at P{settings.lanyard_price} each. Minimum order: {settings.minimum_order_qty} pieces."
+    
+    elif any(word in message for word in ['id', 'id card', 'identification', 'employee id']):
+        id_print = getattr(settings, 'id_printing_price', 50.00)
+        lamination = getattr(settings, 'lamination_price', 20.00)
+        return f"We offer ID card printing services.\n\nServices:\n• ID card printing: P{id_print}\n• Lamination: P{lamination}/piece\n• Custom designs available\n• Bulk orders welcome\n\nPerfect for companies, schools, and organizations."
+    
+    elif any(word in message for word in ['keychain', 'key chain', 'keyring']):
+        keychain = getattr(settings, 'keychain_price', 30.00)
+        return f"We create custom keychains.\n\nOptions:\n• Acrylic keychains\n• Custom shapes\n• Full-color printing\n• Bulk discounts available\n\nStarting at P{keychain} each. Great for giveaways and souvenirs."
     
     elif any(word in message for word in ['mug', 'cup', 'tumbler']):
-        return f"We print on mugs and tumblers! ☕\n\nAvailable products:\n• Ceramic mugs\n• Travel mugs\n• Tumblers\n• Custom designs\n\nPrices start at ₱{settings.mug_price}. Perfect for gifts or promotional items!"
+        tumbler = getattr(settings, 'tumbler_price', 350.00)
+        return f"We print on mugs and tumblers.\n\nAvailable products:\n• Ceramic mugs - P{settings.mug_price}\n• Travel mugs\n• Tumblers - P{tumbler}\n• Custom designs\n\nPerfect for gifts or promotional items."
+    
+    elif any(word in message for word in ['sticker', 'vinyl', 'decal']):
+        sticker = getattr(settings, 'sticker_price', 50.00)
+        vinyl = getattr(settings, 'vinyl_price', 100.00)
+        lamination = getattr(settings, 'lamination_price', 20.00)
+        return f"We create custom stickers and vinyl decals.\n\nOptions:\n• Stickers: Starting at P{sticker}\n• Vinyl/Decals: Starting at P{vinyl}\n• Die-cut stickers\n• Labels\n• Car decals\n• Lamination: P{lamination}/piece\n\nContact us at {settings.contact_phone} for custom sizes."
     
     # Order/Delivery inquiries
     elif any(word in message for word in ['order', 'buy', 'purchase', 'get']):
-        return f"To place an order:\n\n1. Visit our Contact page\n2. Fill out the order form\n3. Upload your design (if any)\n4. We'll send you a quote within 24 hours\n\nOr call us directly at {settings.contact_phone}! 📞"
+        return f"To place an order:\n\n1. Visit our Contact page or message us on Facebook\n2. Provide: product type, quantity, sizes, design, deadline\n3. We'll send you a quotation within 24 hours\n4. Confirm and pay 50% down payment (for bulk orders)\n5. We'll start production.\n\nOr call us directly at {settings.contact_phone}."
     
     elif any(word in message for word in ['delivery', 'shipping', 'deliver', 'ship']):
-        return f"We offer delivery services! 🚚\n\n• Metro Manila: {settings.metro_delivery_days}\n• Provincial: {settings.provincial_delivery_days}\n• Pickup available at our shop\n\nDelivery fees vary by location. Contact us for exact rates!"
+        return f"We offer delivery services.\n\n• Metro Manila: {settings.metro_delivery_days}\n• Provincial: {settings.provincial_delivery_days}\n• Pickup available at our shop\n\nDelivery fees vary by location. Contact us for exact rates."
     
     elif any(word in message for word in ['how long', 'turnaround', 'when', 'ready', 'time']):
-        return f"Our typical turnaround times:\n\n• Standard orders: {settings.standard_turnaround}\n• Rush orders: {settings.rush_turnaround}\n\nTimeline may vary depending on order complexity and quantity. Contact us for specific timeframes! ⚡"
+        return f"Our typical turnaround times:\n\n• Standard orders: {settings.standard_turnaround}\n• Rush orders: {settings.rush_turnaround}\n\nTimeline may vary depending on order complexity and quantity. Contact us for specific timeframes."
     
     # Location/Contact
     elif any(word in message for word in ['location', 'address', 'where', 'find you']):
-        return "📍 Visit us at:\n123 Print Street, Manila\n\n📞 Contact:\nPhone: (123) 456-7890\nEmail: info@velmorearts.com\n\n🕐 Hours:\nMon-Sat: 9AM - 6PM\nSunday: Closed"
+        fb_link = f"\nFacebook: {settings.facebook_link}" if settings.facebook_link else ""
+        return f"Visit us at:\n{settings.business_address}\n\nContact:\nPhone: {settings.contact_phone}\nEmail: {settings.contact_email or 'info@velmorearts.com'}{fb_link}\n\nHours:\n{settings.business_hours}"
     
-    elif any(word in message for word in ['contact', 'call', 'phone', 'email']):
-        return "You can reach us through:\n\n📞 Phone: (123) 456-7890\n📧 Email: info@velmorearts.com\n💬 Facebook: @VelmoreArts\n\nOr visit our Contact page to send us a message!"
-    
-    # Payment
-    elif any(word in message for word in ['payment', 'pay', 'cash', 'gcash', 'bank']):
-        return "We accept multiple payment methods:\n\n💳 Cash\n💰 GCash\n🏦 Bank Transfer\n💳 Credit/Debit Cards\n\n50% down payment required for bulk orders."
+    elif any(word in message for word in ['contact', 'call', 'phone', 'email', 'facebook', 'messenger']):
+        fb_link = f"\nFacebook: {settings.facebook_link}" if settings.facebook_link else "\nFacebook: @VelmoreArts"
+        return f"You can reach us through:\n\nPhone: {settings.contact_phone}\nEmail: {settings.contact_email or 'info@velmorearts.com'}{fb_link}\n\nWe respond to inquiries via:\n• Facebook Messenger\n• Walk-in\n• Calls/SMS\n• Email (for companies/bulk orders)\n\nOr visit our Contact page to send us a message."
     
     # Design/Custom
-    elif any(word in message for word in ['design', 'custom', 'logo', 'artwork']):
-        return "We can help with your designs! 🎨\n\n• Bring your own design\n• We can create one for you\n• Logo design services available\n• Free design consultation\n\nJust send us your ideas and we'll make it happen!"
+    elif any(word in message for word in ['design', 'custom', 'logo', 'artwork', 'layout']):
+        return "We can help with your designs.\n\n• Bring your own design\n• We can create one for you\n• Logo design services available\n• Free layout/mock-up for qualifying orders\n• Free design consultation\n\nJust send us your ideas and we'll make it happen."
     
     # Bulk orders
     elif any(word in message for word in ['bulk', 'wholesale', 'many', 'quantity', 'discount']):
-        return "We offer special rates for bulk orders! 📦\n\n• Minimum 50 pieces for bulk pricing\n• Volume discounts available\n• Perfect for events, companies, schools\n• Free delivery for large orders\n\nContact us for a custom quote!"
+        return f"We offer special rates for bulk orders.\n\n• Minimum {settings.minimum_order_qty} pieces for bulk pricing\n• Volume discounts available\n• Perfect for events, companies, schools\n• Free delivery for large orders\n\nContact us for a custom quote."
     
     # Thank you
     elif any(word in message for word in ['thank', 'thanks', 'appreciate']):
-        return "You're welcome! 😊 Is there anything else I can help you with? Feel free to ask about our products, pricing, or place an order!"
+        return "You're welcome. Is there anything else I can help you with? Feel free to ask about our products, pricing, quotations, or order status."
     
     # Goodbye
     elif any(word in message for word in ['bye', 'goodbye', 'see you', 'later']):
-        return "Thank you for chatting with us! 👋 Have a great day! Feel free to reach out anytime. We're here to help!"
+        return "Thank you for chatting with us. Have a great day! Feel free to reach out anytime. We're here to help."
     
     # Default response
     else:
@@ -620,7 +681,10 @@ def customer_chat_history(request):
             'content': msg.content,
             'timestamp': msg.timestamp.strftime('%I:%M %p'),
             'is_admin': msg.user.is_staff or msg.is_ai_response,
-            'is_ai': msg.is_ai_response
+            'is_ai': msg.is_ai_response,
+            'attachment_url': msg.attachment_url,
+            'attachment_type': msg.attachment_type,
+            'is_image': msg.is_image
         } for msg in messages]
         
         return JsonResponse({
@@ -630,4 +694,211 @@ def customer_chat_history(request):
         
     except Exception as e:
         print(f"Error in customer_chat_history: {e}")  # Debug
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+def user_notifications(request):
+    """User notifications page - shows order updates, admin replies, and alerts"""
+    from chat.models import PreOrder, Customer, Booking, SystemLog
+    
+    notifications = []
+    
+    # Get user's pre-orders with status updates
+    preorders = PreOrder.objects.filter(user=request.user).order_by('-created_at')
+    for order in preorders:
+        # Order creation notification
+        notifications.append({
+            'type': 'order',
+            'icon': '📦',
+            'title': f'Pre-order #{order.orderid} placed',
+            'message': f'Your pre-order for {order.product.prod_name} has been submitted.',
+            'timestamp': order.created_at,
+            'status': order.status,
+            'link': f'/receipt/{order.orderid}/'
+        })
+        
+        # Status update notifications
+        if order.status == 'confirmed':
+            notifications.append({
+                'type': 'status',
+                'icon': '✅',
+                'title': f'Pre-order #{order.orderid} confirmed',
+                'message': f'Your order for {order.product.prod_name} has been confirmed by admin.',
+                'timestamp': order.created_at,
+                'status': 'confirmed',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'processing':
+            notifications.append({
+                'type': 'status',
+                'icon': '⚙️',
+                'title': f'Pre-order #{order.orderid} is being processed',
+                'message': f'Your order for {order.product.prod_name} is now being processed.',
+                'timestamp': order.created_at,
+                'status': 'processing',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'completed':
+            notifications.append({
+                'type': 'completion',
+                'icon': '🎉',
+                'title': f'Pre-order #{order.orderid} completed!',
+                'message': f'Your order for {order.product.prod_name} has been completed.',
+                'timestamp': order.created_at,
+                'status': 'completed',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        elif order.status == 'cancelled':
+            notifications.append({
+                'type': 'cancelled',
+                'icon': '❌',
+                'title': f'Pre-order #{order.orderid} cancelled',
+                'message': f'Your order for {order.product.prod_name} has been cancelled.',
+                'timestamp': order.created_at,
+                'status': 'cancelled',
+                'link': f'/receipt/{order.orderid}/'
+            })
+        
+        # Admin notes notification
+        if order.admin_notes:
+            notifications.append({
+                'type': 'admin_reply',
+                'icon': '💬',
+                'title': f'Admin message for order #{order.orderid}',
+                'message': order.admin_notes,
+                'timestamp': order.created_at,
+                'status': 'info',
+                'link': f'/receipt/{order.orderid}/'
+            })
+    
+    # Get customer bookings
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+        bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
+        for booking in bookings:
+            notifications.append({
+                'type': 'booking',
+                'icon': '📋',
+                'title': f'Booking #{booking.bookingid}',
+                'message': f'Booking status: {booking.status}',
+                'timestamp': booking.bookingdate,
+                'status': booking.status.lower(),
+                'link': f'/receipt/booking/{booking.bookingid}/'
+            })
+    except Customer.DoesNotExist:
+        pass
+    
+    # Get chat messages from admin (replies)
+    room_name = f'Support - {request.user.username}'
+    try:
+        room = Room.objects.filter(name=room_name).first()
+        if room:
+            admin_messages = Message.objects.filter(
+                room=room,
+                is_ai_response=False
+            ).exclude(user=request.user).order_by('-timestamp')[:10]
+            
+            for msg in admin_messages:
+                if msg.user.is_staff:
+                    notifications.append({
+                        'type': 'admin_reply',
+                        'icon': '💬',
+                        'title': 'Admin Reply',
+                        'message': msg.content[:100] + ('...' if len(msg.content) > 100 else ''),
+                        'timestamp': msg.timestamp,
+                        'status': 'info',
+                        'link': None
+                    })
+    except Exception:
+        pass
+    
+    # Sort all notifications by timestamp (most recent first)
+    notifications.sort(key=lambda x: x['timestamp'], reverse=True)
+    
+    # Limit to 50 most recent
+    notifications = notifications[:50]
+    
+    context = {
+        'notifications': notifications,
+    }
+    return render(request, 'chat/notifications.html', context)
+
+
+@require_http_methods(["POST"])
+def customer_chat_send_with_file(request):
+    """API endpoint for customer chat with file attachment support"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=401)
+    
+    try:
+        content = request.POST.get('message', '').strip()
+        attachment = request.FILES.get('attachment')
+        
+        if not content and not attachment:
+            return JsonResponse({'success': False, 'error': 'Message or attachment required'}, status=400)
+        
+        # Get or create room for this customer
+        room_name = f'Support - {request.user.username}'
+        customer_room, created = Room.objects.get_or_create(
+            name=room_name,
+            defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
+        )
+        
+        # Determine attachment type
+        attachment_type = None
+        if attachment:
+            content_type = attachment.content_type
+            if content_type.startswith('image/'):
+                attachment_type = 'image'
+            else:
+                attachment_type = 'file'
+        
+        # Create customer message
+        customer_message = Message.objects.create(
+            room=customer_room,
+            user=request.user,
+            content=content,
+            attachment=attachment,
+            attachment_type=attachment_type,
+            is_ai_response=False
+        )
+        
+        response_data = {
+            'success': True,
+            'message_id': customer_message.id,
+            'timestamp': customer_message.timestamp.strftime('%I:%M %p'),
+            'attachment_url': customer_message.attachment_url,
+            'attachment_type': customer_message.attachment_type,
+            'is_image': customer_message.is_image,
+        }
+        
+        # Check if admin is active - skip AI response if so
+        if customer_room.is_admin_active():
+            response_data['ai_response'] = None
+            response_data['admin_active'] = True
+        else:
+            # Generate AI response only for text messages (not attachments)
+            if content and not attachment:
+                ai_response = generate_ai_response(content.lower())
+                
+                admin_user = User.objects.filter(is_staff=True).first()
+                if admin_user:
+                    ai_message = Message.objects.create(
+                        room=customer_room,
+                        user=admin_user,
+                        content=ai_response,
+                        is_ai_response=True
+                    )
+                    response_data['ai_response'] = {
+                        'content': ai_response,
+                        'timestamp': ai_message.timestamp.strftime('%I:%M %p')
+                    }
+            else:
+                response_data['ai_response'] = None
+            response_data['admin_active'] = False
+        
+        return JsonResponse(response_data)
+        
+    except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)

@@ -4,271 +4,265 @@
 {% block title %}Inventory - Velmore Arts{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/admin_inventory.css' %}">
 <style>
-    .menu-item[data-page="inventory"] {
-        background: #1a1a1a;
-        color: #F5B800;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
+    .menu-item[data-page="inventory"] { background: #1a1a1a; color: #F5B800; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-content">
-    {% include 'chat/components/admin_header.html' with page_title="Inventory" %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Inventory</h1>
+            <p class="text-gray-500 text-sm mt-1">Manage your products and stock</p>
+        </div>
+        <button onclick="openAddProductModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors">
+            <span>+</span> Add Product
+        </button>
+    </div>
     
-    <div class="stats-grid inventory-stats">
-        <div class="stat-card">
-            <div class="stat-number">{{ total_products }}</div>
-            <div class="stat-label">Total Products</div>
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-sm text-gray-500 mb-1">Total Products</p>
+            <p class="text-3xl font-bold text-gray-900">{{ total_products }}</p>
         </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ low_stock }}</div>
-            <div class="stat-label">Low Stock</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-sm text-gray-500 mb-1">Low Stock</p>
+            <p class="text-3xl font-bold text-yellow-500">{{ low_stock }}</p>
         </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ out_of_stock }}</div>
-            <div class="stat-label">Out of Stock</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-sm text-gray-500 mb-1">Out of Stock</p>
+            <p class="text-3xl font-bold text-red-500">{{ out_of_stock }}</p>
         </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ products|length }}</div>
-            <div class="stat-label">Items Displayed</div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <p class="text-sm text-gray-500 mb-1">Reserved (Pre-Orders)</p>
+            <p class="text-3xl font-bold text-velmore-gold">{{ total_reserved|default:0 }}</p>
         </div>
     </div>
     
-    <div class="card inventory-card">
-        <form method="GET" class="inventory-toolbar">
-            <div class="toolbar-left">
-                <div class="search-filter">
-                    <span>🔍</span>
-                    <input type="text" name="search" placeholder="Search..." id="inventorySearch" value="{{ request.GET.search }}">
-                </div>
-                <select class="filter-dropdown" name="category" onchange="this.form.submit()">
-                    <option value="">All Categories</option>
-                    {% for cat in categories %}
-                    <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
-                    {% endfor %}
-                </select>
-                <select class="filter-dropdown" name="status" onchange="this.form.submit()">
-                    <option value="">All Status</option>
-                    <option value="In Stock" {% if request.GET.status == "In Stock" %}selected{% endif %}>In Stock</option>
-                    <option value="Low Stock" {% if request.GET.status == "Low Stock" %}selected{% endif %}>Low Stock</option>
-                    <option value="Out of Stock" {% if request.GET.status == "Out of Stock" %}selected{% endif %}>Out of Stock</option>
-                </select>
-
+    <!-- Filter Section -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 mb-6">
+        <form method="GET" class="flex flex-col lg:flex-row gap-3 flex-wrap items-end">
+            <div class="flex-1 min-w-[200px]">
+                <input type="text" name="search" placeholder="🔍 Search products..." value="{{ request.GET.search }}" 
+                    class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold" id="inventorySearch">
             </div>
-            <div class="toolbar-right">
-                <a href="?status=Low Stock" class="warning-btn">
-                    ⚠️ Low Stock Items ({{ low_stock }})
-                </a>
-                <button type="button" class="add-product-btn" onclick="openAddProductModal()">
-                    + Add Product
-                </button>
-            </div>
-        </form>
-        
-        <table class="inventory-table">
-            <thead>
-                <tr>
-                    <th>Product Image</th>
-                    <th>Item Name</th>
-                    <th>Category</th>
-                    <th>Stock Qty</th>
-                    <th>Unit</th>
-                    <th>Status</th>
-                    <th>Price</th>
-
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for product in products %}
-                <tr>
-                    <td style="width: 70px; max-width: 70px;">
-                        {% if product.image %}
-                            <img src="{{ product.image.url }}" alt="{{ product.prod_name }}" class="product-thumbnail" style="width: 50px; height: 50px; max-width: 50px; max-height: 50px; object-fit: cover;">
-                        {% else %}
-                            <div class="product-image-placeholder">📦</div>
-                        {% endif %}
-                    </td>
-                    <td>{{ product.prod_name }}</td>
-                    <td>{{ product.category|default:"N/A" }}</td>
-                    <td>{{ product.stockquantity }} {{ product.unit }}</td>
-                    <td>{{ product.unit }}</td>
-                    <td><span class="status-badge {{ product.status }}">{{ product.status_display }}</span></td>
-                    <td>₱{{ product.price|floatformat:2 }}</td>
-
-                    <td>
-                        <button class="action-link edit-btn" 
-                                data-id="{{ product.productid }}"
-                                data-name="{{ product.prod_name }}"
-                                data-description="{{ product.prod_description }}"
-                                data-category="{{ product.category }}"
-                                data-stock="{{ product.stockquantity }}"
-                                data-price="{{ product.price }}"
-                                data-image="{% if product.image %}{{ product.image.url }}{% endif %}"
-                                data-availability="{{ product.availability }}">Edit</button>
-                        <form method="POST" action="{% url 'chat:admin_inventory_delete' product.productid %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this product?');">
-                            {% csrf_token %}
-                            <button type="submit" class="action-link delete-btn">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="8" style="text-align: center; padding: 40px; color: #999;">
-                        No products found. Click "Add Product" to create one.
-                    </td>
-                </tr>
+            <select name="category" onchange="this.form.submit()" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if request.GET.category == cat %}selected{% endif %}>{{ cat }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+            <select name="status" onchange="this.form.submit()" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+                <option value="">All Status</option>
+                <option value="In Stock" {% if request.GET.status == "In Stock" %}selected{% endif %}>In Stock</option>
+                <option value="Low Stock" {% if request.GET.status == "Low Stock" %}selected{% endif %}>Low Stock</option>
+                <option value="Out of Stock" {% if request.GET.status == "Out of Stock" %}selected{% endif %}>Out of Stock</option>
+            </select>
+            <a href="?status=Low Stock" class="px-4 py-2.5 bg-yellow-100 text-yellow-800 rounded-xl text-sm font-semibold hover:bg-yellow-200 transition-colors whitespace-nowrap">
+                ⚠️ Low Stock ({{ low_stock }})
+            </a>
+        </form>
+    </div>
+    
+    <!-- Products Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase w-16">Image</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Category</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Stock</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">Status</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for product in products %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-4 py-3">
+                            {% if product.image_url %}
+                                <img src="{{ product.image_url }}" alt="{{ product.prod_name }}" class="w-12 h-12 rounded-lg object-cover bg-gray-100">
+                            {% else %}
+                                <div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-xl">📦</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="font-medium text-gray-900">{{ product.prod_name }}</div>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-500 hidden md:table-cell">{{ product.category|default:"N/A" }}</td>
+                        <td class="px-4 py-3">
+                            <div class="text-sm font-medium text-gray-900">{{ product.stockquantity }}</div>
+                            {% if product.reserved_qty > 0 %}
+                            <div class="text-xs text-velmore-gold">📦 {{ product.reserved_qty }} reserved</div>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 hidden sm:table-cell">
+                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                {% if product.status == 'in-stock' %}bg-green-100 text-green-800
+                                {% elif product.status == 'low-stock' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ product.status_display }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-sm font-semibold text-gray-900">₱{{ product.price|floatformat:2 }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-2">
+                                <button class="edit-btn px-3 py-1.5 bg-velmore-gold text-velmore-dark rounded-lg text-xs font-semibold hover:bg-yellow-400 transition-colors"
+                                    data-id="{{ product.productid }}"
+                                    data-name="{{ product.prod_name }}"
+                                    data-description="{{ product.prod_description }}"
+                                    data-category="{{ product.category }}"
+                                    data-stock="{{ product.stockquantity }}"
+                                    data-price="{{ product.price }}"
+                                    data-image="{% if product.image_url %}{{ product.image_url }}{% endif %}"
+                                    data-availability="{{ product.availability }}">Edit</button>
+                                <form method="POST" action="{% url 'chat:admin_inventory_delete' product.productid %}" class="inline" onsubmit="return confirm('Delete this product?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-xs font-semibold hover:bg-red-200 transition-colors">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-4 py-12 text-center text-gray-400">No products found. Click "Add Product" to create one.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <!-- Add Product Modal -->
-<div class="modal-overlay" id="addProductModal">
-    <div class="modal-container">
-        <div class="modal-header">
-            <h2>Add Product</h2>
-            <button class="modal-close" onclick="closeAddProductModal()">✕</button>
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="addProductModal">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+            <h2 class="text-xl font-bold text-gray-900">Add Product</h2>
+            <button onclick="closeAddProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
         </div>
-        <div class="modal-body">
-            <form id="addProductForm" method="POST" action="{% url 'chat:admin_inventory_add' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Product Name</label>
-                        <input type="text" name="prod_name" class="form-input" placeholder="Enter product name" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Category</label>
-                        <select name="prod_type" class="form-input" required>
-                            <option value="">Select</option>
-                            <option value="Paper Materials">Paper Materials</option>
-                            <option value="Apparel">Apparel</option>
-                            <option value="Accessories">Accessories</option>
-                            <option value="Drinkware">Drinkware</option>
-                            <option value="Ink Cartridge">Ink Cartridge</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
+        <form id="addProductForm" method="POST" action="{% url 'chat:admin_inventory_add' %}" enctype="multipart/form-data" class="p-6 space-y-4">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label>
+                    <input type="text" name="prod_name" required placeholder="Enter product name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Stock Quantity</label>
-                        <input type="number" name="stockquantity" class="form-input" placeholder="0" value="0" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Selling Price</label>
-                        <input type="number" name="price" step="0.01" class="form-input" placeholder="₱0.00" required>
-                    </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category *</label>
+                    <select name="prod_type" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+                        <option value="">Select</option>
+                        <option value="Paper Materials">Paper Materials</option>
+                        <option value="Apparel">Apparel</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Drinkware">Drinkware</option>
+                        <option value="Ink Cartridge">Ink Cartridge</option>
+                        <option value="Other">Other</option>
+                    </select>
                 </div>
-                
-                <div class="form-group full-width">
-                    <label>Product Image</label>
-                    <input type="file" name="image" class="form-input" accept="image/*" id="addImageInput">
-                    <div id="addImagePreview" class="image-preview"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Stock Quantity *</label>
+                    <input type="number" name="stockquantity" value="0" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-group full-width">
-                    <label>Description</label>
-                    <textarea name="prod_description" class="form-input" rows="3" placeholder="Enter product description"></textarea>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Selling Price *</label>
+                    <input type="number" name="price" step="0.01" required placeholder="0.00" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-group full-width">
-                    <label class="checkbox-label">
-                        <input type="checkbox" name="availability" checked> Available for sale
-                    </label>
-                </div>
-                
-                <button type="submit" class="submit-btn">Add Product</button>
-            </form>
-        </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Image</label>
+                <input type="file" name="image" accept="image/*" id="addImageInput" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">
+                <div id="addImagePreview" class="mt-2"></div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
+                <textarea name="prod_description" rows="3" placeholder="Enter product description" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold resize-none"></textarea>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" name="availability" checked class="w-4 h-4 rounded border-gray-300 text-velmore-gold focus:ring-velmore-gold">
+                Available for sale
+            </label>
+            <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold hover:bg-yellow-400 transition-colors">Add Product</button>
+        </form>
     </div>
 </div>
 
-<div class="modal-overlay" id="editProductModal">
-    <div class="modal-container">
-        <div class="modal-header">
-            <h2>Edit Product</h2>
-            <button class="modal-close" onclick="closeEditProductModal()">✕</button>
+<!-- Edit Product Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="editProductModal">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+            <h2 class="text-xl font-bold text-gray-900">Edit Product</h2>
+            <button onclick="closeEditProductModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
         </div>
-        <div class="modal-body">
-            <form id="editProductForm" method="POST" enctype="multipart/form-data">
-                {% csrf_token %}
-                <input type="hidden" id="edit_product_id" name="product_id">
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Product Name</label>
-                        <input type="text" id="edit_prod_name" name="prod_name" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Category</label>
-                        <select id="edit_category" name="prod_type" class="form-input" required>
-                            <option value="">Select</option>
-                            <option value="Paper Materials">Paper Materials</option>
-                            <option value="Apparel">Apparel</option>
-                            <option value="Accessories">Accessories</option>
-                            <option value="Drinkware">Drinkware</option>
-                            <option value="Ink Cartridge">Ink Cartridge</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
+        <form id="editProductForm" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" id="edit_product_id" name="product_id">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label>
+                    <input type="text" id="edit_prod_name" name="prod_name" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Stock Quantity</label>
-                        <input type="number" id="edit_stockquantity" name="stockquantity" class="form-input" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Selling Price</label>
-                        <input type="number" id="edit_price" name="price" step="0.01" class="form-input" required>
-                    </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category *</label>
+                    <select id="edit_category" name="prod_type" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+                        <option value="">Select</option>
+                        <option value="Paper Materials">Paper Materials</option>
+                        <option value="Apparel">Apparel</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Drinkware">Drinkware</option>
+                        <option value="Ink Cartridge">Ink Cartridge</option>
+                        <option value="Other">Other</option>
+                    </select>
                 </div>
-                
-                <div class="form-group full-width">
-                    <label>Product Image</label>
-                    <div id="editCurrentImage" class="current-image"></div>
-                    <input type="file" name="image" class="form-input" accept="image/*" id="editImageInput">
-                    <div id="editImagePreview" class="image-preview"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Stock Quantity *</label>
+                    <input type="number" id="edit_stockquantity" name="stockquantity" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-group full-width">
-                    <label>Description</label>
-                    <textarea id="edit_prod_description" name="prod_description" class="form-input" rows="3"></textarea>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Selling Price *</label>
+                    <input type="number" id="edit_price" name="price" step="0.01" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 </div>
-                
-                <div class="form-group full-width">
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="edit_availability" name="availability"> Available for sale
-                    </label>
-                </div>
-                
-                <button type="submit" class="submit-btn">Update Product</button>
-            </form>
-        </div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Image</label>
+                <div id="editCurrentImage" class="mb-2"></div>
+                <input type="file" name="image" accept="image/*" id="editImageInput" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">
+                <div id="editImagePreview" class="mt-2"></div>
+            </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
+                <textarea id="edit_prod_description" name="prod_description" rows="3" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold resize-none"></textarea>
+            </div>
+            <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" id="edit_availability" name="availability" class="w-4 h-4 rounded border-gray-300 text-velmore-gold focus:ring-velmore-gold">
+                Available for sale
+            </label>
+            <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold hover:bg-yellow-400 transition-colors">Update Product</button>
+        </form>
     </div>
 </div>
 
 <script>
 function openAddProductModal() {
-    document.getElementById('addProductModal').classList.add('active');
-    document.body.style.overflow = 'hidden';
-    // Reset form
+    document.getElementById('addProductModal').classList.remove('hidden');
+    document.getElementById('addProductModal').classList.add('flex');
     document.getElementById('addProductForm').reset();
     document.getElementById('addImagePreview').innerHTML = '';
 }
 
 function closeAddProductModal() {
-    document.getElementById('addProductModal').classList.remove('active');
-    document.body.style.overflow = 'auto';
+    document.getElementById('addProductModal').classList.add('hidden');
+    document.getElementById('addProductModal').classList.remove('flex');
 }
 
 function openEditModal(id, name, description, category, stock, price, imageUrl, availability) {
@@ -280,96 +274,56 @@ function openEditModal(id, name, description, category, stock, price, imageUrl, 
     document.getElementById('edit_price').value = price;
     document.getElementById('edit_availability').checked = availability === 'True' || availability === true;
     
-    // Show current image if exists
     const currentImageDiv = document.getElementById('editCurrentImage');
     if (imageUrl) {
-        currentImageDiv.innerHTML = `<p style="margin-bottom: 8px; color: #666; font-size: 12px;">Current Image:</p><img src="${imageUrl}" alt="Current product image" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
+        currentImageDiv.innerHTML = `<p class="text-xs text-gray-500 mb-1">Current Image:</p><img src="${imageUrl}" alt="Current" class="w-24 h-24 object-cover rounded-lg border">`;
     } else {
-        currentImageDiv.innerHTML = '<p style="color: #999; font-size: 12px;">No image uploaded</p>';
+        currentImageDiv.innerHTML = '<p class="text-xs text-gray-400">No image uploaded</p>';
     }
     
-    // Clear new image preview
     document.getElementById('editImagePreview').innerHTML = '';
     document.getElementById('editImageInput').value = '';
+    document.getElementById('editProductForm').action = `/admin-dashboard/inventory/${id}/edit/`;
     
-    const form = document.getElementById('editProductForm');
-    form.action = `/admin-dashboard/inventory/${id}/edit/`;
-    
-    document.getElementById('editProductModal').classList.add('active');
-    document.body.style.overflow = 'hidden';
+    document.getElementById('editProductModal').classList.remove('hidden');
+    document.getElementById('editProductModal').classList.add('flex');
 }
 
-// Event delegation for edit buttons
+function closeEditProductModal() {
+    document.getElementById('editProductModal').classList.add('hidden');
+    document.getElementById('editProductModal').classList.remove('flex');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.edit-btn').forEach(button => {
         button.addEventListener('click', function() {
-            const id = this.dataset.id;
-            const name = this.dataset.name;
-            const description = this.dataset.description;
-            const category = this.dataset.category;
-            const stock = this.dataset.stock;
-            const price = this.dataset.price;
-            const image = this.dataset.image;
-            const availability = this.dataset.availability;
-            
-            openEditModal(id, name, description, category, stock, price, image, availability);
+            openEditModal(this.dataset.id, this.dataset.name, this.dataset.description, this.dataset.category, this.dataset.stock, this.dataset.price, this.dataset.image, this.dataset.availability);
         });
     });
     
-    // Image preview for add form
     document.getElementById('addImageInput')?.addEventListener('change', function(e) {
         const file = e.target.files[0];
-        const preview = document.getElementById('addImagePreview');
         if (file) {
             const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.innerHTML = `<p style="margin: 8px 0; color: #666; font-size: 12px;">Preview:</p><img src="${e.target.result}" alt="Preview" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
-            };
+            reader.onload = e => document.getElementById('addImagePreview').innerHTML = `<img src="${e.target.result}" class="w-24 h-24 object-cover rounded-lg border mt-2">`;
             reader.readAsDataURL(file);
-        } else {
-            preview.innerHTML = '';
         }
     });
     
-    // Image preview for edit form
     document.getElementById('editImageInput')?.addEventListener('change', function(e) {
         const file = e.target.files[0];
-        const preview = document.getElementById('editImagePreview');
         if (file) {
             const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.innerHTML = `<p style="margin: 8px 0; color: #666; font-size: 12px;">New Image Preview:</p><img src="${e.target.result}" alt="Preview" style="max-width: 150px; max-height: 150px; border-radius: 8px; border: 1px solid #ddd;">`;
-            };
+            reader.onload = e => document.getElementById('editImagePreview').innerHTML = `<p class="text-xs text-gray-500 mb-1">New Image:</p><img src="${e.target.result}" class="w-24 h-24 object-cover rounded-lg border">`;
             reader.readAsDataURL(file);
-        } else {
-            preview.innerHTML = '';
         }
     });
 });
 
-function closeEditProductModal() {
-    document.getElementById('editProductModal').classList.remove('active');
-    document.body.style.overflow = 'auto';
-}
-
-// Close modals when clicking outside
-document.getElementById('addProductModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeAddProductModal();
-    }
-});
-
-document.getElementById('editProductModal')?.addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeEditProductModal();
-    }
-});
-
-// Search functionality
-document.getElementById('inventorySearch')?.addEventListener('keyup', function(e) {
-    if (e.key === 'Enter') {
-        this.form.submit();
-    }
+['addProductModal', 'editProductModal'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', function(e) {
+        if (e.target === this) id === 'addProductModal' ? closeAddProductModal() : closeEditProductModal();
+    });
 });
 </script>
 {% endblock %}

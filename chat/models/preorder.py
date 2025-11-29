@@ -1,0 +1,106 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
+from .inventory import InventoryProduct
+
+
+class PreOrder(models.Model):
+    """Model for pre-orders from the product page"""
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('confirmed', 'Confirmed'),
+        ('processing', 'On-Process'),
+        ('completed', 'Finished'),
+        ('for_pickup', 'For Pickup'),
+        ('cancelled', 'Cancelled'),
+    ]
+    
+    PAYMENT_METHOD_CHOICES = [
+        ('cash', 'Cash'),
+        ('gcash', 'GCash'),
+        ('bank_transfer', 'Bank Transfer'),
+        ('other', 'Other'),
+    ]
+
+    orderid = models.AutoField(primary_key=True)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='preorders')
+    product = models.ForeignKey(InventoryProduct, on_delete=models.CASCADE, related_name='preorders')
+
+    # Customer details (auto-filled from user profile)
+    full_name = models.CharField(max_length=200)
+    email = models.EmailField()
+    phone = models.CharField(max_length=50)
+
+    # Order details
+    quantity = models.PositiveIntegerField(default=1)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2)
+    total_price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    # Product specifications (sizes, colors, materials)
+    variations = models.TextField(blank=True, null=True, help_text="Size, color, materials, or other variations")
+    
+    # Design file / artwork upload
+    design_file = models.FileField(upload_to='preorder_designs/', blank=True, null=True, help_text="Design file or artwork")
+    logo_file = models.ImageField(upload_to='preorder_logos/', blank=True, null=True)
+    
+    # Due date and delivery
+    due_date = models.DateField(blank=True, null=True, help_text="Expected completion date")
+    delivery_date = models.DateField(blank=True, null=True)
+    
+    # Notes
+    notes = models.TextField(blank=True, null=True)
+
+    # Payment tracking
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Amount already paid")
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, blank=True, null=True)
+    payment_date = models.DateTimeField(blank=True, null=True, help_text="Date and time of last payment")
+    payment_proof = models.ImageField(upload_to='payment_proofs/', blank=True, null=True, help_text="Screenshot or photo of payment receipt")
+    
+    @property
+    def remaining_balance(self):
+        """Calculate remaining balance"""
+        return max(0, self.total_price - self.amount_paid)
+    
+    @property
+    def is_fully_paid(self):
+        """Check if order is fully paid"""
+        return self.amount_paid >= self.total_price
+
+    # Status and timestamps
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    # Admin notification
+    admin_notified = models.BooleanField(default=False)
+    admin_notes = models.TextField(blank=True, null=True)
+    
+    # Link to booking when completed
+    booking = models.ForeignKey(
+        'Booking',
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='preorders'
+    )
+    
+    # Source tracking
+    SOURCE_CHOICES = [
+        ('user', 'Customer'),
+        ('admin', 'Admin'),
+    ]
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default='user')
+
+    class Meta:
+        db_table = 'preorder'
+        managed = True
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"PreOrder #{self.orderid} - {self.product.prod_name}"
+
+    def save(self, *args, **kwargs):
+        # Auto-calculate total price
+        if self.unit_price and self.quantity:
+            self.total_price = self.unit_price * self.quantity
+        super().save(*args, **kwargs)

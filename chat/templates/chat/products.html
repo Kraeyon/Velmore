@@ -25,8 +25,8 @@
                     <a href="{% url 'chat:product_detail' product.productid %}" class="no-underline group">
                         <div class="bg-white rounded-2xl overflow-hidden transition-all duration-300 shadow-md hover:-translate-y-2 hover:shadow-xl">
                             <div class="overflow-hidden h-48 bg-gray-100 flex items-center justify-center">
-                                {% if product.image %}
-                                    <img src="{{ product.image.url }}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
+                                {% if product.image_url %}
+                                    <img src="{{ product.image_url }}" alt="{{ product.prod_name }}" class="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105">
                                 {% else %}
                                     <div class="text-6xl text-gray-300">📦</div>
                                 {% endif %}
@@ -57,6 +57,13 @@
                     <p class="text-gray-600">Please check back later or <a href="{% url 'chat:contact' %}" class="text-velmore-gold hover:underline">contact us</a> for inquiries.</p>
                 </div>
             {% endif %}
+            
+            <!-- Custom Request Notice -->
+            <div class="mt-12 text-center bg-amber-50 border border-amber-200 rounded-xl p-6">
+                <p class="text-gray-700">
+                    🔍 Can't find what you're looking for? Use the <a href="{% url 'chat:contact' %}" class="text-velmore-gold font-semibold hover:underline">Contact</a> form to request custom items or services not currently available.
+                </p>
+            </div>
         </div>
     </section>
 {% endblock %}

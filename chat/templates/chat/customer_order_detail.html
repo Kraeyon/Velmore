@@ -375,23 +375,21 @@
             <div class="card">
                 <h2>Actions</h2>
                 <div class="action-buttons">
-                    <a href="{% url 'chat:contact' %}" class="btn btn-primary">
+                    <a href="{% url 'chat:view_booking_receipt' booking.bookingid %}" class="btn btn-primary">
+                        🧾 View Receipt
+                    </a>
+                    
+                    <a href="{% url 'chat:contact' %}" class="btn btn-secondary">
                         📞 Contact Support
                     </a>
                     
                     {% if booking.status == 'Pending' %}
                     <form method="post" onsubmit="return confirm('Are you sure you want to cancel this order?');">
                         {% csrf_token %}
-                        <button type="submit" name="cancel_order" class="btn btn-danger">
+                        <button type="submit" name="cancel_order" class="btn btn-danger" style="width: 100%;">
                             ❌ Cancel Order
                         </button>
                     </form>
-                    {% endif %}
-                    
-                    {% if booking.status == 'Completed' %}
-                    <button class="btn btn-secondary" onclick="window.print()">
-                        🖨️ Print Receipt
-                    </button>
                     {% endif %}
                 </div>
             </div>

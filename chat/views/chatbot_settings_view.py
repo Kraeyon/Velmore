@@ -11,11 +11,27 @@ def chatbot_settings_view(request):
     
     if request.method == 'POST':
         try:
-            # Update pricing
+            # Update pricing - Apparel & DTF
             settings.sublimation_price = request.POST.get('sublimation_price')
+            settings.dtf_a4_price = request.POST.get('dtf_a4_price', 50.00)
+            settings.dtf_a3_price = request.POST.get('dtf_a3_price', 80.00)
+            
+            # Update pricing - Tarpaulin
             settings.tarpaulin_price = request.POST.get('tarpaulin_price')
+            
+            # Update pricing - Stickers & Vinyl
+            settings.sticker_price = request.POST.get('sticker_price', 50.00)
+            settings.vinyl_price = request.POST.get('vinyl_price', 100.00)
+            
+            # Update pricing - Promotional Items
             settings.lanyard_price = request.POST.get('lanyard_price')
             settings.mug_price = request.POST.get('mug_price')
+            settings.tumbler_price = request.POST.get('tumbler_price', 350.00)
+            settings.keychain_price = request.POST.get('keychain_price', 30.00)
+            
+            # Update pricing - ID & Services
+            settings.id_printing_price = request.POST.get('id_printing_price', 50.00)
+            settings.lamination_price = request.POST.get('lamination_price', 20.00)
             
             # Update contact info
             settings.contact_phone = request.POST.get('contact_phone')
@@ -24,6 +40,9 @@ def chatbot_settings_view(request):
             # Update custom responses
             settings.greeting_message = request.POST.get('greeting_message')
             settings.default_message = request.POST.get('default_message')
+            settings.quotation_message = request.POST.get('quotation_message')
+            settings.order_status_message = request.POST.get('order_status_message')
+            settings.payment_terms_message = request.POST.get('payment_terms_message')
             
             # Update business information
             settings.business_hours = request.POST.get('business_hours')

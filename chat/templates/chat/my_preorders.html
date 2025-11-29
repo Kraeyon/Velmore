@@ -1,0 +1,252 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}My Orders - Velmore Arts{% endblock %}
+
+{% block nav_orders %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .orders-hero {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .orders-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 60%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(245, 184, 0, 0.1));
+        transform: rotate(15deg);
+    }
+    .order-card {
+        background: white;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+    .order-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .status-pill {
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .status-pending { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
+    .status-confirmed { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; }
+    .status-processing { background: linear-gradient(135deg, #e9d5ff, #d8b4fe); color: #6b21a8; }
+    .status-for_pickup { background: linear-gradient(135deg, #cffafe, #a5f3fc); color: #0e7490; }
+    .status-completed { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
+    .status-cancelled { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; }
+    .tab-btn {
+        padding: 12px 24px;
+        border: none;
+        background: transparent;
+        color: #6b7280;
+        font-weight: 600;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    .tab-btn:hover { color: #1a1a1a; }
+    .tab-btn.active {
+        color: #F5B800;
+        border-bottom-color: #F5B800;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        font-size: 48px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="orders-hero py-16">
+        <div class="max-w-7xl mx-auto px-5 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <h1 class="text-4xl font-bold text-white mb-2">My Orders</h1>
+                    <p class="text-gray-400">Track and manage all your orders in one place</p>
+                </div>
+                <a href="{% url 'chat:products' %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-3 px-6 rounded-xl font-bold transition-all hover:bg-yellow-400 hover:shadow-lg">
+                    <span>🛍️</span> Continue Shopping
+                </a>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-10">
+                <div class="bg-white/10 backdrop-blur rounded-xl p-5">
+                    <p class="text-gray-400 text-sm">Total Orders</p>
+                    <p class="text-3xl font-bold text-white">{{ preorders|length }}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-xl p-5">
+                    <p class="text-gray-400 text-sm">Pending</p>
+                    <p class="text-3xl font-bold text-yellow-400">{{ pending_count|default:0 }}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-xl p-5">
+                    <p class="text-gray-400 text-sm">Processing</p>
+                    <p class="text-3xl font-bold text-purple-400">{{ processing_count|default:0 }}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-xl p-5">
+                    <p class="text-gray-400 text-sm">Completed</p>
+                    <p class="text-3xl font-bold text-green-400">{{ completed_count|default:0 }}</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-xl p-5">
+                    <p class="text-gray-400 text-sm">Cancelled</p>
+                    <p class="text-3xl font-bold text-red-400">{{ cancelled_count|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Orders List -->
+    <section class="py-12 bg-gray-50 min-h-[50vh]">
+        <div class="max-w-7xl mx-auto px-5">
+            {% if preorders %}
+                <!-- Filter Tabs -->
+                <div class="flex gap-2 mb-8 border-b border-gray-200 overflow-x-auto">
+                    <button class="tab-btn active" onclick="filterOrders('all')">All Orders</button>
+                    <button class="tab-btn" onclick="filterOrders('pending')">Pending</button>
+                    <button class="tab-btn" onclick="filterOrders('confirmed')">Confirmed</button>
+                    <button class="tab-btn" onclick="filterOrders('processing')">On-Process</button>
+                    <button class="tab-btn" onclick="filterOrders('for_pickup')">For Pickup</button>
+                    <button class="tab-btn" onclick="filterOrders('completed')">Finished</button>
+                    <button class="tab-btn" onclick="filterOrders('cancelled')">Cancelled</button>
+                </div>
+
+                <div class="grid gap-6" id="ordersContainer">
+                    {% for order in preorders %}
+                    <div class="order-card" data-status="{{ order.status }}">
+                        <div class="flex flex-col lg:flex-row">
+                            <!-- Product Image -->
+                            <div class="lg:w-48 h-48 lg:h-auto bg-gray-100 flex-shrink-0">
+                                {% if order.product.image_url %}
+                                    <img src="{{ order.product.image_url }}" alt="{{ order.product.prod_name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center text-6xl text-gray-300">📦</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Order Details -->
+                            <div class="flex-1 p-6">
+                                <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500 mb-1">Order #{{ order.orderid }} • {{ order.created_at|date:"M d, Y" }}</p>
+                                        <h3 class="text-xl font-bold text-velmore-dark">{{ order.product.prod_name }}</h3>
+                                        <p class="text-sm text-gray-500 mt-1">{{ order.product.prod_type|default:"General" }}</p>
+                                    </div>
+                                    <span class="status-pill status-{{ order.status }}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4 border-t border-gray-100">
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Quantity</p>
+                                        <p class="font-bold text-velmore-dark">{{ order.quantity }} pcs</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Unit Price</p>
+                                        <p class="font-bold text-velmore-dark">₱{{ order.unit_price|floatformat:2 }}</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Total</p>
+                                        <p class="font-bold text-velmore-gold text-lg">₱{{ order.total_price|floatformat:2 }}</p>
+                                    </div>
+                                    {% if order.delivery_date %}
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Delivery Date</p>
+                                        <p class="font-bold text-velmore-dark">{{ order.delivery_date|date:"M d, Y" }}</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if order.variations or order.notes %}
+                                <div class="pt-4 border-t border-gray-100">
+                                    {% if order.variations %}
+                                    <p class="text-sm"><span class="text-gray-500">Variations:</span> {{ order.variations }}</p>
+                                    {% endif %}
+                                    {% if order.notes %}
+                                    <p class="text-sm mt-1"><span class="text-gray-500">Notes:</span> {{ order.notes }}</p>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                                
+                                {% if order.status == 'completed' and order.booking %}
+                                <div class="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+                                    <p class="text-sm text-green-800">
+                                        ✅ This order has been completed and recorded as <strong>Order #{{ order.booking.bookingid }}</strong>
+                                    </p>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Action Buttons -->
+                                <div class="mt-4 pt-4 border-t border-gray-100 flex gap-3">
+                                    <a href="{% url 'chat:view_receipt' order.orderid %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-yellow-400">
+                                        🧾 View Receipt
+                                    </a>
+                                    {% if order.status == 'cancelled' %}
+                                    <span class="inline-flex items-center gap-2 text-red-600 text-sm">
+                                        ❌ Order Cancelled
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🛒</div>
+                    <h3 class="text-2xl font-bold text-velmore-dark mb-3">No orders yet</h3>
+                    <p class="text-gray-600 mb-8 max-w-md mx-auto">You haven't placed any orders yet. Browse our products and place your first order!</p>
+                    <a href="{% url 'chat:products' %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-4 px-8 rounded-xl font-bold text-lg transition-all hover:bg-yellow-400 hover:shadow-lg">
+                        <span>🛍️</span> Browse Products
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterOrders(status) {
+    const cards = document.querySelectorAll('.order-card');
+    const tabs = document.querySelectorAll('.tab-btn');
+    
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    cards.forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

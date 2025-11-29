@@ -57,9 +57,16 @@ if not exist .env (
     copy .env.example .env >nul
     echo + .env file created
     echo.
-    echo IMPORTANT: Edit .env and set your PostgreSQL password!
-    echo   Open .env in notepad and change:
-    echo   DB_PASSWORD=your_actual_password
+    echo IMPORTANT: Configure your database in .env
+    echo.
+    echo Option A - Neon Cloud Database (Recommended):
+    echo   1. Go to https://console.neon.tech
+    echo   2. Create a project or use existing
+    echo   3. Copy the connection string
+    echo   4. Set DATABASE_URL in .env
+    echo.
+    echo Option B - Local PostgreSQL:
+    echo   Set DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
     echo.
     notepad .env
     echo.
@@ -68,35 +75,48 @@ if not exist .env (
     echo.
 )
 
-REM Step 5: Database setup instructions
-echo Step 5: PostgreSQL Database Setup
+REM Step 5: Database setup choice
+echo Step 5: Database Setup
 echo ========================================
 echo.
-echo Please complete these steps in pgAdmin:
+echo Choose your database setup:
+echo   1. Neon Cloud Database (DATABASE_URL in .env)
+echo   2. Local PostgreSQL (need to import SQL)
 echo.
-echo 1. Open pgAdmin
-echo 2. Right-click 'postgres' database -^> Query Tool
-echo 3. Click 'Open File' button
-echo 4. Select: Velmore_APPDEV.sql
-echo 5. Click 'Execute' (F5)
-echo 6. Wait for "Query returned successfully"
-echo.
-set /p ready="Press Enter when you've imported the SQL file..."
+set /p dbchoice="Enter 1 or 2: "
 echo.
 
-REM Step 6: Test database connection
-echo Step 6: Testing database connection...
-venv\Scripts\python.exe test_postgresql.py
-if errorlevel 1 (
+if "%dbchoice%"=="2" (
+    echo Local PostgreSQL Setup:
     echo.
-    echo WARNING: Database connection failed!
-    echo Please check:
-    echo   1. PostgreSQL is running
-    echo   2. Password in .env is correct
-    echo   3. SQL file was imported
+    echo Please complete these steps in pgAdmin:
+    echo 1. Open pgAdmin
+    echo 2. Right-click 'postgres' database -^> Query Tool
+    echo 3. Click 'Open File' button
+    echo 4. Select: Velmore_APPDEV.sql
+    echo 5. Click 'Execute' (F5)
+    echo 6. Wait for "Query returned successfully"
     echo.
-    pause
-    exit /b 1
+    set /p ready="Press Enter when you've imported the SQL file..."
+    echo.
+    
+    REM Test local database connection
+    echo Testing database connection...
+    venv\Scripts\python.exe test_postgresql.py
+    if errorlevel 1 (
+        echo.
+        echo WARNING: Database connection failed!
+        echo Please check:
+        echo   1. PostgreSQL is running
+        echo   2. Password in .env is correct
+        echo   3. SQL file was imported
+        echo.
+        pause
+        exit /b 1
+    )
+) else (
+    echo Neon Cloud Database selected.
+    echo Make sure DATABASE_URL is set in your .env file.
 )
 echo.
 

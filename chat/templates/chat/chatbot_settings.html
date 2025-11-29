@@ -175,10 +175,10 @@
     <form method="POST">
         {% csrf_token %}
         
-        <!-- Pricing Section -->
+        <!-- Pricing Section - Apparel & DTF -->
         <div class="settings-section">
-            <h2>💰 Pricing Information</h2>
-            <p class="description">Set starting prices for products shown in chatbot responses</p>
+            <h2>👕 Apparel & DTF Printing Prices</h2>
+            <p class="description">Set prices for apparel and DTF printing services</p>
             
             <div class="form-row">
                 <div class="form-group">
@@ -188,9 +188,79 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="tarpaulin_price">Tarpaulin Price (₱)</label>
+                    <label for="dtf_a4_price">DTF A4 Price (₱)</label>
+                    <input type="number" step="0.01" id="dtf_a4_price" name="dtf_a4_price" value="{{ settings.dtf_a4_price|default:'50.00' }}" required>
+                    <small>DTF printing A4 size</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dtf_a3_price">DTF A3 Price (₱)</label>
+                    <input type="number" step="0.01" id="dtf_a3_price" name="dtf_a3_price" value="{{ settings.dtf_a3_price|default:'80.00' }}" required>
+                    <small>DTF printing A3 size</small>
+                </div>
+                
+                <div class="form-group">
+                    <!-- Empty for alignment -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing Section - Tarpaulin & Banners -->
+        <div class="settings-section">
+            <h2>🎨 Tarpaulin & Banners Prices</h2>
+            <p class="description">Set prices for tarpaulin and banner printing</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tarpaulin_price">Tarpaulin Price (₱ per sq.ft)</label>
                     <input type="number" step="0.01" id="tarpaulin_price" name="tarpaulin_price" value="{{ settings.tarpaulin_price }}" required>
-                    <small>Starting price for tarpaulin printing</small>
+                    <small>Price per square foot for tarpaulin</small>
+                </div>
+                
+                <div class="form-group">
+                    <!-- Empty for alignment -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing Section - Stickers & Vinyl -->
+        <div class="settings-section">
+            <h2>🏷️ Stickers & Vinyl Prices</h2>
+            <p class="description">Set prices for stickers and vinyl printing</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="sticker_price">Sticker Price (₱)</label>
+                    <input type="number" step="0.01" id="sticker_price" name="sticker_price" value="{{ settings.sticker_price|default:'50.00' }}" required>
+                    <small>Starting price for stickers</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="vinyl_price">Vinyl/Decal Price (₱)</label>
+                    <input type="number" step="0.01" id="vinyl_price" name="vinyl_price" value="{{ settings.vinyl_price|default:'100.00' }}" required>
+                    <small>Starting price for vinyl decals</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing Section - Promotional Items -->
+        <div class="settings-section">
+            <h2>🎁 Promotional Items Prices</h2>
+            <p class="description">Set prices for mugs, lanyards, and other promotional items</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mug_price">Mug Price (₱)</label>
+                    <input type="number" step="0.01" id="mug_price" name="mug_price" value="{{ settings.mug_price }}" required>
+                    <small>Starting price for mug printing</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tumbler_price">Tumbler Price (₱)</label>
+                    <input type="number" step="0.01" id="tumbler_price" name="tumbler_price" value="{{ settings.tumbler_price|default:'350.00' }}" required>
+                    <small>Starting price for tumbler printing</small>
                 </div>
             </div>
             
@@ -202,9 +272,29 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="mug_price">Mug Price (₱)</label>
-                    <input type="number" step="0.01" id="mug_price" name="mug_price" value="{{ settings.mug_price }}" required>
-                    <small>Starting price for mug printing</small>
+                    <label for="keychain_price">Keychain Price (₱)</label>
+                    <input type="number" step="0.01" id="keychain_price" name="keychain_price" value="{{ settings.keychain_price|default:'30.00' }}" required>
+                    <small>Starting price for keychains</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pricing Section - ID & Services -->
+        <div class="settings-section">
+            <h2>🪪 ID Printing & Services</h2>
+            <p class="description">Set prices for ID printing and finishing services</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_printing_price">ID Printing Price (₱)</label>
+                    <input type="number" step="0.01" id="id_printing_price" name="id_printing_price" value="{{ settings.id_printing_price|default:'50.00' }}" required>
+                    <small>Starting price for ID printing</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lamination_price">Lamination Price (₱)</label>
+                    <input type="number" step="0.01" id="lamination_price" name="lamination_price" value="{{ settings.lamination_price|default:'20.00' }}" required>
+                    <small>Price per piece for lamination</small>
                 </div>
             </div>
         </div>
@@ -244,6 +334,24 @@
                 <label for="default_message">Default Message</label>
                 <textarea id="default_message" name="default_message" rows="6" required>{{ settings.default_message }}</textarea>
                 <small>Response when chatbot doesn't understand the question. Use {contact_phone} to insert phone number.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="quotation_message">Quotation/Pricing Inquiry Response</label>
+                <textarea id="quotation_message" name="quotation_message" rows="8" required>{{ settings.quotation_message }}</textarea>
+                <small>Response when customer asks about quotations, estimates, or pricing process. Use {contact_phone} to insert phone number.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="order_status_message">Order Status/Tracking Response</label>
+                <textarea id="order_status_message" name="order_status_message" rows="8" required>{{ settings.order_status_message }}</textarea>
+                <small>Response when customer asks about order status, tracking, or progress. Use {contact_phone} to insert phone number.</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="payment_terms_message">Payment Terms Response</label>
+                <textarea id="payment_terms_message" name="payment_terms_message" rows="8" required>{{ settings.payment_terms_message }}</textarea>
+                <small>Response when customer asks about payment methods and terms. Use {contact_phone} to insert phone number.</small>
             </div>
         </div>
         

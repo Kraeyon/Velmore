@@ -14,7 +14,7 @@ class Customer(models.Model):
     
     class Meta:
         db_table = 'customer'
-        managed = False
+        managed = True
     
     def __str__(self):
         if self.firstname:

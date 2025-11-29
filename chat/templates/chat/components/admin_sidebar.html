@@ -1,37 +1,53 @@
 {% load static %}
-<aside class="admin-sidebar">
-    <div class="sidebar-logo">
-        <div class="logo-icon">
-            <img src="{% static 'images/logo.png' %}" alt="Velmore Arts Logo">
-        </div>
-        <div class="logo-text">
-            <div class="logo-line-1">VELMORE ARTS</div>
-            <div class="logo-line-2">& PRINTING SERVICES</div>
+<aside id="adminSidebar" class="admin-sidebar fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-velmore-gold to-yellow-500 z-50 flex flex-col -translate-x-full lg:translate-x-0">
+    <!-- Logo Section -->
+    <div class="p-6 border-b border-black/10">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-velmore-dark rounded-full flex items-center justify-center shadow-lg overflow-hidden">
+                    <img src="{% static 'images/logo.png' %}" alt="Velmore Arts Logo" class="w-full h-full object-cover">
+                </div>
+                <div class="text-velmore-dark">
+                    <div class="font-extrabold text-sm leading-tight">VELMORE ARTS</div>
+                    <div class="text-xs font-semibold opacity-80">& PRINTING SERVICES</div>
+                </div>
+            </div>
+            <!-- Back Arrow Button (Mobile Only) -->
+            <button onclick="toggleAdminSidebar()" class="lg:hidden w-9 h-9 flex items-center justify-center rounded-full bg-velmore-dark/10 hover:bg-velmore-dark hover:text-velmore-gold transition-all text-velmore-dark">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
         </div>
     </div>
     
-    <nav class="sidebar-menu">
-        <a href="{% url 'chat:admin_dashboard' %}" class="menu-item" data-page="dashboard">
+    <!-- Navigation Menu -->
+    <nav class="sidebar-menu flex-1 p-4 overflow-y-auto">
+        <a href="{% url 'chat:admin_dashboard' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="dashboard">
             Dashboard
         </a>
-        <a href="{% url 'chat:admin_orders' %}" class="menu-item" data-page="orders">
-            Orders
+        <a href="{% url 'chat:admin_orders' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="orders">
+            Order Management
         </a>
-        <a href="{% url 'chat:admin_inventory' %}" class="menu-item" data-page="inventory">
+        <a href="{% url 'chat:admin_preorders' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="preorders">
+            Pre-Orders
+        </a>
+        <a href="{% url 'chat:admin_inventory' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="inventory">
             Inventory
         </a>
-        <a href="{% url 'chat:admin_chat' %}" class="menu-item" data-page="chat">
+        <a href="{% url 'chat:admin_chat' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="chat">
             Chat
         </a>
-        <a href="{% url 'chat:admin_history' %}" class="menu-item" data-page="history">
+        <a href="{% url 'chat:admin_history' %}" class="menu-item flex items-center gap-3 px-4 py-3 rounded-xl text-velmore-dark font-semibold mb-2 hover:bg-black/10 transition-all" data-page="history">
             History
         </a>
     </nav>
     
-    <div class="sidebar-footer">
-        <form method="post" action="{% url 'chat:logout' %}" style="width: 100%;">
+    <!-- Footer / Logout -->
+    <div class="p-4 border-t border-black/10">
+        <form method="post" action="{% url 'chat:logout' %}">
             {% csrf_token %}
-            <button type="submit" class="logout-btn">
+            <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-velmore-dark/20 text-velmore-dark font-semibold hover:bg-black/10 hover:border-velmore-dark transition-all">
                 Logout
             </button>
         </form>

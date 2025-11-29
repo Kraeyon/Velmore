@@ -187,7 +187,6 @@
         <div class="info-section">
             <h4>Contact Information</h4>
             <div class="info-item">
-                <span class="info-icon">📧</span>
                 <span id="infoEmail">
                     {% if conversations %}
                         {{ conversations.0.user.email|default:"No email" }}
@@ -197,7 +196,6 @@
                 </span>
             </div>
             <div class="info-item">
-                <span class="info-icon">👤</span>
                 <span id="infoUsername">
                     {% if conversations %}
                         @{{ conversations.0.user.username }}
@@ -211,7 +209,6 @@
         <div class="info-section">
             <h4>Chat Statistics</h4>
             <div class="info-item">
-                <span class="info-icon">💬</span>
                 <span id="infoMessageCount">Loading...</span>
             </div>
         </div>
@@ -219,10 +216,10 @@
         <div class="info-section">
             <h4>Quick Actions</h4>
             <button onclick="showPriceModal()" class="quick-action-btn">
-                💰 Set Price Quote
+                Set Price Quote
             </button>
             <button class="quick-action-btn settings-btn" data-url="{% url 'chat:chatbot_settings' %}" onclick="window.open(this.dataset.url, '_blank')">
-                ⚙️ Chatbot Settings
+                Chatbot Settings
             </button>
         </div>
         
@@ -334,12 +331,23 @@ function displayMessages(messages) {
         const messageClass = msg.is_admin ? 'sent' : 'received';
         const avatarHTML = msg.is_admin ? '' : `<div class="message-avatar">${msg.user_initials}</div>`;
         
+        // Build attachment HTML if present
+        let attachmentHtml = '';
+        if (msg.attachment_url) {
+            if (msg.is_image) {
+                attachmentHtml = `<img src="${msg.attachment_url}" alt="Attachment" style="max-width: 200px; border-radius: 8px; margin-top: 8px; cursor: pointer;" onclick="window.open('${msg.attachment_url}', '_blank')">`;
+            } else {
+                attachmentHtml = `<a href="${msg.attachment_url}" target="_blank" style="display: block; margin-top: 8px; color: #F5B800;">📎 View Attachment</a>`;
+            }
+        }
+        
         container.innerHTML += `
             <div class="message ${messageClass}">
                 ${avatarHTML}
                 <div class="message-content">
                     <div class="message-bubble">
-                        <p>${escapeHtml(msg.content)}</p>
+                        ${msg.content ? `<p>${escapeHtml(msg.content)}</p>` : ''}
+                        ${attachmentHtml}
                     </div>
                     <span class="message-time">${msg.timestamp}</span>
                 </div>
@@ -373,6 +381,12 @@ async function sendMessage() {
     const input = document.getElementById('messageInput');
     const message = input.value.trim();
     const recipientId = input.dataset.recipientId;
+    
+    // Check if there's a file to send
+    if (selectedFile) {
+        await sendMessageWithFile();
+        return;
+    }
     
     if (!message || !recipientId) return;
     
@@ -411,6 +425,62 @@ async function sendMessage() {
     } catch (error) {
         console.error('Error sending message:', error);
         alert('Failed to send message. Please try again.');
+    }
+}
+
+// Send message with file attachment
+async function sendMessageWithFile() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    const recipientId = input.dataset.recipientId;
+    
+    if (!selectedFile || !recipientId) return;
+    
+    const formData = new FormData();
+    formData.append('content', message);
+    formData.append('recipient_id', recipientId);
+    formData.append('attachment', selectedFile);
+    
+    try {
+        const response = await fetch('/api/chat/send-file/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            const container = document.getElementById('chatMessages');
+            let attachmentHtml = '';
+            
+            if (data.message.is_image) {
+                attachmentHtml = `<img src="${data.message.attachment_url}" alt="Attachment" style="max-width: 200px; border-radius: 8px; margin-top: 8px;">`;
+            } else if (data.message.attachment_url) {
+                attachmentHtml = `<a href="${data.message.attachment_url}" target="_blank" style="display: block; margin-top: 8px; color: #F5B800;">📎 View Attachment</a>`;
+            }
+            
+            container.innerHTML += `
+                <div class="message sent">
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            ${message ? `<p>${escapeHtml(message)}</p>` : ''}
+                            ${attachmentHtml}
+                        </div>
+                        <span class="message-time">${data.message.timestamp}</span>
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            clearFile();
+            container.scrollTop = container.scrollHeight;
+        }
+    } catch (error) {
+        console.error('Error sending file:', error);
+        alert('Failed to send file. Please try again.');
     }
 }
 
@@ -459,7 +529,7 @@ document.getElementById('chatSearch')?.addEventListener('input', function(e) {
     });
 });
 
-// Auto-refresh conversations every 10 seconds
+// Auto-refresh conversations every 3 seconds for real-time chat
 setInterval(async function() {
     if (currentUserId) {
         try {
@@ -472,7 +542,7 @@ setInterval(async function() {
             console.error('Error refreshing messages:', error);
         }
     }
-}, 10000);
+}, 3000);
 
 // Emoji Picker Functions
 function toggleEmojiPicker() {

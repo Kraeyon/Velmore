@@ -18,7 +18,7 @@ class AdminStaff(models.Model):
     
     class Meta:
         db_table = 'adminstaff'
-        managed = False
+        managed = True
     
     def __str__(self):
         if self.firstname:
@@ -50,7 +50,7 @@ class Booking(models.Model):
     
     class Meta:
         db_table = 'booking'
-        managed = False
+        managed = True
         ordering = ['-bookingdate']
     
     def __str__(self):
@@ -74,7 +74,7 @@ class SystemLog(models.Model):
     
     class Meta:
         db_table = 'systemlog'
-        managed = False
+        managed = True
         ordering = ['-timestamp']
     
     def __str__(self):

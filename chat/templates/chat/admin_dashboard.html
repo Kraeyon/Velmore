@@ -8,276 +8,200 @@
     .menu-item[data-page="dashboard"] {
         background: #1a1a1a;
         color: #F5B800;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-    
-    .status-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    
-    .status-pending {
-        background: #fff3cd;
-        color: #856404;
-    }
-    
-    .status-completed {
-        background: #d4edda;
-        color: #155724;
-    }
-    
-    .status-cancelled {
-        background: #f8d7da;
-        color: #721c24;
-    }
-    
-    .activity-time {
-        font-size: 11px;
-        color: #999;
-        margin-left: 8px;
-    }
-    
-    .activity-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 12px;
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="dashboard-content">
-    {% include 'chat/components/admin_header.html' with page_title="Dashboard" %}
-    
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-number">{{ total_orders_today }}</div>
-            <div class="stat-label">Total Orders Today</div>
-        </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ pending_orders }}</div>
-            <div class="stat-label">Pending Orders</div>
-        </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ completed_orders }}</div>
-            <div class="stat-label">Completed Orders</div>
-        </div>
-        
-        <div class="stat-card">
-            <div class="stat-number">{{ total_sales }}</div>
-            <div class="stat-label">Total Sales</div>
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Dashboard</h1>
+            <p class="text-gray-500 text-sm mt-1">Welcome back! Here's what's happening today.</p>
         </div>
     </div>
     
-    <div class="content-grid">
-        <div class="card recent-orders">
-            <h2>Recent Orders</h2>
-            <table class="orders-table">
-                <thead>
-                    <tr>
-                        <th>Order ID</th>
-                        <th>Client name</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if recent_orders %}
-                        {% for order in recent_orders %}
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-8">
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ total_orders_today }}</div>
+            <div class="text-sm text-gray-300">Orders Today</div>
+        </div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ pending_orders }}</div>
+            <div class="text-sm text-gray-300">Pending Orders</div>
+        </div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ completed_orders }}</div>
+            <div class="text-sm text-gray-300">Completed</div>
+        </div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ total_sales }}</div>
+            <div class="text-sm text-gray-300">Total Sales</div>
+        </div>
+    </div>
+    
+    <!-- Content Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-8">
+        <!-- Recent Pre-Orders -->
+        <div class="xl:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-5 md:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <h2 class="text-lg font-bold text-gray-900">Recent Pre-Orders</h2>
+                {% if pending_preorders > 0 %}
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-velmore-gold text-velmore-dark w-fit">
+                    {{ pending_preorders }} Pending
+                </span>
+                {% endif %}
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
                         <tr>
-                            <td>#{{ order.bookingid }}</td>
-                            <td>{{ order.customer_name }}</td>
-                            <td>
-                                <span class="status-badge status-{{ order.status|lower }}">
-                                    {{ order.status }}
-                                </span>
-                            </td>
-                            <td>{{ order.bookingdate|date:"m-d-Y" }}</td>
-                            <td>₱{{ order.price|floatformat:2 }}</td>
+                            <th class="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Order ID</th>
+                            <th class="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Product</th>
+                            <th class="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden sm:table-cell">Customer</th>
+                            <th class="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-4 md:px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Total</th>
                         </tr>
-                        {% endfor %}
-                    {% else %}
-                        <tr>
-                            <td colspan="5" style="text-align: center; color: #999;">No orders yet</td>
-                        </tr>
-                    {% endif %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% if recent_preorders %}
+                            {% for order in recent_preorders %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-4 md:px-6 py-4 text-sm font-medium text-gray-900">#{{ order.orderid }}</td>
+                                <td class="px-4 md:px-6 py-4 text-sm text-gray-600">{{ order.product.prod_name|truncatechars:20 }}</td>
+                                <td class="px-4 md:px-6 py-4 text-sm text-gray-600 hidden sm:table-cell">{{ order.full_name|truncatechars:15 }}</td>
+                                <td class="px-4 md:px-6 py-4">
+                                    <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
+                                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                        {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
+                                        {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
+                                        {% elif order.status == 'completed' %}bg-green-100 text-green-800
+                                        {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                                        {% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="px-4 md:px-6 py-4 text-sm font-semibold text-gray-900">₱{{ order.total_price|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="5" class="px-6 py-8 text-center text-gray-400">No pre-orders yet</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-4 border-t border-gray-100">
+                <a href="{% url 'chat:admin_preorders' %}" class="text-velmore-gold hover:text-velmore-gold-dark font-semibold text-sm flex items-center justify-center gap-1">
+                    View All Pre-Orders <span>→</span>
+                </a>
+            </div>
         </div>
         
-        <div class="card activity-log">
-            <h2>Activity Log</h2>
-            <div class="activity-list">
+        <!-- Activity Log -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-5 md:p-6 border-b border-gray-100">
+                <h2 class="text-lg font-bold text-gray-900">Activity Log</h2>
+            </div>
+            <div class="p-5 md:p-6 max-h-80 overflow-y-auto">
                 {% if recent_logs %}
                     {% for log in recent_logs %}
-                    <div class="activity-item">
-                        <span class="activity-dot {% if log.actiontype == 'Created' %}green{% elif log.actiontype == 'Deleted' %}red{% else %}blue{% endif %}"></span>
-                        <span class="activity-text">{{ log.description }}</span>
-                        <span class="activity-time">{{ log.timestamp|timesince }} ago</span>
+                    <div class="flex items-start gap-3 mb-4 last:mb-0">
+                        <span class="w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0
+                            {% if log.actiontype == 'Created' %}bg-green-500
+                            {% elif log.actiontype == 'Deleted' %}bg-red-500
+                            {% else %}bg-blue-500{% endif %}"></span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-gray-600 leading-relaxed">{{ log.description }}</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ log.timestamp|timesince }} ago</p>
+                        </div>
                     </div>
                     {% endfor %}
                 {% else %}
-                    <div class="activity-item">
-                        <span class="activity-text" style="color: #999;">No recent activity</span>
-                    </div>
+                    <p class="text-gray-400 text-sm text-center py-4">No recent activity</p>
                 {% endif %}
-            </div>
-            
-            <div class="chart-section">
-                <canvas id="pieChart"></canvas>
-                <div class="chart-legend">
-                    <div class="legend-item">
-                        <span class="legend-color" style="background: #C6A052;"></span>
-                        <span>Sublimation 30%</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-color" style="background: #8B7040;"></span>
-                        <span>Tarpaulin 25%</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-color" style="background: #F5B800;"></span>
-                        <span>Lanyard 10%</span>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
     
-    <div class="card sales-overview">
-        <h2>Sales Overview</h2>
-        <canvas id="barChart" style="width: 100%; height: 300px;"></canvas>
+    <!-- Sales Overview -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6">
+        <h2 class="text-lg font-bold text-gray-900 mb-6">Sales Overview</h2>
+        <div class="h-64 md:h-80">
+            <canvas id="barChart" class="w-full h-full"></canvas>
+        </div>
     </div>
 </div>
 
 <script>
-// Chart data from Django
-const monthlySalesData = {{ monthly_sales|safe }};
-const monthLabelsData = {{ month_labels|safe }};
-</script>
-<script>
-// Pie Chart - only show if there's data
-const pieCanvas = document.getElementById('pieChart');
-if (pieCanvas) {
-    const ctx = pieCanvas.getContext('2d');
-    pieCanvas.width = 180;
-    pieCanvas.height = 180;
-    
-    const centerX = 90;
-    const centerY = 90;
-    const radius = 70;
-    
-    // Placeholder data - will be dynamic when sales exist
-    const data = [
-        { percentage: 0.30, color: '#C6A052' },
-        { percentage: 0.25, color: '#8B7040' },
-        { percentage: 0.45, color: '#F5B800' }
-    ];
-    
-    let currentAngle = -Math.PI / 2;
-    
-    data.forEach(item => {
-        const sliceAngle = 2 * Math.PI * item.percentage;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
-        ctx.lineTo(centerX, centerY);
-        ctx.fillStyle = item.color;
-        ctx.fill();
-        currentAngle += sliceAngle;
-    });
-}
+const monthlySalesData = JSON.parse('{{ monthly_sales|escapejs }}');
+const monthLabelsData = JSON.parse('{{ month_labels|escapejs }}');
 
 // Bar Chart
 const barCanvas = document.getElementById('barChart');
 if (barCanvas) {
     const ctx = barCanvas.getContext('2d');
     
-    // Set canvas size
-    const container = barCanvas.parentElement;
-    barCanvas.width = container.offsetWidth - 40 || 700;
-    barCanvas.height = 300;
-    
-    // Use data from Django
-    const data = monthlySalesData || [];
-    const labels = monthLabelsData || [];
-    
-    // Check if there's any actual data
-    const hasData = data.length > 0 && data.some(val => val > 0);
-    
-    if (!hasData) {
-        // Show placeholder message
-        ctx.fillStyle = '#999';
-        ctx.font = '16px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('No sales data available', barCanvas.width / 2, 150);
-        ctx.font = '13px Arial';
-        ctx.fillText('Sales will appear here once orders are completed', barCanvas.width / 2, 175);
-    } else {
-        const maxValue = Math.max(...data) * 1.2 || 1000;
-        const chartWidth = barCanvas.width - 100;
-        const barWidth = Math.min(80, chartWidth / data.length - 20);
-        const spacing = chartWidth / data.length;
-        const chartHeight = 220;
-        const offsetX = 80;
-        const offsetY = 30;
+    function drawChart() {
+        const container = barCanvas.parentElement;
+        barCanvas.width = container.offsetWidth;
+        barCanvas.height = container.offsetHeight;
         
-        // Draw bars
-        data.forEach((value, index) => {
-            const barHeight = (value / maxValue) * chartHeight;
-            const x = offsetX + index * spacing + (spacing - barWidth) / 2;
-            const y = chartHeight + offsetY - barHeight;
-            
-            // Bar
-            ctx.fillStyle = '#F5B800';
-            ctx.fillRect(x, y, barWidth, barHeight);
-            
-            // Value on top of bar
-            if (value > 0) {
-                ctx.fillStyle = '#333';
-                ctx.font = 'bold 11px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('₱' + value.toLocaleString(), x + barWidth / 2, y - 8);
-            }
-            
-            // Month labels
-            ctx.fillStyle = '#666';
-            ctx.font = '13px Arial';
+        const data = monthlySalesData || [];
+        const labels = monthLabelsData || [];
+        const hasData = data.length > 0 && data.some(val => val > 0);
+        
+        ctx.clearRect(0, 0, barCanvas.width, barCanvas.height);
+        
+        if (!hasData) {
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '14px system-ui';
             ctx.textAlign = 'center';
-            ctx.fillText(labels[index] || '', x + barWidth / 2, chartHeight + offsetY + 25);
-        });
-        
-        // Y-axis line
-        ctx.strokeStyle = '#e0e0e0';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(offsetX - 10, offsetY);
-        ctx.lineTo(offsetX - 10, chartHeight + offsetY);
-        ctx.lineTo(barCanvas.width - 20, chartHeight + offsetY);
-        ctx.stroke();
-        
-        // Y-axis labels
-        ctx.fillStyle = '#999';
-        ctx.font = '11px Arial';
-        ctx.textAlign = 'right';
-        for (let i = 0; i <= 4; i++) {
-            const value = Math.round((maxValue / 4) * i);
-            const y = chartHeight + offsetY - (chartHeight / 4) * i;
-            ctx.fillText('₱' + value.toLocaleString(), offsetX - 15, y + 4);
+            ctx.fillText('No sales data available', barCanvas.width / 2, barCanvas.height / 2 - 10);
+            ctx.font = '12px system-ui';
+            ctx.fillText('Sales will appear here once orders are completed', barCanvas.width / 2, barCanvas.height / 2 + 15);
+        } else {
+            const maxValue = Math.max(...data) * 1.2 || 1000;
+            const chartWidth = barCanvas.width - 80;
+            const barWidth = Math.min(60, chartWidth / data.length - 15);
+            const spacing = chartWidth / data.length;
+            const chartHeight = barCanvas.height - 60;
+            const offsetX = 60;
+            const offsetY = 20;
             
-            // Grid lines
-            ctx.strokeStyle = '#f0f0f0';
-            ctx.beginPath();
-            ctx.moveTo(offsetX - 5, y);
-            ctx.lineTo(barCanvas.width - 20, y);
-            ctx.stroke();
+            data.forEach((value, index) => {
+                const barHeight = (value / maxValue) * chartHeight;
+                const x = offsetX + index * spacing + (spacing - barWidth) / 2;
+                const y = chartHeight + offsetY - barHeight;
+                
+                ctx.fillStyle = '#F5B800';
+                ctx.beginPath();
+                ctx.roundRect(x, y, barWidth, barHeight, 4);
+                ctx.fill();
+                
+                if (value > 0) {
+                    ctx.fillStyle = '#374151';
+                    ctx.font = 'bold 10px system-ui';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('₱' + value.toLocaleString(), x + barWidth / 2, y - 6);
+                }
+                
+                ctx.fillStyle = '#6b7280';
+                ctx.font = '11px system-ui';
+                ctx.fillText(labels[index] || '', x + barWidth / 2, chartHeight + offsetY + 20);
+            });
         }
     }
+    
+    drawChart();
+    window.addEventListener('resize', drawChart);
 }
 </script>
 {% endblock %}

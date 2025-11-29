@@ -243,8 +243,8 @@
     
     <div class="product-main">
         <div class="product-image-section">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.prod_name }}">
+            {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.prod_name }}">
             {% else %}
                 <div style="font-size: 120px; color: #ddd;">📦</div>
             {% endif %}
@@ -289,9 +289,15 @@
             </div>
             
             <div class="action-buttons">
-                <a href="{% url 'chat:contact' %}" class="btn btn-primary">
-                    📞 Order Now
+                {% if product.stockquantity > 0 %}
+                <a href="{% url 'chat:preorder_form' product.productid %}" class="btn btn-primary">
+                    🛒 Order Now
                 </a>
+                {% else %}
+                <button class="btn btn-primary" disabled style="opacity: 0.5; cursor: not-allowed;">
+                    🛒 Out of Stock
+                </button>
+                {% endif %}
                 <a href="{% url 'chat:contact' %}" class="btn btn-secondary">
                     💬 Contact Us
                 </a>
@@ -306,8 +312,8 @@
             {% for related in related_products %}
             <a href="{% url 'chat:product_detail' related.productid %}" class="related-card">
                 <div class="related-image">
-                    {% if related.image %}
-                        <img src="{{ related.image.url }}" alt="{{ related.prod_name }}">
+                    {% if related.image_url %}
+                        <img src="{{ related.image_url }}" alt="{{ related.prod_name }}">
                     {% else %}
                         <div style="display: flex; align-items: center; justify-content: center; height: 100%; font-size: 60px; color: #ddd;">📦</div>
                     {% endif %}

@@ -1,0 +1,189 @@
+{% extends 'chat/base.html' %}
+{% load static %}
+
+{% block title %}Notifications - Velmore Arts{% endblock %}
+
+{% block nav_notifications %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notifications-hero {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .notifications-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -20%;
+        width: 60%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(245, 184, 0, 0.1));
+        transform: rotate(15deg);
+    }
+    .notification-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 12px;
+        border-left: 4px solid #e5e7eb;
+        transition: all 0.3s ease;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+    }
+    .notification-card:hover {
+        transform: translateX(4px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .notification-card.status-pending { border-left-color: #f59e0b; }
+    .notification-card.status-confirmed { border-left-color: #3b82f6; }
+    .notification-card.status-processing { border-left-color: #8b5cf6; }
+    .notification-card.status-completed { border-left-color: #10b981; }
+    .notification-card.status-cancelled { border-left-color: #ef4444; }
+    .notification-card.status-info { border-left-color: #6b7280; }
+    .notification-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+    .notification-icon.order { background: #fef3c7; }
+    .notification-icon.status { background: #dbeafe; }
+    .notification-icon.completion { background: #d1fae5; }
+    .notification-icon.admin_reply { background: #e5e7eb; }
+    .notification-icon.booking { background: #e9d5ff; }
+    .notification-icon.cancelled { background: #fee2e2; }
+    .notification-content { flex: 1; }
+    .notification-title { font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
+    .notification-message { color: #6b7280; font-size: 14px; line-height: 1.5; }
+    .notification-time { color: #9ca3af; font-size: 12px; margin-top: 8px; }
+    .notification-link {
+        color: #F5B800;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 8px;
+    }
+    .notification-link:hover { text-decoration: underline; }
+    .filter-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    .filter-tab {
+        padding: 8px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        background: white;
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .filter-tab:hover { border-color: #F5B800; color: #F5B800; }
+    .filter-tab.active { background: #F5B800; color: #1a1a1a; border-color: #F5B800; }
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: white;
+        border-radius: 16px;
+    }
+    .empty-icon {
+        width: 100px;
+        height: 100px;
+        background: #f3f4f6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+    <!-- Hero Section -->
+    <section class="notifications-hero py-12">
+        <div class="max-w-4xl mx-auto px-5 relative z-10">
+            <h1 class="text-3xl font-bold text-white mb-2">🔔 Notifications</h1>
+            <p class="text-gray-400">Stay updated on your orders and messages</p>
+        </div>
+    </section>
+
+    <!-- Notifications List -->
+    <section class="py-8 bg-gray-50 min-h-[60vh]">
+        <div class="max-w-4xl mx-auto px-5">
+            {% if notifications %}
+                <!-- Filter Tabs -->
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterNotifications('all')">All</button>
+                    <button class="filter-tab" onclick="filterNotifications('order')">Orders</button>
+                    <button class="filter-tab" onclick="filterNotifications('status')">Status Updates</button>
+                    <button class="filter-tab" onclick="filterNotifications('completion')">Completed</button>
+                    <button class="filter-tab" onclick="filterNotifications('admin_reply')">Admin Replies</button>
+                </div>
+
+                <div id="notificationsContainer">
+                    {% for notif in notifications %}
+                    <div class="notification-card status-{{ notif.status }}" data-type="{{ notif.type }}">
+                        <div class="notification-icon {{ notif.type }}">
+                            {{ notif.icon }}
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-title">{{ notif.title }}</div>
+                            <div class="notification-message">{{ notif.message }}</div>
+                            <div class="notification-time">{{ notif.timestamp|timesince }} ago</div>
+                            {% if notif.link %}
+                            <a href="{{ notif.link }}" class="notification-link">
+                                View Details →
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🔔</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">No notifications yet</h3>
+                    <p class="text-gray-600 mb-6">When you place orders or receive messages, they'll appear here.</p>
+                    <a href="{% url 'chat:products' %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-3 px-6 rounded-lg font-semibold transition-all hover:bg-yellow-400">
+                        🛍️ Browse Products
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterNotifications(type) {
+    const cards = document.querySelectorAll('.notification-card');
+    const tabs = document.querySelectorAll('.filter-tab');
+    
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    cards.forEach(card => {
+        if (type === 'all' || card.dataset.type === type) {
+            card.style.display = 'flex';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}
