@@ -58,6 +58,7 @@ def handle_preorder_submit(request, product, user_data):
         delivery_date = request.POST.get('delivery_date') or None
         notes = request.POST.get('notes', '').strip()
         logo_file = request.FILES.get('logo_file')
+        design_file = request.FILES.get('design_file')
 
         # Validate quantity
         if quantity < 1:
@@ -86,6 +87,7 @@ def handle_preorder_submit(request, product, user_data):
             delivery_date=delivery_date,
             notes=notes,
             logo_file=logo_file,
+            design_file=design_file,
             status='pending',
             source='user'
         )
@@ -112,7 +114,7 @@ def my_preorders(request):
     
     # Calculate stats
     pending_count = preorders.filter(status='pending').count()
-    processing_count = preorders.filter(status__in=['confirmed', 'processing']).count()
+    processing_count = preorders.filter(status__in=['confirmed', 'processing', 'for_pickup']).count()
     completed_count = preorders.filter(status='completed').count()
     cancelled_count = preorders.filter(status='cancelled').count()
     

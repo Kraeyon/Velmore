@@ -9,9 +9,17 @@ class PreOrder(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('confirmed', 'Confirmed'),
-        ('processing', 'Processing'),
-        ('completed', 'Completed'),
+        ('processing', 'On-Process'),
+        ('completed', 'Finished'),
+        ('for_pickup', 'For Pickup'),
         ('cancelled', 'Cancelled'),
+    ]
+    
+    PAYMENT_METHOD_CHOICES = [
+        ('cash', 'Cash'),
+        ('gcash', 'GCash'),
+        ('bank_transfer', 'Bank Transfer'),
+        ('other', 'Other'),
     ]
 
     orderid = models.AutoField(primary_key=True)
@@ -28,11 +36,35 @@ class PreOrder(models.Model):
     unit_price = models.DecimalField(max_digits=10, decimal_places=2)
     total_price = models.DecimalField(max_digits=10, decimal_places=2)
 
-    # Optional fields
-    variations = models.TextField(blank=True, null=True, help_text="Size, color, or other variations")
-    delivery_date = models.DateField(blank=True, null=True)
-    notes = models.TextField(blank=True, null=True)
+    # Product specifications (sizes, colors, materials)
+    variations = models.TextField(blank=True, null=True, help_text="Size, color, materials, or other variations")
+    
+    # Design file / artwork upload
+    design_file = models.FileField(upload_to='preorder_designs/', blank=True, null=True, help_text="Design file or artwork")
     logo_file = models.ImageField(upload_to='preorder_logos/', blank=True, null=True)
+    
+    # Due date and delivery
+    due_date = models.DateField(blank=True, null=True, help_text="Expected completion date")
+    delivery_date = models.DateField(blank=True, null=True)
+    
+    # Notes
+    notes = models.TextField(blank=True, null=True)
+
+    # Payment tracking
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Amount already paid")
+    payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, blank=True, null=True)
+    payment_date = models.DateTimeField(blank=True, null=True, help_text="Date and time of last payment")
+    payment_proof = models.ImageField(upload_to='payment_proofs/', blank=True, null=True, help_text="Screenshot or photo of payment receipt")
+    
+    @property
+    def remaining_balance(self):
+        """Calculate remaining balance"""
+        return max(0, self.total_price - self.amount_paid)
+    
+    @property
+    def is_fully_paid(self):
+        """Check if order is fully paid"""
+        return self.amount_paid >= self.total_price
 
     # Status and timestamps
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')

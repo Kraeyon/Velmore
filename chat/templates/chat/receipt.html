@@ -10,20 +10,29 @@
     .receipt-header { background: linear-gradient(135deg, #1a1a1a, #2d2d2d); color: white; padding: 30px; text-align: center; }
     .receipt-logo { font-size: 24px; font-weight: bold; color: #F5B800; margin-bottom: 8px; }
     .receipt-body { padding: 30px; }
-    .receipt-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+    .receipt-section { margin-bottom: 24px; }
+    .receipt-section h4 { margin: 0 0 12px; color: #1a1a1a; font-size: 16px; border-bottom: 2px solid #F5B800; padding-bottom: 8px; }
+    .receipt-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
     .receipt-row:last-child { border-bottom: none; }
     .receipt-label { color: #666; font-size: 14px; }
-    .receipt-value { font-weight: 600; color: #1a1a1a; }
+    .receipt-value { font-weight: 600; color: #1a1a1a; text-align: right; max-width: 60%; }
     .receipt-total { background: #f9fafb; padding: 20px; margin: 20px -30px -30px; }
-    .receipt-total .receipt-row { border: none; font-size: 18px; }
-    .receipt-total .receipt-value { color: #F5B800; font-size: 24px; }
+    .receipt-total .receipt-row { border: none; }
+    .total-row { font-size: 18px; }
+    .total-row .receipt-value { color: #F5B800; font-size: 24px; }
+    .balance-row .receipt-value { color: #dc2626; }
+    .paid-row .receipt-value { color: #16a34a; }
     .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; }
     .status-pending { background: #fef3c7; color: #92400e; }
     .status-confirmed { background: #dbeafe; color: #1e40af; }
     .status-processing { background: #e9d5ff; color: #6b21a8; }
     .status-completed { background: #d1fae5; color: #065f46; }
+    .status-for_pickup { background: #cffafe; color: #0e7490; }
     .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .payment-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; background: #e0f2fe; color: #0369a1; }
     .print-btn { background: #F5B800; color: #1a1a1a; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .design-link { color: #F5B800; text-decoration: none; font-weight: 600; }
+    .design-link:hover { text-decoration: underline; }
     @media print { .no-print { display: none; } .receipt-card { box-shadow: none; } }
 </style>
 {% endblock %}
@@ -44,67 +53,141 @@
         </div>
         
         <div class="receipt-body">
-            <div class="receipt-row">
-                <span class="receipt-label">Order Date</span>
-                <span class="receipt-value">{{ order.created_at|date:"F d, Y h:i A" }}</span>
-            </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Status</span>
-                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
-            </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Source</span>
-                <span class="receipt-value">{{ order.get_source_display }}</span>
+            <!-- Order Info Section -->
+            <div class="receipt-section">
+                <h4>📋 Order Information</h4>
+                <div class="receipt-row">
+                    <span class="receipt-label">Order ID</span>
+                    <span class="receipt-value">#{{ order.orderid }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Date Ordered</span>
+                    <span class="receipt-value">{{ order.created_at|date:"F d, Y h:i A" }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Status</span>
+                    <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Source</span>
+                    <span class="receipt-value">{{ order.get_source_display }}</span>
+                </div>
+                {% if order.due_date %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Due Date</span>
+                    <span class="receipt-value">{{ order.due_date|date:"F d, Y" }}</span>
+                </div>
+                {% endif %}
+                {% if order.delivery_date %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Delivery Date</span>
+                    <span class="receipt-value">{{ order.delivery_date|date:"F d, Y" }}</span>
+                </div>
+                {% endif %}
             </div>
             
-            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Customer Information</h4>
-            <div class="receipt-row">
-                <span class="receipt-label">Name</span>
-                <span class="receipt-value">{{ order.full_name }}</span>
+            <!-- Customer Info Section -->
+            <div class="receipt-section">
+                <h4>👤 Customer Information</h4>
+                <div class="receipt-row">
+                    <span class="receipt-label">Name</span>
+                    <span class="receipt-value">{{ order.full_name }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Email</span>
+                    <span class="receipt-value">{{ order.email }}</span>
+                </div>
+                {% if order.phone %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Contact</span>
+                    <span class="receipt-value">{{ order.phone }}</span>
+                </div>
+                {% endif %}
             </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Email</span>
-                <span class="receipt-value">{{ order.email }}</span>
-            </div>
-            {% if order.phone %}
-            <div class="receipt-row">
-                <span class="receipt-label">Phone</span>
-                <span class="receipt-value">{{ order.phone }}</span>
-            </div>
-            {% endif %}
             
-            <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Product Details</h4>
-            <div class="receipt-row">
-                <span class="receipt-label">Product</span>
-                <span class="receipt-value">{{ order.product.prod_name }}</span>
+            <!-- Product Details Section -->
+            <div class="receipt-section">
+                <h4>📦 Product Details</h4>
+                <div class="receipt-row">
+                    <span class="receipt-label">Product</span>
+                    <span class="receipt-value">{{ order.product.prod_name }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Category</span>
+                    <span class="receipt-value">{{ order.product.prod_type|default:"General" }}</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Quantity</span>
+                    <span class="receipt-value">{{ order.quantity }} pcs</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Unit Price</span>
+                    <span class="receipt-value">₱{{ order.unit_price|floatformat:2 }}</span>
+                </div>
+                {% if order.variations %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Specifications</span>
+                    <span class="receipt-value">{{ order.variations }}</span>
+                </div>
+                {% endif %}
+                {% if order.notes %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Notes</span>
+                    <span class="receipt-value">{{ order.notes }}</span>
+                </div>
+                {% endif %}
+                {% if order.design_file %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Design File</span>
+                    <span class="receipt-value"><a href="{{ order.design_file.url }}" class="design-link" target="_blank">📎 View Design</a></span>
+                </div>
+                {% endif %}
+                {% if order.logo_file %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Logo File</span>
+                    <span class="receipt-value"><a href="{{ order.logo_file.url }}" class="design-link" target="_blank">🖼️ View Logo</a></span>
+                </div>
+                {% endif %}
             </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Category</span>
-                <span class="receipt-value">{{ order.product.prod_type|default:"General" }}</span>
-            </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Unit Price</span>
-                <span class="receipt-value">₱{{ order.unit_price|floatformat:2 }}</span>
-            </div>
-            <div class="receipt-row">
-                <span class="receipt-label">Quantity</span>
-                <span class="receipt-value">{{ order.quantity }}</span>
-            </div>
-            {% if order.variations %}
-            <div class="receipt-row">
-                <span class="receipt-label">Variations</span>
-                <span class="receipt-value">{{ order.variations }}</span>
-            </div>
-            {% endif %}
-            {% if order.notes %}
-            <div class="receipt-row">
-                <span class="receipt-label">Notes</span>
-                <span class="receipt-value">{{ order.notes }}</span>
-            </div>
-            {% endif %}
             
+            <!-- Payment Section -->
+            <div class="receipt-section">
+                <h4>💳 Payment Details</h4>
+                {% if order.payment_method %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Payment Method</span>
+                    <span class="receipt-value"><span class="payment-badge">{{ order.get_payment_method_display }}</span></span>
+                </div>
+                {% endif %}
+                {% if order.payment_date %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Payment Date</span>
+                    <span class="receipt-value">{{ order.payment_date|date:"F d, Y h:i A" }}</span>
+                </div>
+                {% endif %}
+                {% if order.payment_proof %}
+                <div class="receipt-row no-print">
+                    <span class="receipt-label">Payment Proof</span>
+                    <span class="receipt-value"><a href="{{ order.payment_proof.url }}" class="design-link" target="_blank">📄 View Receipt</a></span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Total Section -->
             <div class="receipt-total">
                 <div class="receipt-row">
+                    <span class="receipt-label">Subtotal ({{ order.quantity }} × ₱{{ order.unit_price|floatformat:2 }})</span>
+                    <span class="receipt-value">₱{{ order.total_price|floatformat:2 }}</span>
+                </div>
+                <div class="receipt-row paid-row">
+                    <span class="receipt-label">Amount Paid</span>
+                    <span class="receipt-value">₱{{ order.amount_paid|floatformat:2 }}</span>
+                </div>
+                <div class="receipt-row balance-row">
+                    <span class="receipt-label">Remaining Balance</span>
+                    <span class="receipt-value">₱{{ order.remaining_balance|floatformat:2 }}</span>
+                </div>
+                <div class="receipt-row total-row" style="margin-top: 12px; padding-top: 12px; border-top: 2px solid #ddd;">
                     <span class="receipt-label" style="font-size: 16px;">Total Amount</span>
                     <span class="receipt-value">₱{{ order.total_price|floatformat:2 }}</span>
                 </div>

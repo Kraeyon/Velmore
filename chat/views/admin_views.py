@@ -263,8 +263,10 @@ def admin_inventory_delete(request, product_id):
 
 @staff_member_required
 def admin_history(request):
-    """Admin history/logs page"""
-    logs = SystemLog.objects.all()
+    """Admin history/logs page with pagination"""
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+    
+    logs = SystemLog.objects.all().order_by('-timestamp')
     
     # Apply filters
     date_filter = request.GET.get('date', '')
@@ -280,8 +282,21 @@ def admin_history(request):
     if user_filter:
         logs = logs.filter(userid__icontains=user_filter)
     
+    # Pagination - 10 items per page
+    paginator = Paginator(logs, 10)
+    page = request.GET.get('page', 1)
+    
+    try:
+        logs_page = paginator.page(page)
+    except PageNotAnInteger:
+        logs_page = paginator.page(1)
+    except EmptyPage:
+        logs_page = paginator.page(paginator.num_pages)
+    
     context = {
-        'logs': logs[:100],  # Limit to 100 most recent logs
+        'logs': logs_page,
+        'paginator': paginator,
+        'page_obj': logs_page,
     }
     return render(request, 'chat/admin_history.html', context)
 
@@ -703,6 +718,7 @@ def admin_add_order(request):
             quantity = int(request.POST.get('quantity', 1))
             variations = request.POST.get('variations', '')
             notes = request.POST.get('notes', '')
+            due_date = request.POST.get('due_date') or None
             
             product = get_object_or_404(InventoryProduct, productid=product_id)
             unit_price = product.price or 0
@@ -722,9 +738,15 @@ def admin_add_order(request):
                 total_price=total_price,
                 variations=variations,
                 notes=notes,
+                due_date=due_date,
                 status='pending',
                 source='admin'
             )
+            
+            # Handle design file upload
+            if 'design_file' in request.FILES:
+                preorder.design_file = request.FILES['design_file']
+                preorder.save()
             
             # Log the action
             SystemLog.objects.create(
@@ -786,7 +808,9 @@ def admin_add_order(request):
 
 @staff_member_required
 def admin_preorder_update(request, order_id):
-    """Update pre-order status"""
+    """Update pre-order status and payment information"""
+    from decimal import Decimal, InvalidOperation
+    
     preorder = get_object_or_404(PreOrder, orderid=order_id)
     
     if request.method == 'POST':
@@ -798,6 +822,28 @@ def admin_preorder_update(request, order_id):
             preorder.status = new_status
             preorder.admin_notes = admin_notes
             preorder.admin_notified = True
+            
+            # Update due date
+            due_date = request.POST.get('due_date')
+            if due_date:
+                preorder.due_date = due_date
+            
+            # Update payment information
+            amount_paid = request.POST.get('amount_paid')
+            if amount_paid:
+                try:
+                    preorder.amount_paid = Decimal(amount_paid)
+                    preorder.payment_date = timezone.now()
+                except (InvalidOperation, ValueError):
+                    pass
+            
+            payment_method = request.POST.get('payment_method')
+            if payment_method:
+                preorder.payment_method = payment_method
+            
+            # Handle payment proof upload
+            if 'payment_proof' in request.FILES:
+                preorder.payment_proof = request.FILES['payment_proof']
             
             # If status changed to completed, create a Booking record and deduct stock
             if new_status == 'completed' and old_status != 'completed' and not preorder.booking:

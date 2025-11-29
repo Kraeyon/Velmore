@@ -214,14 +214,25 @@
                                     <textarea name="notes" rows="3" placeholder="Any special instructions or requests..." class="input-field resize-none"></textarea>
                                 </div>
                                 
-                                <div>
-                                    <label class="input-label">Upload Logo/Design (Optional)</label>
-                                    <label class="file-upload block">
-                                        <input type="file" name="logo_file" accept="image/*" class="hidden" id="logoInput">
-                                        <div class="text-4xl mb-2">📁</div>
-                                        <p class="text-gray-600 font-medium" id="fileName">Click to upload your design</p>
-                                        <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB</p>
-                                    </label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="input-label">Upload Design/Artwork (Optional)</label>
+                                        <label class="file-upload block">
+                                            <input type="file" name="design_file" accept="image/*,.pdf,.ai,.psd" class="hidden" id="designInput">
+                                            <div class="text-3xl mb-2">🎨</div>
+                                            <p class="text-gray-600 font-medium text-sm" id="designFileName">Click to upload design file</p>
+                                            <p class="text-xs text-gray-400 mt-1">PNG, JPG, PDF, AI, PSD</p>
+                                        </label>
+                                    </div>
+                                    <div>
+                                        <label class="input-label">Upload Logo (Optional)</label>
+                                        <label class="file-upload block">
+                                            <input type="file" name="logo_file" accept="image/*" class="hidden" id="logoInput">
+                                            <div class="text-3xl mb-2">🖼️</div>
+                                            <p class="text-gray-600 font-medium text-sm" id="logoFileName">Click to upload logo</p>
+                                            <p class="text-xs text-gray-400 mt-1">PNG, JPG up to 10MB</p>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -287,11 +298,23 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Show file name when selected
+    const designInput = document.getElementById('designInput');
+    const designFileName = document.getElementById('designFileName');
+    const logoFileName = document.getElementById('logoFileName');
+    
+    designInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            designFileName.textContent = this.files[0].name;
+        } else {
+            designFileName.textContent = 'Click to upload design file';
+        }
+    });
+    
     logoInput.addEventListener('change', function() {
         if (this.files.length > 0) {
-            fileName.textContent = this.files[0].name;
+            logoFileName.textContent = this.files[0].name;
         } else {
-            fileName.textContent = 'Click to upload your design';
+            logoFileName.textContent = 'Click to upload logo';
         }
     });
 });

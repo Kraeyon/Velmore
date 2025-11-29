@@ -44,6 +44,7 @@
     .status-pending { background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; }
     .status-confirmed { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; }
     .status-processing { background: linear-gradient(135deg, #e9d5ff, #d8b4fe); color: #6b21a8; }
+    .status-for_pickup { background: linear-gradient(135deg, #cffafe, #a5f3fc); color: #0e7490; }
     .status-completed { background: linear-gradient(135deg, #d1fae5, #a7f3d0); color: #065f46; }
     .status-cancelled { background: linear-gradient(135deg, #fee2e2, #fecaca); color: #991b1b; }
     .tab-btn {
@@ -128,8 +129,9 @@
                     <button class="tab-btn active" onclick="filterOrders('all')">All Orders</button>
                     <button class="tab-btn" onclick="filterOrders('pending')">Pending</button>
                     <button class="tab-btn" onclick="filterOrders('confirmed')">Confirmed</button>
-                    <button class="tab-btn" onclick="filterOrders('processing')">Processing</button>
-                    <button class="tab-btn" onclick="filterOrders('completed')">Completed</button>
+                    <button class="tab-btn" onclick="filterOrders('processing')">On-Process</button>
+                    <button class="tab-btn" onclick="filterOrders('for_pickup')">For Pickup</button>
+                    <button class="tab-btn" onclick="filterOrders('completed')">Finished</button>
                     <button class="tab-btn" onclick="filterOrders('cancelled')">Cancelled</button>
                 </div>
 

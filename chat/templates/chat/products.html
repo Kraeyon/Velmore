@@ -57,6 +57,13 @@
                     <p class="text-gray-600">Please check back later or <a href="{% url 'chat:contact' %}" class="text-velmore-gold hover:underline">contact us</a> for inquiries.</p>
                 </div>
             {% endif %}
+            
+            <!-- Custom Request Notice -->
+            <div class="mt-12 text-center bg-amber-50 border border-amber-200 rounded-xl p-6">
+                <p class="text-gray-700">
+                    🔍 Can't find what you're looking for? Use the <a href="{% url 'chat:contact' %}" class="text-velmore-gold font-semibold hover:underline">Contact</a> form to request custom items or services not currently available.
+                </p>
+            </div>
         </div>
     </section>
 {% endblock %}
