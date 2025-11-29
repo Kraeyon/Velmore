@@ -34,6 +34,16 @@
         color: #721c24;
     }
     
+    .status-confirmed {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-processing {
+        background: #e2d5f1;
+        color: #563d7c;
+    }
+    
     .activity-time {
         font-size: 11px;
         color: #999;
@@ -77,39 +87,45 @@
     
     <div class="content-grid">
         <div class="card recent-orders">
-            <h2>Recent Orders</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <h2 style="margin: 0;">Recent Pre-Orders</h2>
+                {% if pending_preorders > 0 %}
+                <span style="background: #F5B800; color: #1a1a1a; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;">{{ pending_preorders }} Pending</span>
+                {% endif %}
+            </div>
             <table class="orders-table">
                 <thead>
                     <tr>
                         <th>Order ID</th>
-                        <th>Client name</th>
+                        <th>Product</th>
+                        <th>Customer</th>
                         <th>Status</th>
-                        <th>Date</th>
-                        <th>Price</th>
+                        <th>Total</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% if recent_orders %}
-                        {% for order in recent_orders %}
+                    {% if recent_preorders %}
+                        {% for order in recent_preorders %}
                         <tr>
-                            <td>#{{ order.bookingid }}</td>
-                            <td>{{ order.customer_name }}</td>
+                            <td>#{{ order.orderid }}</td>
+                            <td>{{ order.product.prod_name|truncatechars:20 }}</td>
+                            <td>{{ order.full_name|truncatechars:15 }}</td>
                             <td>
-                                <span class="status-badge status-{{ order.status|lower }}">
-                                    {{ order.status }}
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.get_status_display }}
                                 </span>
                             </td>
-                            <td>{{ order.bookingdate|date:"m-d-Y" }}</td>
-                            <td>₱{{ order.price|floatformat:2 }}</td>
+                            <td>₱{{ order.total_price|floatformat:2 }}</td>
                         </tr>
                         {% endfor %}
                     {% else %}
                         <tr>
-                            <td colspan="5" style="text-align: center; color: #999;">No orders yet</td>
+                            <td colspan="5" style="text-align: center; color: #999;">No pre-orders yet</td>
                         </tr>
                     {% endif %}
                 </tbody>
             </table>
+            <a href="{% url 'chat:admin_preorders' %}" style="display: block; text-align: center; margin-top: 16px; color: #F5B800; text-decoration: none; font-weight: 600;">View All Pre-Orders →</a>
         </div>
         
         <div class="card activity-log">

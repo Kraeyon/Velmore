@@ -51,6 +51,13 @@ class PreOrder(models.Model):
         null=True,
         related_name='preorders'
     )
+    
+    # Source tracking
+    SOURCE_CHOICES = [
+        ('user', 'Customer'),
+        ('admin', 'Admin'),
+    ]
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default='user')
 
     class Meta:
         db_table = 'preorder'

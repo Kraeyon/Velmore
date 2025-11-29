@@ -35,8 +35,8 @@
         </div>
         
         <div class="stat-card">
-            <div class="stat-number">{{ products|length }}</div>
-            <div class="stat-label">Items Displayed</div>
+            <div class="stat-number" style="color: #F5B800;">{{ total_reserved|default:0 }}</div>
+            <div class="stat-label">Reserved (Pre-Orders)</div>
         </div>
     </div>
     
@@ -97,7 +97,12 @@
                     </td>
                     <td>{{ product.prod_name }}</td>
                     <td>{{ product.category|default:"N/A" }}</td>
-                    <td>{{ product.stockquantity }} {{ product.unit }}</td>
+                    <td>
+                        {{ product.stockquantity }} {{ product.unit }}
+                        {% if product.reserved_qty > 0 %}
+                        <br><small style="color: #F5B800; font-size: 11px;">📦 {{ product.reserved_qty }} reserved</small>
+                        {% endif %}
+                    </td>
                     <td>{{ product.unit }}</td>
                     <td><span class="status-badge {{ product.status }}">{{ product.status_display }}</span></td>
                     <td>₱{{ product.price|floatformat:2 }}</td>

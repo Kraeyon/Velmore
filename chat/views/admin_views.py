@@ -18,15 +18,29 @@ def admin_dashboard(request):
     """Admin dashboard with statistics"""
     today = timezone.now().date()
     
-    # Get statistics
+    # Get booking statistics
     total_orders_today = Booking.objects.filter(bookingdate__date=today).count()
     pending_orders = Booking.objects.filter(status='Pending').count()
     completed_orders = Booking.objects.filter(status='Completed').count()
     
-    # Calculate total sales (sum of all completed bookings)
-    total_sales = Booking.objects.filter(status='Completed').aggregate(
+    # Get pre-order statistics
+    preorder_today = PreOrder.objects.filter(created_at__date=today).count()
+    pending_preorders = PreOrder.objects.filter(status='pending').count()
+    completed_preorders = PreOrder.objects.filter(status='completed').count()
+    
+    # Combined totals
+    total_orders_today += preorder_today
+    pending_orders += pending_preorders
+    completed_orders += completed_preorders
+    
+    # Calculate total sales (sum of all completed bookings + completed preorders)
+    booking_sales = Booking.objects.filter(status='Completed').aggregate(
         total=Sum('price')
     )['total'] or 0
+    preorder_sales = PreOrder.objects.filter(status='completed').aggregate(
+        total=Sum('total_price')
+    )['total'] or 0
+    total_sales = float(booking_sales) + float(preorder_sales)
     
     # Format sales in thousands
     if total_sales >= 1000:
@@ -34,8 +48,9 @@ def admin_dashboard(request):
     else:
         total_sales_display = f"₱{total_sales:.0f}"
     
-    # Recent orders with customer info
-    recent_orders = Booking.objects.select_related('customerid').order_by('-bookingdate')[:10]
+    # Recent orders - combine bookings and preorders
+    recent_bookings = list(Booking.objects.select_related('customerid').order_by('-bookingdate')[:5])
+    recent_preorders = list(PreOrder.objects.select_related('product', 'user').order_by('-created_at')[:5])
     
     # Recent activity logs
     recent_logs = SystemLog.objects.order_by('-timestamp')[:5]
@@ -45,7 +60,7 @@ def admin_dashboard(request):
     low_stock_items = InventoryProduct.objects.filter(stockquantity__lt=20, stockquantity__gt=0).count()
     out_of_stock_items = InventoryProduct.objects.filter(stockquantity=0).count()
     
-    # Monthly sales data for chart (last 5 months)
+    # Monthly sales data for chart (last 5 months) - include preorders
     monthly_sales = []
     month_labels = []
     for i in range(4, -1, -1):
@@ -57,13 +72,19 @@ def admin_dashboard(request):
             next_month = month_start + timedelta(days=32)
             month_end = next_month.replace(day=1) - timedelta(days=1)
         
-        sales = Booking.objects.filter(
+        booking_month_sales = Booking.objects.filter(
             bookingdate__date__gte=month_start,
             bookingdate__date__lte=month_end,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
         
-        monthly_sales.append(float(sales))
+        preorder_month_sales = PreOrder.objects.filter(
+            created_at__date__gte=month_start,
+            created_at__date__lte=month_end,
+            status='completed'
+        ).aggregate(total=Sum('total_price'))['total'] or 0
+        
+        monthly_sales.append(float(booking_month_sales) + float(preorder_month_sales))
         month_labels.append(month_start.strftime('%b'))
     
     context = {
@@ -71,13 +92,15 @@ def admin_dashboard(request):
         'pending_orders': pending_orders,
         'completed_orders': completed_orders,
         'total_sales': total_sales_display,
-        'recent_orders': recent_orders,
+        'recent_bookings': recent_bookings,
+        'recent_preorders': recent_preorders,
         'recent_logs': recent_logs,
         'total_customers': total_customers,
         'low_stock_items': low_stock_items,
         'out_of_stock_items': out_of_stock_items,
         'monthly_sales': json.dumps(monthly_sales),
         'month_labels': json.dumps(month_labels),
+        'pending_preorders': pending_preorders,
     }
     return render(request, 'chat/admin_dashboard.html', context)
 
@@ -85,6 +108,8 @@ def admin_dashboard(request):
 @staff_member_required
 def admin_inventory(request):
     """Admin inventory management"""
+    from django.db.models import Sum as DjSum
+    
     # Get all products
     products = InventoryProduct.objects.all()
     
@@ -111,21 +136,39 @@ def admin_inventory(request):
         elif status_filter == 'Out of Stock':
             products = products.filter(stockquantity=0)
     
-
+    # Get pending pre-order quantities per product
+    pending_preorders = PreOrder.objects.filter(
+        status__in=['pending', 'confirmed', 'processing']
+    ).values('product_id').annotate(
+        reserved_qty=DjSum('quantity')
+    )
+    reserved_stock = {item['product_id']: item['reserved_qty'] for item in pending_preorders}
+    
+    # Add reserved quantity to each product
+    products_list = list(products)
+    for product in products_list:
+        product.reserved_qty = reserved_stock.get(product.productid, 0)
+        product.available_qty = max(0, product.stockquantity - product.reserved_qty)
     
     # Calculate statistics
     total_products = InventoryProduct.objects.count()
     low_stock = InventoryProduct.objects.filter(stockquantity__gt=0, stockquantity__lt=20).count()
     out_of_stock = InventoryProduct.objects.filter(stockquantity=0).count()
     
+    # Total reserved from pending pre-orders
+    total_reserved = PreOrder.objects.filter(
+        status__in=['pending', 'confirmed', 'processing']
+    ).aggregate(total=DjSum('quantity'))['total'] or 0
+    
     # Get unique categories for filters
     categories = InventoryProduct.objects.values_list('prod_type', flat=True).distinct()
     
     context = {
-        'products': products,
+        'products': products_list,
         'total_products': total_products,
         'low_stock': low_stock,
         'out_of_stock': out_of_stock,
+        'total_reserved': total_reserved,
         'categories': [c for c in categories if c],
         'form': InventoryProductForm(),
     }
@@ -233,15 +276,21 @@ def admin_history(request):
 
 @staff_member_required
 def admin_orders(request):
-    """Admin orders management"""
+    """Admin orders management - includes both bookings and pre-orders"""
     orders = Booking.objects.select_related('customerid', 'adminid').all()
+    preorders = PreOrder.objects.select_related('product', 'user', 'booking').all()
     
     # Apply filters
     status_filter = request.GET.get('status', '')
     search_query = request.GET.get('search', '')
+    order_type = request.GET.get('type', '')
     
     if status_filter:
         orders = orders.filter(status=status_filter)
+        # Map booking status to preorder status
+        preorder_status_map = {'Pending': 'pending', 'Completed': 'completed', 'Cancelled': 'cancelled'}
+        if status_filter in preorder_status_map:
+            preorders = preorders.filter(status=preorder_status_map[status_filter])
     
     if search_query:
         orders = orders.filter(
@@ -249,9 +298,25 @@ def admin_orders(request):
             Q(customerid__firstname__icontains=search_query) |
             Q(customerid__lastname__icontains=search_query)
         )
+        preorders = preorders.filter(
+            Q(orderid__icontains=search_query) |
+            Q(full_name__icontains=search_query) |
+            Q(product__prod_name__icontains=search_query)
+        )
+    
+    # Filter by type
+    if order_type == 'booking':
+        preorders = PreOrder.objects.none()
+    elif order_type == 'preorder':
+        orders = Booking.objects.none()
+    
+    # Get products for add order modal
+    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True)
     
     context = {
         'orders': orders,
+        'preorders': preorders,
+        'products': products,
     }
     return render(request, 'chat/admin_orders.html', context)
 
@@ -597,6 +662,102 @@ def admin_preorders(request):
 
 
 @staff_member_required
+def admin_add_order(request):
+    """Admin manually creates a booking or pre-order"""
+    if request.method == 'POST':
+        order_type = request.POST.get('order_type')
+        
+        if order_type == 'preorder':
+            # Create a pre-order
+            product_id = request.POST.get('product_id')
+            full_name = request.POST.get('full_name')
+            email = request.POST.get('email')
+            phone = request.POST.get('phone', '')
+            quantity = int(request.POST.get('quantity', 1))
+            variations = request.POST.get('variations', '')
+            notes = request.POST.get('notes', '')
+            
+            product = get_object_or_404(InventoryProduct, productid=product_id)
+            unit_price = product.price or 0
+            total_price = unit_price * quantity
+            
+            # Create admin user reference or use existing
+            admin_user = request.user
+            
+            preorder = PreOrder.objects.create(
+                user=admin_user,
+                product=product,
+                full_name=full_name,
+                email=email,
+                phone=phone,
+                quantity=quantity,
+                unit_price=unit_price,
+                total_price=total_price,
+                variations=variations,
+                notes=notes,
+                status='pending',
+                source='admin'
+            )
+            
+            # Log the action
+            SystemLog.objects.create(
+                actiontype='PreOrder Created',
+                usertype='admin',
+                description=f'Admin created pre-order #{preorder.orderid} for {full_name}',
+                userid=request.user.id
+            )
+            
+            messages.success(request, f'Pre-order #{preorder.orderid} created successfully!')
+            
+        elif order_type == 'booking':
+            # Create a booking
+            customer_name = request.POST.get('customer_name', '')
+            total_items = int(request.POST.get('total_items', 1))
+            price = request.POST.get('price', 0)
+            status = request.POST.get('status', 'Pending')
+            
+            # Try to find or create customer
+            customer = None
+            email = request.POST.get('email', '')
+            if email:
+                customer = Customer.objects.filter(email=email).first()
+                if not customer:
+                    name_parts = customer_name.split(' ', 1)
+                    customer = Customer.objects.create(
+                        firstname=name_parts[0],
+                        lastname=name_parts[1] if len(name_parts) > 1 else '',
+                        email=email,
+                        phonenumber=request.POST.get('phone', '')
+                    )
+            
+            booking = Booking.objects.create(
+                status=status,
+                total_items=total_items,
+                price=price,
+                customerid=customer
+            )
+            
+            # Log the action
+            SystemLog.objects.create(
+                actiontype='Booking Created',
+                usertype='admin',
+                description=f'Admin created booking #{booking.bookingid} for {customer_name}',
+                userid=request.user.id
+            )
+            
+            messages.success(request, f'Booking #{booking.bookingid} created successfully!')
+        
+        return redirect('chat:admin_orders')
+    
+    # GET request - show form with products list
+    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True)
+    context = {
+        'products': products,
+    }
+    return render(request, 'chat/admin_add_order.html', context)
+
+
+@staff_member_required
 def admin_preorder_update(request, order_id):
     """Update pre-order status"""
     preorder = get_object_or_404(PreOrder, orderid=order_id)
@@ -611,7 +772,7 @@ def admin_preorder_update(request, order_id):
             preorder.admin_notes = admin_notes
             preorder.admin_notified = True
             
-            # If status changed to completed, create a Booking record
+            # If status changed to completed, create a Booking record and deduct stock
             if new_status == 'completed' and old_status != 'completed' and not preorder.booking:
                 # Get or create customer record
                 customer = None
@@ -628,6 +789,28 @@ def admin_preorder_update(request, order_id):
                         )
                 except Exception:
                     pass
+                
+                # Deduct stock from inventory
+                product = preorder.product
+                if product.stockquantity >= preorder.quantity:
+                    product.stockquantity -= preorder.quantity
+                    product.save()
+                    
+                    # Log stock deduction
+                    SystemLog.objects.create(
+                        actiontype='Stock Deducted',
+                        usertype='admin',
+                        description=f'{preorder.quantity} units of {product.prod_name} deducted for pre-order #{order_id}',
+                        userid=request.user.id
+                    )
+                else:
+                    # Still complete but log warning
+                    SystemLog.objects.create(
+                        actiontype='Stock Warning',
+                        usertype='admin',
+                        description=f'Insufficient stock for {product.prod_name} (needed: {preorder.quantity}, available: {product.stockquantity})',
+                        userid=request.user.id
+                    )
                 
                 # Create booking record
                 booking = Booking.objects.create(

@@ -70,6 +70,107 @@
         background: #f8d7da;
         color: #721c24;
     }
+    
+    .status-confirmed {
+        background: #cce5ff;
+        color: #004085;
+    }
+    
+    .status-processing {
+        background: #e2d5f1;
+        color: #563d7c;
+    }
+    
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #666;
+    }
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #333;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    .tab-buttons {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+    .tab-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    .tab-btn.active {
+        border-color: #F5B800;
+        background: #fffbeb;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: #F5B800;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    .submit-btn:hover { background: #d4a000; }
 </style>
 {% endblock %}
 
@@ -79,21 +180,75 @@
     
     <!-- Filter Section -->
     <div class="card">
-        <form method="GET" class="orders-toolbar">
-            <input type="text" name="search" placeholder="Search by order ID or customer..." value="{{ request.GET.search }}">
-            <select name="status" onchange="this.form.submit()">
-                <option value="">All Status</option>
-                <option value="Pending" {% if request.GET.status == "Pending" %}selected{% endif %}>Pending</option>
-                <option value="Completed" {% if request.GET.status == "Completed" %}selected{% endif %}>Completed</option>
-                <option value="Cancelled" {% if request.GET.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
-            </select>
-            <button type="submit" style="padding: 10px 20px; background: #F5B800; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Filter</button>
-        </form>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <form method="GET" class="orders-toolbar" style="margin-bottom: 0;">
+                <input type="text" name="search" placeholder="Search by order ID or customer..." value="{{ request.GET.search }}">
+                <select name="type" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    <option value="booking" {% if request.GET.type == "booking" %}selected{% endif %}>Bookings Only</option>
+                    <option value="preorder" {% if request.GET.type == "preorder" %}selected{% endif %}>Pre-Orders Only</option>
+                </select>
+                <select name="status" onchange="this.form.submit()">
+                    <option value="">All Status</option>
+                    <option value="Pending" {% if request.GET.status == "Pending" %}selected{% endif %}>Pending</option>
+                    <option value="Completed" {% if request.GET.status == "Completed" %}selected{% endif %}>Completed</option>
+                    <option value="Cancelled" {% if request.GET.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" style="padding: 10px 20px; background: #F5B800; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Filter</button>
+            </form>
+            <button onclick="openAddOrderModal()" style="padding: 10px 20px; background: #1a1a1a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">+ Add Order</button>
+        </div>
     </div>
     
-    <!-- Orders Table -->
+    <!-- Pre-Orders Table -->
+    {% if preorders %}
     <div class="card">
-        <h2>All Orders</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 style="margin: 0;">Pre-Orders</h2>
+            <a href="{% url 'chat:admin_preorders' %}" style="color: #F5B800; text-decoration: none; font-weight: 600; font-size: 14px;">Manage Pre-Orders →</a>
+        </div>
+        <table class="orders-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Customer</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in preorders %}
+                <tr>
+                    <td>
+                        <span style="background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; font-size: 11px;">PRE</span> #{{ order.orderid }}
+                        {% if order.source == 'admin' %}
+                        <br><small style="color: #666; font-size: 10px;">by Admin</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ order.product.prod_name|truncatechars:25 }}</td>
+                    <td>{{ order.full_name }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>₱{{ order.total_price|floatformat:2 }}</td>
+                    <td>{{ order.created_at|date:"m-d-Y" }}</td>
+                    <td>
+                        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                        {% if order.booking %}
+                        <br><small style="color: #065f46;">→ Order #{{ order.booking.bookingid }}</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    
+    <!-- Bookings Table -->
+    <div class="card">
+        <h2>Bookings</h2>
         <table class="orders-table">
             <thead>
                 <tr>
@@ -122,7 +277,7 @@
                 {% empty %}
                 <tr>
                     <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
-                        No orders found.
+                        No bookings found.
                     </td>
                 </tr>
                 {% endfor %}
@@ -130,4 +285,157 @@
         </table>
     </div>
 </div>
+
+<!-- Add Order Modal -->
+<div class="modal-overlay" id="addOrderModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add New Order</h2>
+            <button class="modal-close" onclick="closeAddOrderModal()">&times;</button>
+        </div>
+        
+        <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('preorder')">Pre-Order</button>
+            <button class="tab-btn" onclick="switchTab('booking')">Booking</button>
+        </div>
+        
+        <!-- Pre-Order Form -->
+        <div class="tab-content active" id="preorder-tab">
+            <form method="POST" action="{% url 'chat:admin_add_order' %}">
+                {% csrf_token %}
+                <input type="hidden" name="order_type" value="preorder">
+                
+                <div class="form-group">
+                    <label>Product *</label>
+                    <select name="product_id" required onchange="updatePrice(this)">
+                        <option value="">Select a product</option>
+                        {% for product in products %}
+                        <option value="{{ product.productid }}" data-price="{{ product.price }}">{{ product.prod_name }} - ₱{{ product.price }} ({{ product.stockquantity }} in stock)</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" name="full_name" required placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" name="email" required placeholder="Email address">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" name="phone" placeholder="Phone number">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" name="quantity" value="1" min="1" required onchange="calculateTotal()">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Variations / Details</label>
+                    <input type="text" name="variations" placeholder="Size, color, etc.">
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="2" placeholder="Additional notes"></textarea>
+                </div>
+                
+                <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                    <strong>Estimated Total: </strong><span id="preorderTotal">₱0.00</span>
+                </div>
+                
+                <button type="submit" class="submit-btn">Create Pre-Order</button>
+            </form>
+        </div>
+        
+        <!-- Booking Form -->
+        <div class="tab-content" id="booking-tab">
+            <form method="POST" action="{% url 'chat:admin_add_order' %}">
+                {% csrf_token %}
+                <input type="hidden" name="order_type" value="booking">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Customer Name *</label>
+                        <input type="text" name="customer_name" required placeholder="Full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="Email address">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" name="phone" placeholder="Phone number">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Items</label>
+                        <input type="number" name="total_items" value="1" min="1">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input type="number" name="price" step="0.01" required placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status">
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">Create Booking</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openAddOrderModal() {
+    document.getElementById('addOrderModal').classList.add('active');
+}
+
+function closeAddOrderModal() {
+    document.getElementById('addOrderModal').classList.remove('active');
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    event.target.classList.add('active');
+    document.getElementById(tab + '-tab').classList.add('active');
+}
+
+let selectedPrice = 0;
+function updatePrice(select) {
+    const option = select.options[select.selectedIndex];
+    selectedPrice = parseFloat(option.dataset.price) || 0;
+    calculateTotal();
+}
+
+function calculateTotal() {
+    const qty = parseInt(document.querySelector('#preorder-tab input[name="quantity"]').value) || 1;
+    const total = selectedPrice * qty;
+    document.getElementById('preorderTotal').textContent = '₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2});
+}
+
+document.getElementById('addOrderModal').addEventListener('click', function(e) {
+    if (e.target === this) closeAddOrderModal();
+});
+</script>
 {% endblock %}

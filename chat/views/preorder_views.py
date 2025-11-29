@@ -86,7 +86,8 @@ def handle_preorder_submit(request, product, user_data):
             delivery_date=delivery_date,
             notes=notes,
             logo_file=logo_file,
-            status='pending'
+            status='pending',
+            source='user'
         )
 
         messages.success(request, f'Your pre-order #{preorder.orderid} has been submitted successfully!')
