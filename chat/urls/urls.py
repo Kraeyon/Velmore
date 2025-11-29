@@ -48,6 +48,7 @@ urlpatterns = [
     path('api/chat/conversations/', admin_views.get_conversations_list, name='api_conversations_list'),
     path('api/chat/conversation/<int:user_id>/', admin_views.get_conversation, name='api_get_conversation'),
     path('api/chat/send/', admin_views.send_message, name='api_send_message'),
+    path('api/chat/send-file/', admin_views.send_message_with_file, name='api_send_message_with_file'),
     path('api/chat/notifications/', admin_views.get_chat_notifications, name='api_chat_notifications'),
     path('api/chat/mark-read/<int:user_id>/', admin_views.mark_conversation_read, name='api_mark_conversation_read'),
     
@@ -69,6 +70,7 @@ urlpatterns = [
     
     # Customer chat API
     path('api/customer-chat/send/', account_login.customer_chat_send, name='api_customer_chat_send'),
+    path('api/customer-chat/send-file/', account_login.customer_chat_send_with_file, name='api_customer_chat_send_with_file'),
     path('api/customer-chat/history/', account_login.customer_chat_history, name='api_customer_chat_history'),
     
     # Product detail

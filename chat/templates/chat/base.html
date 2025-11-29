@@ -67,6 +67,14 @@
         <!-- Mobile Navigation Menu -->
         <div class="lg:hidden hidden mobile-menu bg-white border-t border-gray-100 mt-4">
             <div class="flex flex-col px-4 py-4 gap-1">
+                <!-- Close/Back Button -->
+                <button onclick="toggleMobileMenu()" class="flex items-center gap-2 py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 rounded-lg transition-colors mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Close Menu</span>
+                </button>
+                <div class="border-t border-gray-100 mb-2"></div>
                 <a href="{% url 'chat:homepage' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_home_mobile %}{% endblock %}">Home</a>
                 <a href="{% url 'chat:about' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_about_mobile %}{% endblock %}">About</a>
                 <a href="{% url 'chat:products' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_products_mobile %}{% endblock %}">Our Products</a>
@@ -129,9 +137,14 @@
                     </div>
                 </div>
             </div>
+            <div id="customerFilePreview" style="display: none; padding: 8px 15px; background: #f5f5f5; border-top: 1px solid #eee; font-size: 13px;"></div>
             <div class="chatbot-input">
                 <button class="contact-agent-btn" onclick="showContactAgentModal()" title="Talk to a live agent">
                     👤
+                </button>
+                <input type="file" id="customerFileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx" onchange="handleCustomerFileSelect(event)">
+                <button onclick="document.getElementById('customerFileInput').click()" class="contact-agent-btn" title="Attach file" style="font-size: 16px;">
+                    📎
                 </button>
                 <input type="text" id="chatInput" placeholder="Write your message...">
                 <button onclick="sendMessage()" class="send-btn">
@@ -318,7 +331,22 @@
                             data.messages.forEach(msg => {
                                 const messageDiv = document.createElement('div');
                                 messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
-                                messageDiv.innerHTML = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
+                                
+                                let contentHtml = '';
+                                if (msg.content) {
+                                    contentHtml = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
+                                }
+                                
+                                // Add attachment if present
+                                if (msg.attachment_url) {
+                                    if (msg.is_image) {
+                                        contentHtml += `<img src="${msg.attachment_url}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px; cursor: pointer;" onclick="window.open('${msg.attachment_url}', '_blank')">`;
+                                    } else {
+                                        contentHtml += `<a href="${msg.attachment_url}" target="_blank" style="display: block; margin-top: 8px; color: #F5B800;">📎 View Attachment</a>`;
+                                    }
+                                }
+                                
+                                messageDiv.innerHTML = contentHtml;
                                 messagesContainer.appendChild(messageDiv);
                             });
                             
@@ -420,6 +448,12 @@
             const messagesContainer = document.getElementById('chatMessages');
             const message = input.value.trim();
             
+            // Check if there's a file to send
+            if (customerSelectedFile) {
+                await sendMessageWithFile();
+                return;
+            }
+            
             if (message) {
                 // Save quick replies container
                 const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
@@ -512,6 +546,92 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        // Customer file upload handling
+        let customerSelectedFile = null;
+        
+        function handleCustomerFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                customerSelectedFile = file;
+                const preview = document.getElementById('customerFilePreview');
+                const fileIcon = file.type.startsWith('image/') ? '🖼️' : '📄';
+                preview.innerHTML = `${fileIcon} ${file.name} <button onclick="clearCustomerFile()" style="margin-left: 10px; background: #dc3545; color: white; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 11px;">✕</button>`;
+                preview.style.display = 'block';
+            }
+        }
+        
+        function clearCustomerFile() {
+            customerSelectedFile = null;
+            document.getElementById('customerFilePreview').style.display = 'none';
+            document.getElementById('customerFileInput').value = '';
+        }
+        
+        async function sendMessageWithFile() {
+            const input = document.getElementById('chatInput');
+            const messagesContainer = document.getElementById('chatMessages');
+            const message = input.value.trim();
+            
+            if (!customerSelectedFile) return;
+            
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('attachment', customerSelectedFile);
+            
+            // Show user message with file indicator
+            const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+            const userMsg = document.createElement('div');
+            userMsg.className = 'user-message';
+            
+            let msgHtml = message ? '<p>' + escapeHtml(message) + '</p>' : '';
+            if (customerSelectedFile.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    userMsg.innerHTML = msgHtml + `<img src="${e.target.result}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px;">`;
+                };
+                reader.readAsDataURL(customerSelectedFile);
+            } else {
+                msgHtml += `<p style="font-size: 12px; color: #666;">📎 ${customerSelectedFile.name}</p>`;
+                userMsg.innerHTML = msgHtml;
+            }
+            
+            if (quickRepliesContainer) {
+                messagesContainer.insertBefore(userMsg, quickRepliesContainer);
+            } else {
+                messagesContainer.appendChild(userMsg);
+            }
+            
+            input.value = '';
+            clearCustomerFile();
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/customer-chat/send-file/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.ai_response) {
+                    const botMsg = document.createElement('div');
+                    botMsg.className = 'bot-message';
+                    botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
+                    
+                    if (quickRepliesContainer) {
+                        messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                    } else {
+                        messagesContainer.appendChild(botMsg);
+                    }
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+            } catch (error) {
+                console.error('Error sending file:', error);
+            }
         }
         
         // Quick reply function

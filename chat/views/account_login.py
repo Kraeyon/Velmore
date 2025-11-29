@@ -638,7 +638,10 @@ def customer_chat_history(request):
             'content': msg.content,
             'timestamp': msg.timestamp.strftime('%I:%M %p'),
             'is_admin': msg.user.is_staff or msg.is_ai_response,
-            'is_ai': msg.is_ai_response
+            'is_ai': msg.is_ai_response,
+            'attachment_url': msg.attachment_url,
+            'attachment_type': msg.attachment_type,
+            'is_image': msg.is_image
         } for msg in messages]
         
         return JsonResponse({
@@ -777,3 +780,82 @@ def user_notifications(request):
         'notifications': notifications,
     }
     return render(request, 'chat/notifications.html', context)
+
+
+@require_http_methods(["POST"])
+def customer_chat_send_with_file(request):
+    """API endpoint for customer chat with file attachment support"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'success': False, 'error': 'Not authenticated'}, status=401)
+    
+    try:
+        content = request.POST.get('message', '').strip()
+        attachment = request.FILES.get('attachment')
+        
+        if not content and not attachment:
+            return JsonResponse({'success': False, 'error': 'Message or attachment required'}, status=400)
+        
+        # Get or create room for this customer
+        room_name = f'Support - {request.user.username}'
+        customer_room, created = Room.objects.get_or_create(
+            name=room_name,
+            defaults={'created_by': request.user, 'description': f'Support chat for {request.user.username}'}
+        )
+        
+        # Determine attachment type
+        attachment_type = None
+        if attachment:
+            content_type = attachment.content_type
+            if content_type.startswith('image/'):
+                attachment_type = 'image'
+            else:
+                attachment_type = 'file'
+        
+        # Create customer message
+        customer_message = Message.objects.create(
+            room=customer_room,
+            user=request.user,
+            content=content,
+            attachment=attachment,
+            attachment_type=attachment_type,
+            is_ai_response=False
+        )
+        
+        response_data = {
+            'success': True,
+            'message_id': customer_message.id,
+            'timestamp': customer_message.timestamp.strftime('%I:%M %p'),
+            'attachment_url': customer_message.attachment_url,
+            'attachment_type': customer_message.attachment_type,
+            'is_image': customer_message.is_image,
+        }
+        
+        # Check if admin is active - skip AI response if so
+        if customer_room.is_admin_active():
+            response_data['ai_response'] = None
+            response_data['admin_active'] = True
+        else:
+            # Generate AI response only for text messages (not attachments)
+            if content and not attachment:
+                ai_response = generate_ai_response(content.lower())
+                
+                admin_user = User.objects.filter(is_staff=True).first()
+                if admin_user:
+                    ai_message = Message.objects.create(
+                        room=customer_room,
+                        user=admin_user,
+                        content=ai_response,
+                        is_ai_response=True
+                    )
+                    response_data['ai_response'] = {
+                        'content': ai_response,
+                        'timestamp': ai_message.timestamp.strftime('%I:%M %p')
+                    }
+            else:
+                response_data['ai_response'] = None
+            response_data['admin_active'] = False
+        
+        return JsonResponse(response_data)
+        
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

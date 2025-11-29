@@ -58,7 +58,9 @@ class Room(models.Model):
 class Message(models.Model):
     room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='messages', null=True, blank=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='messages')
-    content = models.TextField()
+    content = models.TextField(blank=True)
+    attachment = models.FileField(upload_to='chat_attachments/', null=True, blank=True)
+    attachment_type = models.CharField(max_length=20, blank=True, null=True)  # 'image', 'file'
     timestamp = models.DateTimeField(auto_now_add=True)
     is_ai_response = models.BooleanField(default=False)
     read_by_admin = models.BooleanField(default=False)
@@ -67,4 +69,14 @@ class Message(models.Model):
         ordering = ['timestamp']
 
     def __str__(self):
-        return f"{self.user.username}: {self.content[:50]}"
+        return f"{self.user.username}: {self.content[:50] if self.content else '[Attachment]'}"
+    
+    @property
+    def attachment_url(self):
+        if self.attachment:
+            return self.attachment.url
+        return None
+    
+    @property
+    def is_image(self):
+        return self.attachment_type == 'image'

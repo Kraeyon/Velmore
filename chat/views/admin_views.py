@@ -425,7 +425,10 @@ def get_conversation(request, user_id):
             'user': msg.user.username,
             'is_admin': msg.user.is_staff or msg.is_ai_response,
             'is_ai': msg.is_ai_response,
-            'user_initials': f"{msg.user.first_name[0] if msg.user.first_name else msg.user.username[0]}{msg.user.last_name[0] if msg.user.last_name else ''}".upper()
+            'user_initials': f"{msg.user.first_name[0] if msg.user.first_name else msg.user.username[0]}{msg.user.last_name[0] if msg.user.last_name else ''}".upper(),
+            'attachment_url': msg.attachment_url,
+            'attachment_type': msg.attachment_type,
+            'is_image': msg.is_image
         } for msg in messages_list]
         
         return JsonResponse({
@@ -1029,3 +1032,70 @@ def _time_ago(dt):
     else:
         days = int(seconds / 86400)
         return f'{days}d ago'
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def send_message_with_file(request):
+    """Send a message with optional file attachment"""
+    try:
+        content = request.POST.get('content', '').strip()
+        recipient_id = request.POST.get('recipient_id')
+        attachment = request.FILES.get('attachment')
+        
+        if not content and not attachment:
+            return JsonResponse({'success': False, 'error': 'Message or attachment required'}, status=400)
+        
+        if not recipient_id:
+            return JsonResponse({'success': False, 'error': 'Recipient not specified'}, status=400)
+        
+        # Get the recipient user
+        recipient = get_object_or_404(User, id=recipient_id)
+        
+        # Get the customer's specific support room
+        room_name = f'Support - {recipient.username}'
+        customer_room = Room.objects.filter(name=room_name).first()
+        
+        if not customer_room:
+            customer_room = Room.objects.create(
+                name=room_name,
+                created_by=recipient,
+                description=f'Support chat for {recipient.username}'
+            )
+        
+        # Determine attachment type
+        attachment_type = None
+        if attachment:
+            content_type = attachment.content_type
+            if content_type.startswith('image/'):
+                attachment_type = 'image'
+            else:
+                attachment_type = 'file'
+        
+        # Create message
+        message = Message.objects.create(
+            room=customer_room,
+            user=request.user,
+            content=content,
+            attachment=attachment,
+            attachment_type=attachment_type,
+            is_ai_response=False
+        )
+        
+        # Set admin as active
+        customer_room.set_admin_active(request.user, duration_minutes=30)
+        
+        return JsonResponse({
+            'success': True,
+            'message': {
+                'id': message.id,
+                'content': message.content,
+                'attachment_url': message.attachment_url,
+                'attachment_type': message.attachment_type,
+                'is_image': message.is_image,
+                'timestamp': message.timestamp.strftime('%I:%M %p'),
+                'is_admin': True
+            }
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
