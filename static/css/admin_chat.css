@@ -572,6 +572,8 @@
     padding: 8px 0;
     font-size: 14px;
     color: #666;
+    overflow: hidden;
+    word-break: break-all;
 }
 
 .info-icon {

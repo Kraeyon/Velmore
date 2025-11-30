@@ -12,7 +12,7 @@
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ preorder_stats.active }}</div><div class="text-sm text-gray-300">Active Pre-Orders</div></div>
-        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ booking_stats.active }}</div><div class="text-sm text-gray-300">Active Bookings</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ booking_stats.active }}</div><div class="text-sm text-gray-300">Active Customization</div></div>
         <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-green-400 mb-1">{{ booking_stats.completed }}</div><div class="text-sm text-gray-300">Completed</div></div>
         <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">₱{{ total_sales|floatformat:0 }}</div><div class="text-sm text-gray-300">Total Sales</div></div>
     </div>
@@ -55,7 +55,7 @@
         </div>
     </div>
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
-        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📋 Active Bookings</h2></div>
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📋 Active Customization</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th></tr></thead>
@@ -69,13 +69,13 @@
                         <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if booking.status == 'Pending' %}bg-yellow-100 text-yellow-800{% elif booking.status == 'For Layout' %}bg-indigo-100 text-indigo-800{% elif booking.status == 'For Approval' %}bg-purple-100 text-purple-800{% elif booking.status == 'For Printing' %}bg-cyan-100 text-cyan-800{% elif booking.status == 'QC' %}bg-pink-100 text-pink-800{% endif %}">{{ booking.status }}</span></td>
                         <td class="px-4 py-3"><button onclick="openBookingUpdateModal({{ booking.bookingid }}, '{{ booking.status }}', '{{ booking.price|default:0 }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
                     </tr>
-                    {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No active bookings.</td></tr>{% endfor %}
+                    {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No active customization.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">✅ Completed Bookings</h2></div>
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">✅ Completed Customization</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Receipt</th></tr></thead>
@@ -88,7 +88,7 @@
                         <td class="px-4 py-3 text-sm font-semibold text-green-600">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
                         <td class="px-4 py-3"><button onclick="showReceipt({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.bookingdate|date:'M d, Y' }}', '{{ booking.price|default:0 }}', '{{ booking.total_items|default:1 }}', '{{ booking.source }}')" class="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-200">📄 Receipt</button></td>
                     </tr>
-                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed bookings.</td></tr>{% endfor %}
+                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed customization.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>

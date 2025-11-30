@@ -186,8 +186,8 @@
         
         <div class="info-section">
             <h4>Contact Information</h4>
-            <div class="info-item">
-                <span id="infoEmail">
+            <div class="info-item overflow-hidden">
+                <span id="infoEmail" class="break-all text-sm">
                     {% if conversations %}
                         {{ conversations.0.user.email|default:"No email" }}
                     {% else %}
@@ -195,8 +195,8 @@
                     {% endif %}
                 </span>
             </div>
-            <div class="info-item">
-                <span id="infoUsername">
+            <div class="info-item overflow-hidden">
+                <span id="infoUsername" class="break-all">
                     {% if conversations %}
                         @{{ conversations.0.user.username }}
                     {% else %}
