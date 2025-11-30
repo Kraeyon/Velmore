@@ -17,16 +17,31 @@
         <p class="text-gray-500 text-sm mt-1">Manage customer pre-orders</p>
     </div>
 
-    <!-- Stats Row -->
-    <div class="grid grid-cols-2 gap-4 md:gap-6 mb-6">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Pending Orders</p>
-            <p class="text-3xl font-bold text-velmore-gold">{{ pending_count }}</p>
+    <!-- Stats Row (Dashboard Style) -->
+    <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6">
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ pending_count }}</div>
+            <div class="text-sm text-gray-300">Active Pre-Orders</div>
         </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Total Revenue (Completed)</p>
-            <p class="text-3xl font-bold text-gray-900">₱{{ total_revenue|floatformat:2 }}</p>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-green-400 mb-1">{{ finished_count }}</div>
+            <div class="text-sm text-gray-300">Finished</div>
         </div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden col-span-2 lg:col-span-1">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">₱{{ total_revenue|floatformat:0 }}</div>
+            <div class="text-sm text-gray-300">Revenue (Completed)</div>
+        </div>
+    </div>
+    
+    <!-- Info Banner -->
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+        <p class="text-sm text-blue-800">
+            <strong>📋 Pre-Order Flow:</strong> Pending → Confirmed → On-Process → For Pickup → Finished<br>
+            <span class="text-xs">When finished, a Booking is created. Revenue counts when Booking is Completed.</span>
+        </p>
     </div>
 
     <!-- Filter Section -->
@@ -40,7 +55,7 @@
                 <option value="confirmed" {% if request.GET.status == "confirmed" %}selected{% endif %}>Confirmed</option>
                 <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>On-Process</option>
                 <option value="for_pickup" {% if request.GET.status == "for_pickup" %}selected{% endif %}>For Pickup</option>
-                <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Finished</option>
+                <option value="finished" {% if request.GET.status == "finished" %}selected{% endif %}>Finished</option>
                 <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>Cancelled</option>
             </select>
             <button type="submit" class="px-6 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold hover:bg-yellow-400 transition-colors">Filter</button>
@@ -93,17 +108,21 @@
                                 {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
                                 {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
                                 {% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800
-                                {% elif order.status == 'completed' %}bg-green-100 text-green-800
+                                {% elif order.status == 'finished' %}bg-green-100 text-green-800
                                 {% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">
                                 {{ order.get_status_display }}
                             </span>
                             {% if order.booking %}
-                            <span class="block text-xs text-green-600 mt-1">→ Order #{{ order.booking.bookingid }}</span>
+                            <span class="block text-xs text-blue-600 mt-1">→ Booking #{{ order.booking.bookingid }}</span>
                             {% endif %}
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex flex-col sm:flex-row gap-2">
-                                <a href="{% url 'chat:view_receipt' order.orderid %}" class="inline-flex items-center justify-center px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg text-xs font-semibold hover:bg-gray-200 transition-colors">Receipt</a>
+                                {% if order.booking %}
+                                <a href="{% url 'chat:view_booking_receipt' order.booking.bookingid %}" class="inline-flex items-center justify-center px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-200 transition-colors">Receipt</a>
+                                {% else %}
+                                <span class="inline-flex items-center justify-center px-3 py-1.5 bg-gray-100 text-gray-400 rounded-lg text-xs font-semibold cursor-not-allowed" title="Receipt available after booking is created">Receipt</span>
+                                {% endif %}
                                 <button onclick="openUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.due_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:'' }}', '{{ order.payment_method|default:'' }}')" class="inline-flex items-center justify-center px-3 py-1.5 bg-velmore-gold text-velmore-dark rounded-lg text-xs font-semibold hover:bg-yellow-400 transition-colors">Update</button>
                             </div>
                         </td>
@@ -138,7 +157,7 @@
                         <option value="confirmed">Confirmed</option>
                         <option value="processing">On-Process</option>
                         <option value="for_pickup">For Pickup</option>
-                        <option value="completed">Finished</option>
+                        <option value="finished">Finished</option>
                         <option value="cancelled">Cancelled</option>
                     </select>
                 </div>
@@ -148,7 +167,7 @@
                 </div>
             </div>
             
-            <p class="text-xs text-gray-500 bg-gray-50 p-3 rounded-lg">ℹ️ Setting status to "Finished" will automatically create an Order record and deduct stock.</p>
+            <p class="text-xs text-gray-500 bg-blue-50 border border-blue-200 p-3 rounded-lg">ℹ️ Setting status to "Finished" will automatically create a <strong>Booking</strong> record and deduct stock. The booking will then follow its own workflow (Pending → For Layout → For Approval → For Printing → QC → Completed).</p>
             
             <!-- Payment Section -->
             <div class="border-t border-gray-100 pt-4">

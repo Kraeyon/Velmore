@@ -5,13 +5,22 @@ from .inventory import InventoryProduct
 
 
 class PreOrder(models.Model):
-    """Model for pre-orders from the product page"""
+    """Model for pre-orders from the product page
+    
+    Pre-Orders are created when users order from the product catalog.
+    
+    Status Flow:
+    Pending → Confirmed → On-Process → For Pickup → Finished or Cancelled
+    
+    When a Pre-Order reaches "Finished" status, a Booking is automatically
+    created and linked to track the final job.
+    """
     STATUS_CHOICES = [
         ('pending', 'Pending'),
         ('confirmed', 'Confirmed'),
         ('processing', 'On-Process'),
-        ('completed', 'Finished'),
         ('for_pickup', 'For Pickup'),
+        ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     ]
     

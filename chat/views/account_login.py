@@ -116,7 +116,16 @@ def products_page(request):
     return render(request, 'chat/products.html', context)
 
 def contact_page(request):
-    """Contact page - viewable by all, form submission requires authentication"""
+    """Contact page - viewable by all, form submission requires authentication
+    
+    Contact Form creates a Booking (Custom Order) immediately.
+    This is one of the two entry points for orders:
+    1. Pre-Orders - from product catalog
+    2. Bookings - from Contact Form (custom orders)
+    
+    Booking Status Flow:
+    Pending → For Layout → For Approval → For Printing → QC → Completed
+    """
     if request.method == 'POST':
         # Check if user is authenticated for form submission
         if not request.user.is_authenticated:
@@ -125,6 +134,7 @@ def contact_page(request):
         from chat.models import Customer, Booking, AdminStaff, SystemLog
         from decimal import Decimal
         from django.utils import timezone
+        from datetime import datetime
         
         # Get form data
         full_name = request.POST.get('full_name', '')
@@ -162,7 +172,7 @@ def contact_page(request):
                     role='Manager'
                 )
             
-            # Create booking
+            # Build description for the booking
             products_str = ', '.join(products) if products else 'General Inquiry'
             description = f"Products: {products_str}\nQuantity: {quantity}\n"
             if deadline:
@@ -170,23 +180,36 @@ def contact_page(request):
             if order_details:
                 description += f"Details: {order_details}"
             
+            # Parse deadline date if provided
+            deadline_date = None
+            if deadline:
+                try:
+                    deadline_date = datetime.strptime(deadline, '%Y-%m-%d').date()
+                except ValueError:
+                    pass
+            
+            # Create booking as Custom Order (source='custom')
             booking = Booking.objects.create(
                 customerid=customer,
                 adminid=admin_staff,
                 bookingdate=timezone.now(),
                 status='Pending',
-                price=Decimal('0.00')  # Will be updated by admin
+                price=Decimal('0.00'),  # Will be updated by admin
+                source='custom',  # Custom order from contact form
+                description=description,
+                deadline=deadline_date,
+                total_items=int(quantity) if quantity.isdigit() else 1
             )
             
             # Create system log
             SystemLog.objects.create(
-                actiontype='Created',
+                actiontype='Booking Created',
                 usertype='customer',
-                description=f'New order inquiry from {full_name} - Order #{booking.bookingid}',
+                description=f'New custom order from {full_name} - Booking #{booking.bookingid}',
                 userid=customer.customerid
             )
             
-            messages.success(request, f'Thank you for your inquiry! Your order #{booking.bookingid} has been received. We will contact you soon.')
+            messages.success(request, f'Thank you for your inquiry! Your booking #{booking.bookingid} has been received. We will contact you soon.')
             return redirect('chat:contact')
             
         except Exception as e:
