@@ -196,7 +196,7 @@
                                 {% if order.status == 'completed' and order.booking %}
                                 <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
                                     <p class="text-sm text-blue-800">
-                                        📋 Pre-order completed! Linked to <strong>Booking #{{ order.booking.bookingid }}</strong> 
+                                        📋 Pre-order completed! Linked to <strong>Customization #{{ order.booking.bookingid }}</strong> 
                                         {% if order.booking.status == 'Completed' %}
                                         <span class="text-green-600">(Completed ✅)</span>
                                         {% else %}
@@ -213,7 +213,7 @@
                                         🧾 View Receipt
                                     </a>
                                     {% elif order.booking %}
-                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when booking is completed">
+                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when customization is completed">
                                         🧾 Receipt (Pending)
                                     </span>
                                     {% else %}

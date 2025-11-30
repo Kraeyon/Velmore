@@ -296,13 +296,14 @@ async function loadConversation(userId, userName, userInitials) {
     currentUserId = userId;
     currentUserName = userName;
     currentUserInitials = userInitials;
+    lastMessageCount = 0; // Reset message count for new conversation
     
     try {
         const response = await fetch(`/api/chat/conversation/${userId}/`);
         const data = await response.json();
         
         if (data.success) {
-            displayMessages(data.messages);
+            displayMessages(data.messages, true); // Force scroll on initial load
             updateHeader(data.user);
             document.getElementById('messageInput').dataset.recipientId = userId;
         }
@@ -312,8 +313,18 @@ async function loadConversation(userId, userName, userInitials) {
 }
 
 // Display messages
-function displayMessages(messages) {
+let lastMessageCount = 0;
+
+function displayMessages(messages, forceScroll = false) {
     const container = document.getElementById('chatMessages');
+    
+    // Check if user is near the bottom (within 100px)
+    const isNearBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 100;
+    const hasNewMessages = messages.length > lastMessageCount;
+    
+    // Save scroll position
+    const savedScrollTop = container.scrollTop;
+    
     container.innerHTML = '';
     
     let lastDate = '';
@@ -355,7 +366,15 @@ function displayMessages(messages) {
         `;
     });
     
-    container.scrollTop = container.scrollHeight;
+    // Only scroll to bottom if: forced, user was near bottom, or new messages arrived while near bottom
+    if (forceScroll || (isNearBottom && hasNewMessages) || lastMessageCount === 0) {
+        container.scrollTop = container.scrollHeight;
+    } else {
+        // Restore scroll position when reading old messages
+        container.scrollTop = savedScrollTop;
+    }
+    
+    lastMessageCount = messages.length;
     updateMessageCount(messages.length);
 }
 

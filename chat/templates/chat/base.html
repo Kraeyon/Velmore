@@ -27,10 +27,19 @@
         </div>
 
         <!-- Mobile Menu Button -->
-        <button class="lg:hidden flex flex-col gap-1.5 p-2 mobile-menu-btn" onclick="toggleMobileMenu()">
-            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
-            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
-            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+        <button class="lg:hidden p-2 mobile-menu-btn" onclick="toggleMobileMenu()">
+            <!-- Hamburger Icon (shown when menu closed) -->
+            <div class="hamburger-icon flex flex-col gap-1.5">
+                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+            </div>
+            <!-- Back Arrow (shown when menu open) -->
+            <div class="back-arrow-icon hidden w-10 h-10 bg-velmore-gold rounded-full flex items-center justify-center shadow-md">
+                <svg class="w-5 h-5 text-velmore-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </div>
         </button>
 
         <!-- Desktop Navigation -->
@@ -84,15 +93,6 @@
     <!-- Mobile Navigation Menu -->
     <div class="lg:hidden hidden mobile-menu bg-white border-t border-gray-100 mt-4">
         <div class="flex flex-col px-4 py-4 gap-1">
-            <!-- Close/Back Button -->
-            <button onclick="toggleMobileMenu()"
-                class="flex items-center gap-2 py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 rounded-lg transition-colors mb-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span>Close Menu</span>
-            </button>
-            <div class="border-t border-gray-100 mb-2"></div>
             <a href="{% url 'chat:homepage' %}"
                 class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_home_mobile %}{% endblock %}">Home</a>
             <a href="{% url 'chat:about' %}"
@@ -368,19 +368,20 @@
     // Mobile menu toggle
     function toggleMobileMenu() {
         const mobileMenu = document.querySelector('.mobile-menu');
-        const hamburgerLines = document.querySelectorAll('.hamburger-line');
+        const hamburgerIcon = document.querySelector('.hamburger-icon');
+        const backArrowIcon = document.querySelector('.back-arrow-icon');
 
         mobileMenu.classList.toggle('hidden');
 
-        // Animate hamburger to X
+        // Toggle between hamburger and back arrow
         if (!mobileMenu.classList.contains('hidden')) {
-            hamburgerLines[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-            hamburgerLines[1].style.opacity = '0';
-            hamburgerLines[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+            hamburgerIcon.classList.add('hidden');
+            backArrowIcon.classList.remove('hidden');
+            backArrowIcon.classList.add('flex');
         } else {
-            hamburgerLines[0].style.transform = 'none';
-            hamburgerLines[1].style.opacity = '1';
-            hamburgerLines[2].style.transform = 'none';
+            hamburgerIcon.classList.remove('hidden');
+            backArrowIcon.classList.add('hidden');
+            backArrowIcon.classList.remove('flex');
         }
     }
 
@@ -389,12 +390,13 @@
         const mobileMenu = document.querySelector('.mobile-menu');
         const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
 
-        if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+        if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target) && !mobileMenu.classList.contains('hidden')) {
             mobileMenu.classList.add('hidden');
-            const hamburgerLines = document.querySelectorAll('.hamburger-line');
-            hamburgerLines[0].style.transform = 'none';
-            hamburgerLines[1].style.opacity = '1';
-            hamburgerLines[2].style.transform = 'none';
+            const hamburgerIcon = document.querySelector('.hamburger-icon');
+            const backArrowIcon = document.querySelector('.back-arrow-icon');
+            hamburgerIcon.classList.remove('hidden');
+            backArrowIcon.classList.add('hidden');
+            backArrowIcon.classList.remove('flex');
         }
     });
 
@@ -422,13 +424,31 @@
         if (chatbot.style.display === 'none') {
             chatbot.style.display = 'block';
             trigger.style.display = 'none';
+            localStorage.setItem('chatbotOpen', 'true');
             // Load chat history when opening
             loadChatHistory();
         } else {
             chatbot.style.display = 'none';
             trigger.style.display = 'flex';
+            localStorage.setItem('chatbotOpen', 'false');
         }
     }
+    
+    // Initialize chatbot state from localStorage (start minimized by default)
+    (function initChatbotState() {
+        const chatbot = document.getElementById('chatbot');
+        const trigger = document.getElementById('chatbotTrigger');
+        if (chatbot && trigger) {
+            const isOpen = localStorage.getItem('chatbotOpen') === 'true';
+            if (isOpen) {
+                chatbot.style.display = 'block';
+                trigger.style.display = 'none';
+            } else {
+                chatbot.style.display = 'none';
+                trigger.style.display = 'flex';
+            }
+        }
+    })();
 
     // Check if user is authenticated (set by Django)
     const isAuthenticated = document.body.dataset.authenticated === 'true';

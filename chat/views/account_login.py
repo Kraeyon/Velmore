@@ -206,7 +206,7 @@ def contact_page(request):
                 userid=customer.customerid
             )
             
-            messages.success(request, f'Thank you for your inquiry! Your booking #{booking.bookingid} has been received. We will contact you soon.')
+            messages.success(request, f'Thank you for your inquiry! Your customization request #{booking.bookingid} has been received. We will contact you soon.')
             return redirect('chat:contact')
             
         except Exception as e:
