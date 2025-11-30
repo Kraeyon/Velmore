@@ -58,10 +58,13 @@ def about_page(request):
     return render(request, 'chat/about.html')
 
 def products_page(request):
-    """Products page - accessible for all users"""
+    """Products page - accessible for all users with search and pagination"""
     from chat.models import InventoryProduct
+    from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+    from django.db.models import Q
     
-    # Get selected category from query params
+    # Get query params
+    search_query = request.GET.get('search', '').strip()
     selected_category = request.GET.get('category', '')
     
     # Get all available products from inventory
@@ -70,12 +73,20 @@ def products_page(request):
         stockquantity__gt=0
     )
     
-    # Get unique categories for dropdown
+    # Get unique categories for dropdown (before filtering)
     categories = InventoryProduct.objects.filter(
         availability=True,
         stockquantity__gt=0
     ).values_list('prod_type', flat=True).distinct().order_by('prod_type')
     categories = [c for c in categories if c]  # Remove None/empty values
+    
+    # Apply search filter
+    if search_query:
+        products = products.filter(
+            Q(prod_name__icontains=search_query) |
+            Q(prod_type__icontains=search_query) |
+            Q(prod_description__icontains=search_query)
+        )
     
     # Filter by category if selected
     if selected_category:
@@ -83,10 +94,24 @@ def products_page(request):
     
     products = products.order_by('prod_name')
     
+    # Pagination - 9 items per page (3x3 grid)
+    paginator = Paginator(products, 9)
+    page = request.GET.get('page', 1)
+    
+    try:
+        products_page = paginator.page(page)
+    except PageNotAnInteger:
+        products_page = paginator.page(1)
+    except EmptyPage:
+        products_page = paginator.page(paginator.num_pages)
+    
     context = {
-        'products': products,
+        'products': products_page,
         'categories': categories,
         'selected_category': selected_category,
+        'search_query': search_query,
+        'page_obj': products_page,
+        'paginator': paginator,
     }
     return render(request, 'chat/products.html', context)
 
