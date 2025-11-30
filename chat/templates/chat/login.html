@@ -6,48 +6,119 @@
 {% block content %}
 <div class="auth-container">
     {% include 'chat/components/auth_logo.html' %}
-    
+
     <div class="auth-main">
         <a href="{% url 'chat:homepage' %}" class="auth-back-home">← Home</a>
         <div class="auth-box">
             <h1>Welcome Back</h1>
             <p class="subtitle">Sign in to your account</p>
-            
+
             {% if form.non_field_errors %}
-                <div class="error-message">
-                    {{ form.non_field_errors }}
-                </div>
+            <div class="error-message">
+                {{ form.non_field_errors }}
+            </div>
             {% endif %}
-            
+
             <form method="post" class="auth-form">
                 {% csrf_token %}
                 {% if request.GET.next %}
-                    <input type="hidden" name="next" value="{{ request.GET.next }}">
+                <input type="hidden" name="next" value="{{ request.GET.next }}">
                 {% endif %}
-                
+
                 <div class="form-group">
                     <label for="{{ form.username.id_for_label }}">Username</label>
                     {{ form.username }}
                     {% if form.username.errors %}
-                        <span class="field-error">{{ form.username.errors.0 }}</span>
+                    <span class="field-error">{{ form.username.errors.0 }}</span>
                     {% endif %}
                 </div>
-                
+
                 <div class="form-group">
                     <label for="{{ form.password.id_for_label }}">Password</label>
-                    {{ form.password }}
+                    <div class="password-input-wrapper">
+                        {{ form.password }}
+                        <button type="button" class="password-toggle" onclick="togglePassword(this)">
+                            <svg class="eye-icon eye-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <svg class="eye-icon eye-closed" style="display:none;" xmlns="http://www.w3.org/2000/svg"
+                                width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path
+                                    d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                                </path>
+                                <line x1="1" y1="1" x2="23" y2="23"></line>
+                            </svg>
+                        </button>
+                    </div>
                     {% if form.password.errors %}
-                        <span class="field-error">{{ form.password.errors.0 }}</span>
+                    <span class="field-error">{{ form.password.errors.0 }}</span>
                     {% endif %}
                 </div>
-                
+
                 <button type="submit" class="btn-primary">Sign In</button>
             </form>
-            
+
             <p class="auth-switch">
                 Don't have an account? <a href="{% url 'chat:register' %}">Sign up</a>
             </p>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .password-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .password-input-wrapper input {
+        width: 100%;
+        padding-right: 40px;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 10px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 5px;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .password-toggle:hover {
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword(button) {
+        const wrapper = button.closest('.password-input-wrapper');
+        const input = wrapper.querySelector('input');
+        const eyeOpen = button.querySelector('.eye-open');
+        const eyeClosed = button.querySelector('.eye-closed');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            eyeOpen.style.display = 'none';
+            eyeClosed.style.display = 'block';
+        } else {
+            input.type = 'password';
+            eyeOpen.style.display = 'block';
+            eyeClosed.style.display = 'none';
+        }
+    }
+</script>
 {% endblock %}
