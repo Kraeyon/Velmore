@@ -160,7 +160,7 @@
 {% block content %}
 <div class="settings-container">
     <div class="settings-header">
-        <h1>⚙️ Chatbot Settings</h1>
+        <h1>Chatbot Settings</h1>
         <p>Configure pricing, contact information, and automated responses for the customer chatbot</p>
     </div>
     
@@ -177,7 +177,7 @@
         
         <!-- Pricing Section - Apparel & DTF -->
         <div class="settings-section">
-            <h2>👕 Apparel & DTF Printing Prices</h2>
+            <h2>Apparel & DTF Printing Prices</h2>
             <p class="description">Set prices for apparel and DTF printing services</p>
             
             <div class="form-row">
@@ -209,7 +209,7 @@
         
         <!-- Pricing Section - Tarpaulin & Banners -->
         <div class="settings-section">
-            <h2>🎨 Tarpaulin & Banners Prices</h2>
+            <h2>Tarpaulin & Banners Prices</h2>
             <p class="description">Set prices for tarpaulin and banner printing</p>
             
             <div class="form-row">
@@ -227,7 +227,7 @@
         
         <!-- Pricing Section - Stickers & Vinyl -->
         <div class="settings-section">
-            <h2>🏷️ Stickers & Vinyl Prices</h2>
+            <h2>Stickers & Vinyl Prices</h2>
             <p class="description">Set prices for stickers and vinyl printing</p>
             
             <div class="form-row">
@@ -247,7 +247,7 @@
         
         <!-- Pricing Section - Promotional Items -->
         <div class="settings-section">
-            <h2>🎁 Promotional Items Prices</h2>
+            <h2>Promotional Items Prices</h2>
             <p class="description">Set prices for mugs, lanyards, and other promotional items</p>
             
             <div class="form-row">
@@ -281,7 +281,7 @@
         
         <!-- Pricing Section - ID & Services -->
         <div class="settings-section">
-            <h2>🪪 ID Printing & Services</h2>
+            <h2>ID Printing & Services</h2>
             <p class="description">Set prices for ID printing and finishing services</p>
             
             <div class="form-row">
@@ -301,7 +301,7 @@
         
         <!-- Contact Information Section -->
         <div class="settings-section">
-            <h2>📞 Contact Information</h2>
+            <h2>Contact Information</h2>
             <p class="description">Contact details shown to customers in chatbot responses</p>
             
             <div class="form-row">
@@ -321,7 +321,7 @@
         
         <!-- Custom Responses Section -->
         <div class="settings-section">
-            <h2>💬 Chatbot Responses</h2>
+            <h2>Chatbot Responses</h2>
             <p class="description">Customize what the chatbot says to customers</p>
             
             <div class="form-group">
@@ -355,9 +355,43 @@
             </div>
         </div>
         
+        <!-- Delivery & Turnaround Section -->
+        <div class="settings-section">
+            <h2>Delivery & Turnaround Time</h2>
+            <p class="description">Set delivery times and production turnaround</p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="metro_delivery_days">Metro Manila Delivery</label>
+                    <input type="text" id="metro_delivery_days" name="metro_delivery_days" value="{{ settings.metro_delivery_days }}" required>
+                    <small>e.g., "1-2 days"</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="provincial_delivery_days">Provincial Delivery</label>
+                    <input type="text" id="provincial_delivery_days" name="provincial_delivery_days" value="{{ settings.provincial_delivery_days }}" required>
+                    <small>e.g., "3-5 days"</small>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="standard_turnaround">Standard Turnaround</label>
+                    <input type="text" id="standard_turnaround" name="standard_turnaround" value="{{ settings.standard_turnaround }}" required>
+                    <small>e.g., "3-5 business days"</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="rush_turnaround">Rush Order Turnaround</label>
+                    <input type="text" id="rush_turnaround" name="rush_turnaround" value="{{ settings.rush_turnaround }}" required>
+                    <small>e.g., "1-2 business days (additional fee)"</small>
+                </div>
+            </div>
+        </div>
+        
         <!-- Business Information Section -->
         <div class="settings-section">
-            <h2>🏢 Business Information</h2>
+            <h2>Business Information</h2>
             <p class="description">Additional business details for customers</p>
             
             <div class="form-row">
@@ -389,7 +423,7 @@
         
 
         <div class="btn-container">
-            <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
             <button type="button" class="btn btn-secondary" onclick="window.close()">Cancel</button>
         </div>
         

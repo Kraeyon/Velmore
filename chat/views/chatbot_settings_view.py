@@ -44,6 +44,12 @@ def chatbot_settings_view(request):
             settings.order_status_message = request.POST.get('order_status_message')
             settings.payment_terms_message = request.POST.get('payment_terms_message')
             
+            # Update delivery & turnaround
+            settings.metro_delivery_days = request.POST.get('metro_delivery_days', '1-2 days')
+            settings.provincial_delivery_days = request.POST.get('provincial_delivery_days', '3-5 days')
+            settings.standard_turnaround = request.POST.get('standard_turnaround', '3-5 business days')
+            settings.rush_turnaround = request.POST.get('rush_turnaround', '1-2 business days (additional fee applies)')
+            
             # Update business information
             settings.business_hours = request.POST.get('business_hours')
             settings.business_address = request.POST.get('business_address')
