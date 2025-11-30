@@ -42,6 +42,7 @@ urlpatterns = [
     path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
     path('admin-dashboard/preorders/', admin_views.admin_preorders, name='admin_preorders'),
     path('admin-dashboard/preorders/<int:order_id>/update/', admin_views.admin_preorder_update, name='admin_preorder_update'),
+    path('admin-dashboard/booking/<int:booking_id>/update/', admin_views.admin_booking_update, name='admin_booking_update'),
     path('admin-dashboard/orders/add/', admin_views.admin_add_order, name='admin_add_order'),
     
     # Chat API endpoints

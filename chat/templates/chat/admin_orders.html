@@ -1,317 +1,203 @@
 {% extends 'chat/base_admin.html' %}
 {% load static %}
-
-{% block title %}Orders - Velmore Arts{% endblock %}
-
+{% block title %}Order Management - Velmore Arts{% endblock %}
 {% block extra_css %}
-<style>
-    .menu-item[data-page="orders"] { background: #1a1a1a; color: #F5B800; }
-</style>
+<style>.menu-item[data-page="orders"] { background: #1a1a1a; color: #F5B800; }</style>
 {% endblock %}
-
 {% block content %}
 <div class="max-w-7xl mx-auto">
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Orders</h1>
-            <p class="text-gray-500 text-sm mt-1">Manage all orders and bookings</p>
-        </div>
-        <button onclick="openAddOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors">
-            <span>+</span> Add Order
-        </button>
+        <div><h1 class="text-2xl md:text-3xl font-bold text-gray-900">Order Management</h1><p class="text-gray-500 text-sm mt-1">Manage all pre-orders and bookings</p></div>
+        <button onclick="openAddOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800"><span>+</span> Add Order</button>
     </div>
-    
-    <!-- Filter Section -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ preorder_stats.active }}</div><div class="text-sm text-gray-300">Active Pre-Orders</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ booking_stats.active }}</div><div class="text-sm text-gray-300">Active Bookings</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-green-400 mb-1">{{ booking_stats.completed }}</div><div class="text-sm text-gray-300">Completed</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">₱{{ total_sales|floatformat:0 }}</div><div class="text-sm text-gray-300">Total Sales</div></div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border p-4 mb-6">
         <form method="GET" class="flex flex-col sm:flex-row gap-3 flex-wrap">
-            <input type="text" name="search" placeholder="Search by order ID or customer..." value="{{ request.GET.search }}" 
-                class="flex-1 min-w-[200px] px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold focus:border-transparent">
-            <select name="type" onchange="this.form.submit()" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+            <input type="text" name="search" placeholder="Search..." value="{{ request.GET.search }}" class="flex-1 min-w-[200px] px-4 py-2.5 border rounded-xl text-sm">
+            <select name="type" onchange="this.form.submit()" class="px-4 py-2.5 border rounded-xl text-sm bg-white">
                 <option value="">All Types</option>
-                <option value="booking" {% if request.GET.type == "booking" %}selected{% endif %}>Bookings Only</option>
-                <option value="preorder" {% if request.GET.type == "preorder" %}selected{% endif %}>Pre-Orders Only</option>
+                <option value="preorder" {% if request.GET.type == "preorder" %}selected{% endif %}>Pre-Orders</option>
+                <option value="booking" {% if request.GET.type == "booking" %}selected{% endif %}>Bookings</option>
             </select>
-            <select name="status" onchange="this.form.submit()" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+            <select name="status" onchange="this.form.submit()" class="px-4 py-2.5 border rounded-xl text-sm bg-white">
                 <option value="">All Status</option>
                 <option value="Pending" {% if request.GET.status == "Pending" %}selected{% endif %}>Pending</option>
+                <option value="Confirmed" {% if request.GET.status == "Confirmed" %}selected{% endif %}>Confirmed</option>
+                <option value="On-Process" {% if request.GET.status == "On-Process" %}selected{% endif %}>On-Process</option>
                 <option value="Completed" {% if request.GET.status == "Completed" %}selected{% endif %}>Completed</option>
-                <option value="Cancelled" {% if request.GET.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
             </select>
-            <button type="submit" class="px-6 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold hover:bg-yellow-400 transition-colors">
-                Filter
-            </button>
+            <button type="submit" class="px-6 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold">Filter</button>
         </form>
     </div>
-    
-    <!-- Pre-Orders Table -->
-    {% if preorders %}
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
-        <div class="p-4 md:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 class="text-lg font-bold text-gray-900">Pre-Orders</h2>
-            <a href="{% url 'chat:admin_preorders' %}" class="text-velmore-gold hover:text-velmore-gold-dark font-semibold text-sm">Manage Pre-Orders →</a>
-        </div>
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📦 Pre-Orders</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Order ID</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Product</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">Qty</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Total</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden lg:table-cell">Date</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th>
-                    </tr>
-                </thead>
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Product</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Total</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
-                    {% for order in preorders %}
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3">
-                            <span class="inline-block px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded font-medium">PRE</span>
-                            <span class="font-medium text-gray-900">#{{ order.orderid }}</span>
-                            {% if order.source == 'admin' %}
-                            <span class="block text-xs text-gray-400 mt-0.5">by Admin</span>
-                            {% endif %}
-                        </td>
-                        <td class="px-4 py-3 text-sm text-gray-600 hidden md:table-cell">{{ order.product.prod_name|truncatechars:25 }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-900">{{ order.full_name }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-600 hidden sm:table-cell">{{ order.quantity }}</td>
-                        <td class="px-4 py-3 text-sm font-semibold text-gray-900">₱{{ order.total_price|floatformat:2 }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-500 hidden lg:table-cell">{{ order.created_at|date:"M d, Y" }}</td>
-                        <td class="px-4 py-3">
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800
-                                {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
-                                {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
-                                {% elif order.status == 'completed' %}bg-green-100 text-green-800
-                                {% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">
-                                {{ order.get_status_display }}
-                            </span>
-                            {% if order.booking %}
-                            <span class="block text-xs text-green-600 mt-1">→ Order #{{ order.booking.bookingid }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="px-4 py-3">
-                            <a href="{% url 'chat:view_receipt' order.orderid %}" class="text-velmore-gold hover:text-velmore-gold-dark font-semibold text-sm">Receipt</a>
-                        </td>
+                    {% for order in all_preorders %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded">PRE</span> #{{ order.orderid }}</td>
+                        <td class="px-4 py-3 text-sm hidden md:table-cell">{{ order.product.prod_name|truncatechars:20 }}</td>
+                        <td class="px-4 py-3 text-sm">{{ order.full_name }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold">₱{{ order.total_price|floatformat:2 }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span>{% if order.booking %}<span class="block text-xs text-blue-600 mt-1">→ Booking #{{ order.booking.bookingid }}</span>{% endif %}</td>
+                        <td class="px-4 py-3"><button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.due_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
                     </tr>
-                    {% endfor %}
+                    {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No pre-orders found.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
-    {% endif %}
-    
-    <!-- Bookings Table -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="p-4 md:p-6 border-b border-gray-100">
-            <h2 class="text-lg font-bold text-gray-900">Bookings</h2>
-        </div>
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📋 Active Bookings</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Order ID</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">Date</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Items</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th>
-                    </tr>
-                </thead>
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
-                    {% for order in orders %}
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-4 py-3 font-medium text-gray-900">#{{ order.bookingid }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-900">{{ order.customer_name }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">{{ order.bookingdate|date:"M d, Y" }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-600 hidden md:table-cell">{{ order.total_items|default:"0" }}</td>
-                        <td class="px-4 py-3 text-sm font-semibold text-gray-900">₱{{ order.price|floatformat:2|default:"0.00" }}</td>
-                        <td class="px-4 py-3">
-                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                {% if order.status == 'Pending' %}bg-yellow-100 text-yellow-800
-                                {% elif order.status == 'Completed' %}bg-green-100 text-green-800
-                                {% elif order.status == 'Cancelled' %}bg-red-100 text-red-800{% endif %}">
-                                {{ order.status|default:"Pending" }}
-                            </span>
-                        </td>
-                        <td class="px-4 py-3">
-                            <a href="{% url 'chat:view_booking_receipt' order.bookingid %}" class="text-velmore-gold hover:text-velmore-gold-dark font-semibold text-sm">Receipt</a>
-                        </td>
+                    {% for booking in active_bookings %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}{% if booking.linked_preorder_obj %}<span class="block text-xs text-blue-600">← PRE #{{ booking.linked_preorder_obj.orderid }}</span>{% endif %}</td>
+                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Custom</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Pre-Order</span>{% endif %}</td>
+                        <td class="px-4 py-3 text-sm">{{ booking.customer_name }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if booking.status == 'Pending' %}bg-yellow-100 text-yellow-800{% elif booking.status == 'For Layout' %}bg-indigo-100 text-indigo-800{% elif booking.status == 'For Approval' %}bg-purple-100 text-purple-800{% elif booking.status == 'For Printing' %}bg-cyan-100 text-cyan-800{% elif booking.status == 'QC' %}bg-pink-100 text-pink-800{% endif %}">{{ booking.status }}</span></td>
+                        <td class="px-4 py-3"><button onclick="openBookingUpdateModal({{ booking.bookingid }}, '{{ booking.status }}', '{{ booking.price|default:0 }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
                     </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="7" class="px-4 py-12 text-center text-gray-400">No bookings found.</td>
-                    </tr>
-                    {% endfor %}
+                    {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No active bookings.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>
+    </div>
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">✅ Completed Bookings</h2></div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Receipt</th></tr></thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for booking in completed_bookings %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}{% if booking.linked_preorder_obj %}<span class="block text-xs text-blue-600">← PRE #{{ booking.linked_preorder_obj.orderid }}</span>{% endif %}</td>
+                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Custom</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Pre-Order</span>{% endif %}</td>
+                        <td class="px-4 py-3 text-sm">{{ booking.customer_name }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-green-600">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
+                        <td class="px-4 py-3"><button onclick="showReceipt({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.bookingdate|date:'M d, Y' }}', '{{ booking.price|default:0 }}', '{{ booking.total_items|default:1 }}', '{{ booking.source }}')" class="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-200">📄 Receipt</button></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed bookings.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- Receipt Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="receiptModal">
+    <div class="bg-white rounded-2xl w-full max-w-md">
+        <div class="p-5 border-b flex justify-between items-center"><h3 class="text-lg font-bold">Receipt</h3><button onclick="closeReceiptModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
+        <div id="receiptContent" class="p-6"><div class="text-center mb-6"><div class="text-xl font-bold text-velmore-gold">VELMORE ARTS</div><p class="text-gray-500 text-sm">& Printing Services</p></div><div id="receiptDetails"></div><div class="mt-6 pt-4 border-t text-center text-gray-500 text-xs">Thank you for your order!</div></div>
+        <div class="p-4 border-t flex gap-3"><button onclick="printReceipt()" class="flex-1 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold">🖨️ Print</button><button onclick="closeReceiptModal()" class="flex-1 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-semibold">Close</button></div>
     </div>
 </div>
 
 <!-- Add Order Modal -->
 <div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="addOrderModal">
     <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-            <h2 class="text-xl font-bold text-gray-900">Add New Order</h2>
-            <button onclick="closeAddOrderModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
-        </div>
-        
+        <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h2 class="text-xl font-bold">Add New Order</h2><button onclick="closeAddOrderModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
         <div class="p-6">
-            <div class="flex gap-2 mb-6">
-                <button class="tab-btn flex-1 py-3 px-4 rounded-xl border-2 border-velmore-gold bg-yellow-50 font-semibold text-sm" onclick="switchTab('preorder')">Pre-Order</button>
-                <button class="tab-btn flex-1 py-3 px-4 rounded-xl border-2 border-gray-200 font-semibold text-sm" onclick="switchTab('booking')">Booking</button>
-            </div>
-            
-            <!-- Pre-Order Form -->
-            <div class="tab-content" id="preorder-tab">
-                <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4" enctype="multipart/form-data">
-                    {% csrf_token %}
-                    <input type="hidden" name="order_type" value="preorder">
-                    
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product *</label>
-                        <select name="product_id" required onchange="updatePrice(this)" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                            <option value="">Select a product</option>
-                            {% for product in products %}
-                            <option value="{{ product.productid }}" data-price="{{ product.price }}">{{ product.prod_name }} - ₱{{ product.price }}</option>
-                            {% endfor %}
-                        </select>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Customer Name *</label>
-                            <input type="text" name="full_name" required placeholder="Full name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email *</label>
-                            <input type="email" name="email" required placeholder="Email" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Phone</label>
-                            <input type="text" name="phone" placeholder="Phone number" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Quantity *</label>
-                            <input type="number" name="quantity" value="1" min="1" required onchange="calculateTotal()" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Specifications (Size, Color, Materials)</label>
-                        <input type="text" name="variations" placeholder="e.g., Large, Red, Cotton" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Due Date</label>
-                            <input type="date" name="due_date" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Design File</label>
-                            <input type="file" name="design_file" accept="image/*,.pdf,.ai,.psd" class="w-full px-2 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-velmore-gold file:text-velmore-dark file:font-semibold file:text-xs">
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-1.5">Notes</label>
-                        <textarea name="notes" rows="2" placeholder="Additional notes..." class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold resize-none"></textarea>
-                    </div>
-                    
-                    <div class="bg-gray-50 p-4 rounded-xl">
-                        <span class="font-semibold text-gray-700">Estimated Total: </span>
-                        <span id="preorderTotal" class="text-velmore-gold font-bold">₱0.00</span>
-                    </div>
-                    
-                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold hover:bg-yellow-400 transition-colors">
-                        Create Pre-Order
-                    </button>
+            <div class="flex gap-2 mb-6"><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-velmore-gold bg-yellow-50 font-semibold text-sm" onclick="switchTab('preorder')">Pre-Order</button><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm" onclick="switchTab('booking')">Custom Booking</button></div>
+            <div id="preorder-tab">
+                <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="order_type" value="preorder">
+                    <div><label class="block text-sm font-semibold mb-1">Product *</label><select name="product_id" required onchange="updatePrice(this)" class="w-full px-4 py-2.5 border rounded-xl text-sm"><option value="">Select product</option>{% for product in products %}<option value="{{ product.productid }}" data-price="{{ product.price }}">{{ product.prod_name }} - ₱{{ product.price }}</option>{% endfor %}</select></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Name *</label><input type="text" name="full_name" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Email *</label><input type="email" name="email" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Phone</label><input type="text" name="phone" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Quantity *</label><input type="number" name="quantity" value="1" min="1" required onchange="calculateTotal()" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
+                    <div><label class="block text-sm font-semibold mb-1">Due Date</label><input type="date" name="due_date" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+                    <div class="bg-gray-50 p-4 rounded-xl"><span class="font-semibold">Total: </span><span id="preorderTotal" class="text-velmore-gold font-bold">₱0.00</span></div>
+                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Pre-Order</button>
                 </form>
             </div>
-            
-            <!-- Booking Form -->
-            <div class="tab-content hidden" id="booking-tab">
-                <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4">
-                    {% csrf_token %}
-                    <input type="hidden" name="order_type" value="booking">
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Customer Name *</label>
-                            <input type="text" name="customer_name" required placeholder="Full name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Email</label>
-                            <input type="email" name="email" placeholder="Email" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Price (₱) *</label>
-                            <input type="number" name="price" step="0.01" required placeholder="0.00" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-700 mb-1.5">Status</label>
-                            <select name="status" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                                <option value="Pending">Pending</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold hover:bg-yellow-400 transition-colors">
-                        Create Booking
-                    </button>
+            <div id="booking-tab" class="hidden">
+                <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4">{% csrf_token %}<input type="hidden" name="order_type" value="booking">
+                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Name *</label><input type="text" name="customer_name" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Email</label><input type="email" name="email" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Price (₱)</label><input type="number" name="price" step="0.01" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Items</label><input type="number" name="total_items" value="1" min="1" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
+                    <div><label class="block text-sm font-semibold mb-1">Description</label><textarea name="description" rows="2" class="w-full px-4 py-2.5 border rounded-xl text-sm resize-none"></textarea></div>
+                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Booking</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Update Pre-Order Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="preorderUpdateModal">
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h3 class="text-lg font-bold">Update Pre-Order #<span id="preorderModalId"></span></h3><button onclick="closePreorderUpdateModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
+        <form method="POST" id="preorderUpdateForm" class="p-6 space-y-4" enctype="multipart/form-data">{% csrf_token %}
+            <div class="grid grid-cols-2 gap-4">
+                <div><label class="block text-sm font-semibold mb-1">Status</label><select name="status" id="preorderModalStatus" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="processing">On-Process</option><option value="for_pickup">For Pickup</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+                <div><label class="block text-sm font-semibold mb-1">Due Date</label><input type="date" name="due_date" id="preorderModalDueDate" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><p class="text-xs text-blue-800">💡 Setting status to "Completed" will create a Booking and deduct stock.</p></div>
+            <div class="border-t pt-4"><h4 class="text-sm font-bold mb-3">💳 Payment</h4>
+                <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Amount Paid (₱)</label><input type="number" name="amount_paid" id="preorderModalAmountPaid" step="0.01" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Method</label><select name="payment_method" id="preorderModalPaymentMethod" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="">-- Select --</option><option value="cash">Cash</option><option value="gcash">GCash</option><option value="bank_transfer">Bank Transfer</option></select></div></div>
+            </div>
+            <div><label class="block text-sm font-semibold mb-1">Admin Notes</label><textarea name="admin_notes" id="preorderModalNotes" rows="2" class="w-full px-4 py-2.5 border rounded-xl text-sm resize-none"></textarea></div>
+            <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Update Booking Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="bookingUpdateModal">
+    <div class="bg-white rounded-2xl w-full max-w-md">
+        <div class="p-6 border-b flex justify-between items-center"><h3 class="text-lg font-bold">Update Booking #<span id="bookingModalId"></span></h3><button onclick="closeBookingUpdateModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
+        <form method="POST" id="bookingUpdateForm" class="p-6 space-y-4">{% csrf_token %}
+            <div><label class="block text-sm font-semibold mb-1">Status</label><select name="status" id="bookingModalStatus" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="Pending">Pending</option><option value="For Layout">For Layout</option><option value="For Approval">For Approval</option><option value="For Printing">For Printing</option><option value="QC">Quality Check</option><option value="Completed">Completed</option><option value="Cancelled">Cancelled</option></select></div>
+            <div><label class="block text-sm font-semibold mb-1">Price (₱)</label><input type="number" name="price" id="bookingModalPrice" step="0.01" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><p class="text-xs text-blue-800">💡 Only Completed bookings count towards sales.</p></div>
+            <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Save Changes</button>
+        </form>
+    </div>
+</div>
+
 <script>
-function openAddOrderModal() {
-    document.getElementById('addOrderModal').classList.remove('hidden');
-    document.getElementById('addOrderModal').classList.add('flex');
+function showReceipt(id, customer, date, price, items, source) {
+    const typeLabel = source === 'custom' ? 'Custom Order' : 'From Pre-Order';
+    document.getElementById('receiptDetails').innerHTML = `<div class="space-y-3"><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Booking ID</span><span class="font-semibold">#${id}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Type</span><span class="font-semibold">${typeLabel}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Customer</span><span class="font-semibold">${customer}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Date</span><span class="font-semibold">${date}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Items</span><span class="font-semibold">${items}</span></div><div class="flex justify-between py-3 bg-gray-50 rounded-lg px-3"><span class="text-gray-700 font-semibold">Total</span><span class="text-velmore-gold font-bold text-lg">₱${parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div></div>`;
+    document.getElementById('receiptModal').classList.remove('hidden'); document.getElementById('receiptModal').classList.add('flex');
 }
-
-function closeAddOrderModal() {
-    document.getElementById('addOrderModal').classList.add('hidden');
-    document.getElementById('addOrderModal').classList.remove('flex');
-}
-
-function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach((btn, i) => {
-        btn.classList.toggle('border-velmore-gold', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1));
-        btn.classList.toggle('bg-yellow-50', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1));
-        btn.classList.toggle('border-gray-200', !((tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)));
-    });
-    document.getElementById('preorder-tab').classList.toggle('hidden', tab !== 'preorder');
-    document.getElementById('booking-tab').classList.toggle('hidden', tab !== 'booking');
-}
-
+function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); document.getElementById('receiptModal').classList.remove('flex'); }
+function printReceipt() { const content = document.getElementById('receiptContent').innerHTML; const w = window.open('', '_blank'); w.document.write('<html><head><title>Receipt</title><style>body{font-family:Arial;padding:20px;max-width:400px;margin:auto;}</style></head><body>' + content + '</body></html>'); w.document.close(); w.print(); }
+function openAddOrderModal() { document.getElementById('addOrderModal').classList.remove('hidden'); document.getElementById('addOrderModal').classList.add('flex'); }
+function closeAddOrderModal() { document.getElementById('addOrderModal').classList.add('hidden'); document.getElementById('addOrderModal').classList.remove('flex'); }
+function switchTab(tab) { document.getElementById('preorder-tab').classList.toggle('hidden', tab !== 'preorder'); document.getElementById('booking-tab').classList.toggle('hidden', tab !== 'booking'); document.querySelectorAll('.tab-btn').forEach((btn, i) => { btn.classList.toggle('border-velmore-gold', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('bg-yellow-50', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('border-gray-200', !((tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1))); }); }
 let selectedPrice = 0;
-function updatePrice(select) {
-    selectedPrice = parseFloat(select.options[select.selectedIndex].dataset.price) || 0;
-    calculateTotal();
+function updatePrice(select) { selectedPrice = parseFloat(select.options[select.selectedIndex].dataset.price) || 0; calculateTotal(); }
+function calculateTotal() { const qty = parseInt(document.querySelector('#preorder-tab input[name="quantity"]').value) || 1; document.getElementById('preorderTotal').textContent = '₱' + (selectedPrice * qty).toLocaleString('en-PH', {minimumFractionDigits: 2}); }
+function openPreorderUpdateModal(id, status, notes, dueDate, amountPaid, paymentMethod) {
+    document.getElementById('preorderModalId').textContent = id;
+    document.getElementById('preorderModalStatus').value = status || 'pending';
+    document.getElementById('preorderModalNotes').value = notes || '';
+    document.getElementById('preorderModalDueDate').value = dueDate || '';
+    document.getElementById('preorderModalAmountPaid').value = amountPaid || '';
+    document.getElementById('preorderModalPaymentMethod').value = paymentMethod || '';
+    document.getElementById('preorderUpdateForm').action = '/admin-dashboard/preorders/' + id + '/update/';
+    document.getElementById('preorderUpdateModal').classList.remove('hidden'); document.getElementById('preorderUpdateModal').classList.add('flex');
 }
-
-function calculateTotal() {
-    const qty = parseInt(document.querySelector('#preorder-tab input[name="quantity"]').value) || 1;
-    document.getElementById('preorderTotal').textContent = '₱' + (selectedPrice * qty).toLocaleString('en-PH', {minimumFractionDigits: 2});
+function closePreorderUpdateModal() { document.getElementById('preorderUpdateModal').classList.add('hidden'); document.getElementById('preorderUpdateModal').classList.remove('flex'); }
+function openBookingUpdateModal(id, status, price) {
+    document.getElementById('bookingModalId').textContent = id;
+    document.getElementById('bookingModalStatus').value = status || 'Pending';
+    document.getElementById('bookingModalPrice').value = price || '';
+    document.getElementById('bookingUpdateForm').action = '/admin-dashboard/booking/' + id + '/update/';
+    document.getElementById('bookingUpdateModal').classList.remove('hidden'); document.getElementById('bookingUpdateModal').classList.add('flex');
 }
-
-document.getElementById('addOrderModal').addEventListener('click', function(e) {
-    if (e.target === this) closeAddOrderModal();
-});
+function closeBookingUpdateModal() { document.getElementById('bookingUpdateModal').classList.add('hidden'); document.getElementById('bookingUpdateModal').classList.remove('flex'); }
+['addOrderModal', 'bookingUpdateModal', 'receiptModal', 'preorderUpdateModal'].forEach(id => { document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); } }); });
 </script>
 {% endblock %}

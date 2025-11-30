@@ -56,8 +56,20 @@
             </div>
             <div class="receipt-row">
                 <span class="receipt-label">Order Type</span>
-                <span class="receipt-value">Booking</span>
+                <span class="receipt-value">
+                    {% if booking.source == 'custom' %}
+                    <span style="background: #fed7aa; color: #9a3412; padding: 4px 12px; border-radius: 12px; font-size: 12px;">Custom Order</span>
+                    {% else %}
+                    <span style="background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 12px; font-size: 12px;">From Pre-Order</span>
+                    {% endif %}
+                </span>
             </div>
+            {% if booking.source == 'preorder' %}
+            <div class="receipt-row">
+                <span class="receipt-label">Linked Pre-Order</span>
+                <span class="receipt-value">#{{ booking.preorders.first.orderid }}</span>
+            </div>
+            {% endif %}
             
             <h4 style="margin: 24px 0 12px; color: #1a1a1a;">Customer Information</h4>
             {% if booking.customerid %}
@@ -87,6 +99,18 @@
                 <span class="receipt-label">Total Items</span>
                 <span class="receipt-value">{{ booking.total_items|default:"1" }}</span>
             </div>
+            {% if booking.deadline %}
+            <div class="receipt-row">
+                <span class="receipt-label">Deadline</span>
+                <span class="receipt-value">{{ booking.deadline|date:"F d, Y" }}</span>
+            </div>
+            {% endif %}
+            {% if booking.description %}
+            <div class="receipt-row" style="flex-direction: column; gap: 8px;">
+                <span class="receipt-label">Description</span>
+                <span class="receipt-value" style="white-space: pre-line; font-size: 13px; color: #555;">{{ booking.description }}</span>
+            </div>
+            {% endif %}
             
             <div class="receipt-total">
                 <div class="receipt-row">

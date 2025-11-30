@@ -27,10 +27,34 @@ class AdminStaff(models.Model):
 
 
 class Booking(models.Model):
-    """Model for bookings/orders based on the database schema"""
+    """Model for bookings/orders based on the database schema
+    
+    Bookings represent Final Jobs in the printing workflow.
+    They can be created from:
+    1. Contact Form (Custom Orders) - source='custom'
+    2. Converted from finished Pre-Orders - source='preorder'
+    
+    Status Flow:
+    Pending → For Layout → For Approval → For Printing → QC → Completed
+    """
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('For Layout', 'For Layout'),
+        ('For Approval', 'For Approval'),
+        ('For Printing', 'For Printing'),
+        ('QC', 'Quality Check'),
+        ('Completed', 'Completed'),
+        ('Cancelled', 'Cancelled'),
+    ]
+    
+    SOURCE_CHOICES = [
+        ('custom', 'Custom Order'),
+        ('preorder', 'Converted from Pre-Order'),
+    ]
+    
     bookingid = models.AutoField(primary_key=True, db_column='bookingid')
     bookingdate = models.DateTimeField(default=timezone.now)
-    status = models.CharField(max_length=50, blank=True, null=True)
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Pending')
     total_items = models.IntegerField(blank=True, null=True)
     price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     customerid = models.ForeignKey(
@@ -48,6 +72,15 @@ class Booking(models.Model):
         db_column='adminid'
     )
     
+    # Source tracking
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES, default='custom')
+    
+    # Description/details for custom orders
+    description = models.TextField(blank=True, null=True, help_text="Order details, products requested, etc.")
+    
+    # Deadline
+    deadline = models.DateField(blank=True, null=True)
+    
     class Meta:
         db_table = 'booking'
         managed = True
@@ -61,6 +94,18 @@ class Booking(models.Model):
         if self.customerid:
             return f"{self.customerid.firstname} {self.customerid.lastname}"
         return "Unknown"
+    
+    @property
+    def is_from_preorder(self):
+        """Check if this booking was converted from a pre-order"""
+        return self.source == 'preorder'
+    
+    @property
+    def linked_preorder(self):
+        """Get the linked pre-order if this booking was converted from one"""
+        if self.source == 'preorder':
+            return self.preorders.first()
+        return None
 
 
 class SystemLog(models.Model):

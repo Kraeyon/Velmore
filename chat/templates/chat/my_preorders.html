@@ -131,7 +131,7 @@
                     <button class="tab-btn" onclick="filterOrders('confirmed')">Confirmed</button>
                     <button class="tab-btn" onclick="filterOrders('processing')">On-Process</button>
                     <button class="tab-btn" onclick="filterOrders('for_pickup')">For Pickup</button>
-                    <button class="tab-btn" onclick="filterOrders('completed')">Finished</button>
+                    <button class="tab-btn" onclick="filterOrders('completed')">Completed</button>
                     <button class="tab-btn" onclick="filterOrders('cancelled')">Cancelled</button>
                 </div>
 
@@ -194,18 +194,33 @@
                                 {% endif %}
                                 
                                 {% if order.status == 'completed' and order.booking %}
-                                <div class="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
-                                    <p class="text-sm text-green-800">
-                                        ✅ This order has been completed and recorded as <strong>Order #{{ order.booking.bookingid }}</strong>
+                                <div class="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                    <p class="text-sm text-blue-800">
+                                        📋 Pre-order completed! Linked to <strong>Booking #{{ order.booking.bookingid }}</strong> 
+                                        {% if order.booking.status == 'Completed' %}
+                                        <span class="text-green-600">(Completed ✅)</span>
+                                        {% else %}
+                                        <span class="text-orange-600">(Status: {{ order.booking.status }})</span>
+                                        {% endif %}
                                     </p>
                                 </div>
                                 {% endif %}
                                 
                                 <!-- Action Buttons -->
                                 <div class="mt-4 pt-4 border-t border-gray-100 flex gap-3">
-                                    <a href="{% url 'chat:view_receipt' order.orderid %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-yellow-400">
+                                    {% if order.booking and order.booking.status == 'Completed' %}
+                                    <a href="{% url 'chat:view_booking_receipt' order.booking.bookingid %}" class="inline-flex items-center gap-2 bg-green-500 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-green-600">
                                         🧾 View Receipt
                                     </a>
+                                    {% elif order.booking %}
+                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when booking is completed">
+                                        🧾 Receipt (Pending)
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when order is completed">
+                                        🧾 Receipt (Not Ready)
+                                    </span>
+                                    {% endif %}
                                     {% if order.status == 'cancelled' %}
                                     <span class="inline-flex items-center gap-2 text-red-600 text-sm">
                                         ❌ Order Cancelled
