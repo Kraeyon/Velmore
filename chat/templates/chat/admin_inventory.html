@@ -29,21 +29,25 @@
     
     <!-- Stats Grid -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-6">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Total Products</p>
-            <p class="text-3xl font-bold text-gray-900">{{ total_products }}</p>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ total_products }}</div>
+            <div class="text-sm text-gray-300">Total Products</div>
         </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Low Stock</p>
-            <p class="text-3xl font-bold text-yellow-500">{{ low_stock }}</p>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-yellow-400 mb-1">{{ low_stock }}</div>
+            <div class="text-sm text-gray-300">Low Stock</div>
         </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Out of Stock</p>
-            <p class="text-3xl font-bold text-red-500">{{ out_of_stock }}</p>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-red-400 mb-1">{{ out_of_stock }}</div>
+            <div class="text-sm text-gray-300">Out of Stock</div>
         </div>
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <p class="text-sm text-gray-500 mb-1">Reserved (Pre-Orders)</p>
-            <p class="text-3xl font-bold text-velmore-gold">{{ total_reserved|default:0 }}</p>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 md:p-6 rounded-2xl shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-velmore-gold/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="text-3xl md:text-4xl font-extrabold text-velmore-gold mb-1">{{ total_reserved|default:0 }}</div>
+            <div class="text-sm text-gray-300">Reserved (Pre-Orders)</div>
         </div>
     </div>
     
