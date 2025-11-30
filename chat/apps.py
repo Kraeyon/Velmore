@@ -6,16 +6,16 @@ class ChatConfig(AppConfig):
     name = 'chat'
 
     def ready(self):
-        import os
-        if os.environ.get('RUN_MAIN') == 'true':
-            self.create_default_superuser()
+        from django.db.models.signals import post_migrate
+        post_migrate.connect(create_default_superuser, sender=self)
 
-    def create_default_superuser(self):
-        from django.contrib.auth.models import User
-        username = 'admin'
-        email = 'admin@example.com'
-        password = 'admin123'
-        
-        if not User.objects.filter(username=username).exists():
-            User.objects.create_superuser(username, email, password)
-            print(f'[Auto] Superuser "{username}" created.')
+
+def create_default_superuser(sender, **kwargs):
+    from django.contrib.auth.models import User
+    username = 'admin'
+    email = 'admin@example.com'
+    password = 'admin123'
+    
+    if not User.objects.filter(username=username).exists():
+        User.objects.create_superuser(username, email, password)
+        print(f'[Auto] Superuser "{username}" created.')
