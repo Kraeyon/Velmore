@@ -7,13 +7,13 @@
 {% block content %}
 <div class="max-w-7xl mx-auto">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div><h1 class="text-2xl md:text-3xl font-bold text-gray-900">Order Management</h1><p class="text-gray-500 text-sm mt-1">Manage all pre-orders and bookings</p></div>
+        <div><h1 class="text-2xl md:text-3xl font-bold text-gray-900">Order Management</h1><p class="text-gray-500 text-sm mt-1">Manage all pre-orders and customizations</p></div>
         <button onclick="openAddOrderModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800"><span>+</span> Add Order</button>
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ preorder_stats.active }}</div><div class="text-sm text-gray-300">Active Pre-Orders</div></div>
-        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ booking_stats.active }}</div><div class="text-sm text-gray-300">Active Customization</div></div>
-        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-green-400 mb-1">{{ booking_stats.completed }}</div><div class="text-sm text-gray-300">Completed</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">{{ customization_stats.active }}</div><div class="text-sm text-gray-300">Active Customizations</div></div>
+        <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-green-400 mb-1">{{ customization_stats.completed }}</div><div class="text-sm text-gray-300">Completed</div></div>
         <div class="bg-gradient-to-br from-gray-800 to-gray-900 text-white p-5 rounded-2xl shadow-lg"><div class="text-3xl font-extrabold text-velmore-gold mb-1">₱{{ total_sales|floatformat:0 }}</div><div class="text-sm text-gray-300">Total Sales</div></div>
     </div>
     <div class="bg-white rounded-2xl shadow-sm border p-4 mb-6">
@@ -22,7 +22,7 @@
             <select name="type" onchange="this.form.submit()" class="px-4 py-2.5 border rounded-xl text-sm bg-white">
                 <option value="">All Types</option>
                 <option value="preorder" {% if request.GET.type == "preorder" %}selected{% endif %}>Pre-Orders</option>
-                <option value="booking" {% if request.GET.type == "booking" %}selected{% endif %}>Bookings</option>
+                <option value="customization" {% if request.GET.type == "customization" %}selected{% endif %}>Customizations</option>
             </select>
             <select name="status" onchange="this.form.submit()" class="px-4 py-2.5 border rounded-xl text-sm bg-white">
                 <option value="">All Status</option>
@@ -34,11 +34,13 @@
             <button type="submit" class="px-6 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold">Filter</button>
         </form>
     </div>
+    
+    <!-- Pre-Orders Section -->
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
-        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📦 Pre-Orders</h2></div>
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📦 Pre-Orders</h2><p class="text-xs text-gray-500 mt-1">Orders from Products page without design uploads</p></div>
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Product</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Total</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th></tr></thead>
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Product</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Total</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     {% for order in all_preorders %}
                     <tr class="hover:bg-gray-50">
@@ -46,51 +48,122 @@
                         <td class="px-4 py-3 text-sm hidden md:table-cell">{{ order.product.prod_name|truncatechars:20 }}</td>
                         <td class="px-4 py-3 text-sm">{{ order.full_name }}</td>
                         <td class="px-4 py-3 text-sm font-semibold">₱{{ order.total_price|floatformat:2 }}</td>
-                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span>{% if order.booking %}<span class="block text-xs text-blue-600 mt-1">→ Booking #{{ order.booking.bookingid }}</span>{% endif %}</td>
-                        <td class="px-4 py-3"><button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span></td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-1 flex-wrap">
+                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '', '', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
+                                {% if order.status != 'cancelled' and order.status != 'completed' %}
+                                <button onclick="rejectOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold hover:bg-orange-200">❌ Reject</button>
+                                {% endif %}
+                                <button onclick="deleteOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold hover:bg-red-200">🗑️ Delete</button>
+                            </div>
+                        </td>
                     </tr>
                     {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No pre-orders found.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
+    
+    <!-- Customizations Section -->
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
-        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">📋 Active Customization</h2></div>
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">🎨 Active Customizations</h2><p class="text-xs text-gray-500 mt-1">Orders with design uploads + Contact form submissions</p></div>
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th></tr></thead>
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Source</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
+                    {% for order in custom_preorders %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3"><span class="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded">CUST</span> #{{ order.orderid }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Product + Design</span></td>
+                        <td class="px-4 py-3 text-sm">{{ order.full_name }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold">₱{{ order.total_price|floatformat:2 }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span></td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-1 flex-wrap">
+                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '{% if order.design_file %}{{ order.design_file.url }}{% endif %}', '{% if order.logo_file %}{{ order.logo_file.url }}{% endif %}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
+                                {% if order.status != 'cancelled' and order.status != 'completed' %}
+                                <button onclick="rejectOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold hover:bg-orange-200">❌ Reject</button>
+                                {% endif %}
+                                <button onclick="deleteOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold hover:bg-red-200">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
                     {% for booking in active_bookings %}
                     <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}{% if booking.linked_preorder_obj %}<span class="block text-xs text-blue-600">← PRE #{{ booking.linked_preorder_obj.orderid }}</span>{% endif %}</td>
-                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Custom</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Pre-Order</span>{% endif %}</td>
+                        <td class="px-4 py-3 font-medium"><span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">BOOK</span> #{{ booking.bookingid }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Contact Form</span></td>
                         <td class="px-4 py-3 text-sm">{{ booking.customer_name }}</td>
                         <td class="px-4 py-3 text-sm font-semibold">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
                         <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if booking.status == 'Pending' %}bg-yellow-100 text-yellow-800{% elif booking.status == 'For Layout' %}bg-indigo-100 text-indigo-800{% elif booking.status == 'For Approval' %}bg-purple-100 text-purple-800{% elif booking.status == 'For Printing' %}bg-cyan-100 text-cyan-800{% elif booking.status == 'QC' %}bg-pink-100 text-pink-800{% endif %}">{{ booking.status }}</span></td>
-                        <td class="px-4 py-3"><button onclick="openBookingUpdateModal({{ booking.bookingid }}, '{{ booking.status }}', '{{ booking.price|default:0 }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-1 flex-wrap">
+                                <button onclick="viewBookingDetails({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.customerid.email|default:''}}', '{{ booking.customerid.phonenumber|default:'' }}', '{{ booking.price|default:0 }}', {{ booking.total_items|default:1 }}, '{{ booking.status }}', '{{ booking.description|default:''|escapejs }}', '{{ booking.bookingdate|date:'M d, Y H:i' }}', '{{ booking.source }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="openBookingUpdateModal({{ booking.bookingid }}, '{{ booking.status }}', '{{ booking.price|default:0 }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
+                                {% if booking.status != 'Cancelled' and booking.status != 'Completed' %}
+                                <button onclick="rejectOrder('booking', {{ booking.bookingid }})" class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold hover:bg-orange-200">❌ Reject</button>
+                                {% endif %}
+                                <button onclick="deleteOrder('booking', {{ booking.bookingid }})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold hover:bg-red-200">🗑️ Delete</button>
+                            </div>
+                        </td>
                     </tr>
-                    {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No active customization.</td></tr>{% endfor %}
+                    {% endfor %}
+                    {% if not custom_preorders and not active_bookings %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No active customizations.</td></tr>{% endif %}
                 </tbody>
             </table>
         </div>
     </div>
+    
+    <!-- Completed Section -->
     <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
-        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">✅ Completed Customization</h2></div>
+        <div class="p-4 border-b"><h2 class="text-lg font-bold text-gray-900">✅ Completed Orders</h2></div>
         <div class="overflow-x-auto">
             <table class="w-full">
-                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Receipt</th></tr></thead>
+                <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
                     {% for booking in completed_bookings %}
                     <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}{% if booking.linked_preorder_obj %}<span class="block text-xs text-blue-600">← PRE #{{ booking.linked_preorder_obj.orderid }}</span>{% endif %}</td>
-                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Custom</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Pre-Order</span>{% endif %}</td>
+                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}</td>
+                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Contact Form</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Product Order</span>{% endif %}</td>
                         <td class="px-4 py-3 text-sm">{{ booking.customer_name }}</td>
                         <td class="px-4 py-3 text-sm font-semibold text-green-600">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
-                        <td class="px-4 py-3"><button onclick="showReceipt({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.bookingdate|date:'M d, Y' }}', '{{ booking.price|default:0 }}', '{{ booking.total_items|default:1 }}', '{{ booking.source }}')" class="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-200">📄 Receipt</button></td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-1 flex-wrap">
+                                <button onclick="viewBookingDetails({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.customerid.email|default:''}}', '{{ booking.customerid.phonenumber|default:'' }}', '{{ booking.price|default:0 }}', {{ booking.total_items|default:1 }}, '{{ booking.status }}', '{{ booking.description|default:''|escapejs }}', '{{ booking.bookingdate|date:'M d, Y H:i' }}', '{{ booking.source }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="showReceipt({{ booking.bookingid }}, '{{ booking.customer_name|escapejs }}', '{{ booking.bookingdate|date:'M d, Y' }}', '{{ booking.price|default:0 }}', '{{ booking.total_items|default:1 }}', '{{ booking.source }}')" class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-semibold hover:bg-green-200">📄 Receipt</button>
+                                <button onclick="deleteOrder('booking', {{ booking.bookingid }})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold hover:bg-red-200">🗑️ Delete</button>
+                            </div>
+                        </td>
                     </tr>
-                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed customization.</td></tr>{% endfor %}
+                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed orders.</td></tr>{% endfor %}
                 </tbody>
             </table>
+        </div>
+    </div>
+</div>
+
+<!-- View Details Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="viewDetailsModal">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h3 class="text-lg font-bold">Order Details</h3><button onclick="closeViewDetailsModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
+        <div id="viewDetailsContent" class="p-6"></div>
+    </div>
+</div>
+
+<!-- Confirm Action Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="confirmModal">
+    <div class="bg-white rounded-2xl w-full max-w-sm">
+        <div class="p-6 text-center">
+            <div id="confirmIcon" class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl"></div>
+            <h3 id="confirmTitle" class="text-lg font-bold mb-2"></h3>
+            <p id="confirmMessage" class="text-gray-600 text-sm mb-6"></p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-gray-100 text-gray-700 rounded-xl font-semibold">Cancel</button>
+                <form id="confirmForm" method="POST" class="flex-1">{% csrf_token %}<button type="submit" id="confirmBtn" class="w-full py-2.5 rounded-xl font-semibold"></button></form>
+            </div>
         </div>
     </div>
 </div>
@@ -110,13 +183,13 @@
     <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h2 class="text-xl font-bold">Add New Order</h2><button onclick="closeAddOrderModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
         <div class="p-6">
-            <div class="flex gap-2 mb-6"><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-velmore-gold bg-yellow-50 font-semibold text-sm" onclick="switchTab('preorder')">Pre-Order</button><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm" onclick="switchTab('booking')">Custom Booking</button></div>
+            <div class="flex gap-2 mb-6"><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-velmore-gold bg-yellow-50 font-semibold text-sm" onclick="switchTab('preorder')">Pre-Order</button><button class="tab-btn flex-1 py-3 rounded-xl border-2 border-gray-200 font-semibold text-sm" onclick="switchTab('booking')">Customization</button></div>
             <div id="preorder-tab">
                 <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="order_type" value="preorder">
                     <div><label class="block text-sm font-semibold mb-1">Product *</label><select name="product_id" required onchange="updatePrice(this)" class="w-full px-4 py-2.5 border rounded-xl text-sm"><option value="">Select product</option>{% for product in products %}<option value="{{ product.productid }}" data-price="{{ product.price }}">{{ product.prod_name }} - ₱{{ product.price }}</option>{% endfor %}</select></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Name *</label><input type="text" name="full_name" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Email *</label><input type="email" name="email" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Phone</label><input type="text" name="phone" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Quantity *</label><input type="number" name="quantity" value="1" min="1" required onchange="calculateTotal()" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
-                    <div><label class="block text-sm font-semibold mb-1">Due Date</label><input type="date" name="due_date" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+                    <div><label class="block text-sm font-semibold mb-1">Pickup Date</label><input type="date" name="pickup_date" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
                     <div class="bg-gray-50 p-4 rounded-xl"><span class="font-semibold">Total: </span><span id="preorderTotal" class="text-velmore-gold font-bold">₱0.00</span></div>
                     <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Pre-Order</button>
                 </form>
@@ -126,7 +199,7 @@
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Name *</label><input type="text" name="customer_name" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Email</label><input type="email" name="email" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Price (₱)</label><input type="number" name="price" step="0.01" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Items</label><input type="number" name="total_items" value="1" min="1" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
                     <div><label class="block text-sm font-semibold mb-1">Description</label><textarea name="description" rows="2" class="w-full px-4 py-2.5 border rounded-xl text-sm resize-none"></textarea></div>
-                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Booking</button>
+                    <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Customization</button>
                 </form>
             </div>
         </div>
@@ -136,7 +209,7 @@
 <!-- Update Pre-Order Modal -->
 <div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="preorderUpdateModal">
     <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h3 class="text-lg font-bold">Update Pre-Order #<span id="preorderModalId"></span></h3><button onclick="closePreorderUpdateModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
+        <div class="p-6 border-b flex justify-between items-center sticky top-0 bg-white"><h3 class="text-lg font-bold">Update Order #<span id="preorderModalId"></span></h3><button onclick="closePreorderUpdateModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button></div>
         <form method="POST" id="preorderUpdateForm" class="p-6 space-y-4" enctype="multipart/form-data">{% csrf_token %}
             <div class="grid grid-cols-2 gap-4">
                 <div><label class="block text-sm font-semibold mb-1">Status</label><select name="status" id="preorderModalStatus" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="processing">On-Process</option><option value="for_pickup">For Pickup</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
@@ -166,13 +239,139 @@
 </div>
 
 <script>
+// View Details Functions
+function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, totalPrice, variations, notes, status, pickupDate, createdAt, designUrl, logoUrl, amountPaid, paymentMethod) {
+    let filesHtml = '';
+    if (designUrl || logoUrl) {
+        filesHtml = '<div class="mt-4 border-t pt-4"><h4 class="font-semibold mb-3">📎 Uploaded Files for Printing</h4><div class="grid grid-cols-2 gap-4">';
+        if (designUrl) {
+            filesHtml += `<div class="border rounded-lg overflow-hidden">
+                <p class="text-xs text-gray-500 p-2 bg-gray-50 border-b">Design File</p>
+                <a href="${designUrl}" target="_blank" class="block">
+                    <img src="${designUrl}" class="w-full h-32 object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="hidden h-32 items-center justify-center bg-gray-100 text-gray-500">📄 File</div>
+                </a>
+                <div class="p-2 bg-gray-50 border-t flex gap-2">
+                    <a href="${designUrl}" target="_blank" class="flex-1 text-center py-1.5 bg-blue-500 text-white rounded text-xs font-semibold hover:bg-blue-600">👁 View</a>
+                    <a href="${designUrl}" download class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600">⬇️ Download</a>
+                </div>
+            </div>`;
+        }
+        if (logoUrl) {
+            filesHtml += `<div class="border rounded-lg overflow-hidden">
+                <p class="text-xs text-gray-500 p-2 bg-gray-50 border-b">Logo File</p>
+                <a href="${logoUrl}" target="_blank" class="block">
+                    <img src="${logoUrl}" class="w-full h-32 object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="hidden h-32 items-center justify-center bg-gray-100 text-gray-500">📄 File</div>
+                </a>
+                <div class="p-2 bg-gray-50 border-t flex gap-2">
+                    <a href="${logoUrl}" target="_blank" class="flex-1 text-center py-1.5 bg-blue-500 text-white rounded text-xs font-semibold hover:bg-blue-600">👁 View</a>
+                    <a href="${logoUrl}" download class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600">⬇️ Download</a>
+                </div>
+            </div>`;
+        }
+        filesHtml += '</div></div>';
+    }
+    
+    const paymentHtml = amountPaid > 0 ? `<div class="mt-4 p-3 bg-green-50 rounded-lg"><h4 class="font-semibold text-green-800 mb-2">💳 Payment Info</h4><div class="grid grid-cols-2 gap-2 text-sm"><div><span class="text-gray-500">Amount Paid:</span> <span class="font-semibold text-green-600">₱${parseFloat(amountPaid).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div><div><span class="text-gray-500">Method:</span> <span class="font-semibold">${paymentMethod || 'N/A'}</span></div></div></div>` : '';
+    
+    document.getElementById('viewDetailsContent').innerHTML = `
+        <div class="space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-2xl font-bold text-velmore-gold">Order #${id}</span>
+                <span class="px-3 py-1 rounded-full text-sm font-semibold ${status === 'completed' ? 'bg-green-100 text-green-800' : status === 'cancelled' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-xl">
+                <div><p class="text-xs text-gray-500">Product</p><p class="font-semibold">${product}</p></div>
+                <div><p class="text-xs text-gray-500">Quantity</p><p class="font-semibold">${qty} pcs</p></div>
+                <div><p class="text-xs text-gray-500">Unit Price</p><p class="font-semibold">₱${parseFloat(unitPrice).toLocaleString('en-PH', {minimumFractionDigits: 2})}</p></div>
+                <div><p class="text-xs text-gray-500">Total Price</p><p class="font-semibold text-velmore-gold">₱${parseFloat(totalPrice).toLocaleString('en-PH', {minimumFractionDigits: 2})}</p></div>
+            </div>
+            <div class="border-t pt-4"><h4 class="font-semibold mb-3">👤 Customer Info</h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div><span class="text-gray-500">Name:</span> <span class="font-medium">${name}</span></div>
+                    <div><span class="text-gray-500">Email:</span> <span class="font-medium">${email}</span></div>
+                    <div><span class="text-gray-500">Phone:</span> <span class="font-medium">${phone || 'N/A'}</span></div>
+                    <div><span class="text-gray-500">Pickup Date:</span> <span class="font-medium">${pickupDate}</span></div>
+                </div>
+            </div>
+            ${variations ? `<div class="border-t pt-4"><h4 class="font-semibold mb-2">📝 Variations</h4><p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">${variations}</p></div>` : ''}
+            ${notes ? `<div class="border-t pt-4"><h4 class="font-semibold mb-2">📋 Notes</h4><p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">${notes}</p></div>` : ''}
+            ${paymentHtml}
+            ${filesHtml}
+            <div class="text-xs text-gray-400 pt-4 border-t">Created: ${createdAt}</div>
+        </div>`;
+    document.getElementById('viewDetailsModal').classList.remove('hidden');
+    document.getElementById('viewDetailsModal').classList.add('flex');
+}
+
+function viewBookingDetails(id, name, email, phone, price, items, status, description, createdAt, source) {
+    const sourceLabel = source === 'custom' ? 'Contact Form' : 'Product Order';
+    document.getElementById('viewDetailsContent').innerHTML = `
+        <div class="space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="text-2xl font-bold text-velmore-gold">Booking #${id}</span>
+                <span class="px-3 py-1 rounded-full text-sm font-semibold ${status === 'Completed' ? 'bg-green-100 text-green-800' : status === 'Cancelled' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}">${status}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 p-4 bg-gray-50 rounded-xl">
+                <div><p class="text-xs text-gray-500">Source</p><p class="font-semibold">${sourceLabel}</p></div>
+                <div><p class="text-xs text-gray-500">Items</p><p class="font-semibold">${items}</p></div>
+                <div><p class="text-xs text-gray-500">Price</p><p class="font-semibold text-velmore-gold">₱${parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits: 2})}</p></div>
+                <div><p class="text-xs text-gray-500">Status</p><p class="font-semibold">${status}</p></div>
+            </div>
+            <div class="border-t pt-4"><h4 class="font-semibold mb-3">👤 Customer Info</h4>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div><span class="text-gray-500">Name:</span> <span class="font-medium">${name}</span></div>
+                    <div><span class="text-gray-500">Email:</span> <span class="font-medium">${email || 'N/A'}</span></div>
+                    <div><span class="text-gray-500">Phone:</span> <span class="font-medium">${phone || 'N/A'}</span></div>
+                </div>
+            </div>
+            ${description ? `<div class="border-t pt-4"><h4 class="font-semibold mb-2">📋 Description</h4><p class="text-sm text-gray-700 bg-gray-50 p-3 rounded-lg whitespace-pre-wrap">${description}</p></div>` : ''}
+            <div class="text-xs text-gray-400 pt-4 border-t">Created: ${createdAt}</div>
+        </div>`;
+    document.getElementById('viewDetailsModal').classList.remove('hidden');
+    document.getElementById('viewDetailsModal').classList.add('flex');
+}
+
+function closeViewDetailsModal() { document.getElementById('viewDetailsModal').classList.add('hidden'); document.getElementById('viewDetailsModal').classList.remove('flex'); }
+
+// Delete and Reject Functions
+function deleteOrder(type, id) {
+    document.getElementById('confirmIcon').innerHTML = '🗑️';
+    document.getElementById('confirmIcon').className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-red-100';
+    document.getElementById('confirmTitle').textContent = 'Delete Order';
+    document.getElementById('confirmMessage').textContent = `Are you sure you want to permanently delete this ${type === 'preorder' ? 'pre-order' : 'booking'}? This action cannot be undone.`;
+    document.getElementById('confirmBtn').textContent = 'Delete';
+    document.getElementById('confirmBtn').className = 'w-full py-2.5 rounded-xl font-semibold bg-red-500 text-white hover:bg-red-600';
+    document.getElementById('confirmForm').action = `/admin-dashboard/${type}/${id}/delete/`;
+    document.getElementById('confirmModal').classList.remove('hidden');
+    document.getElementById('confirmModal').classList.add('flex');
+}
+
+function rejectOrder(type, id) {
+    document.getElementById('confirmIcon').innerHTML = '❌';
+    document.getElementById('confirmIcon').className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl bg-orange-100';
+    document.getElementById('confirmTitle').textContent = 'Reject Order';
+    document.getElementById('confirmMessage').textContent = `Are you sure you want to reject this ${type === 'preorder' ? 'pre-order' : 'booking'}? The customer will be notified.`;
+    document.getElementById('confirmBtn').textContent = 'Reject';
+    document.getElementById('confirmBtn').className = 'w-full py-2.5 rounded-xl font-semibold bg-orange-500 text-white hover:bg-orange-600';
+    document.getElementById('confirmForm').action = `/admin-dashboard/${type}/${id}/reject/`;
+    document.getElementById('confirmModal').classList.remove('hidden');
+    document.getElementById('confirmModal').classList.add('flex');
+}
+
+function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); document.getElementById('confirmModal').classList.remove('flex'); }
+
+// Receipt Functions
 function showReceipt(id, customer, date, price, items, source) {
-    const typeLabel = source === 'custom' ? 'Custom Order' : 'From Pre-Order';
+    const typeLabel = source === 'custom' ? 'Contact Form' : 'Product Order';
     document.getElementById('receiptDetails').innerHTML = `<div class="space-y-3"><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Booking ID</span><span class="font-semibold">#${id}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Type</span><span class="font-semibold">${typeLabel}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Customer</span><span class="font-semibold">${customer}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Date</span><span class="font-semibold">${date}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Items</span><span class="font-semibold">${items}</span></div><div class="flex justify-between py-3 bg-gray-50 rounded-lg px-3"><span class="text-gray-700 font-semibold">Total</span><span class="text-velmore-gold font-bold text-lg">₱${parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div></div>`;
     document.getElementById('receiptModal').classList.remove('hidden'); document.getElementById('receiptModal').classList.add('flex');
 }
 function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); document.getElementById('receiptModal').classList.remove('flex'); }
 function printReceipt() { const content = document.getElementById('receiptContent').innerHTML; const w = window.open('', '_blank'); w.document.write('<html><head><title>Receipt</title><style>body{font-family:Arial;padding:20px;max-width:400px;margin:auto;}</style></head><body>' + content + '</body></html>'); w.document.close(); w.print(); }
+
+// Modal Functions
 function openAddOrderModal() { document.getElementById('addOrderModal').classList.remove('hidden'); document.getElementById('addOrderModal').classList.add('flex'); }
 function closeAddOrderModal() { document.getElementById('addOrderModal').classList.add('hidden'); document.getElementById('addOrderModal').classList.remove('flex'); }
 function switchTab(tab) { document.getElementById('preorder-tab').classList.toggle('hidden', tab !== 'preorder'); document.getElementById('booking-tab').classList.toggle('hidden', tab !== 'booking'); document.querySelectorAll('.tab-btn').forEach((btn, i) => { btn.classList.toggle('border-velmore-gold', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('bg-yellow-50', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('border-gray-200', !((tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1))); }); }
@@ -198,6 +397,10 @@ function openBookingUpdateModal(id, status, price) {
     document.getElementById('bookingUpdateModal').classList.remove('hidden'); document.getElementById('bookingUpdateModal').classList.add('flex');
 }
 function closeBookingUpdateModal() { document.getElementById('bookingUpdateModal').classList.add('hidden'); document.getElementById('bookingUpdateModal').classList.remove('flex'); }
-['addOrderModal', 'bookingUpdateModal', 'receiptModal', 'preorderUpdateModal'].forEach(id => { document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); } }); });
+
+// Close modals on backdrop click
+['addOrderModal', 'bookingUpdateModal', 'receiptModal', 'preorderUpdateModal', 'viewDetailsModal', 'confirmModal'].forEach(id => { 
+    document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); } }); 
+});
 </script>
 {% endblock %}
