@@ -115,12 +115,12 @@ def admin_dashboard(request):
     # Trim month labels to match data
     month_labels = month_labels[:months_to_show]
     
-    # Available years for dropdown (from earliest booking to current year)
+    # Available years for dropdown (show at least 5 years back)
     earliest_booking = Booking.objects.order_by('bookingdate').first()
     if earliest_booking:
-        start_year = earliest_booking.bookingdate.year
+        start_year = min(earliest_booking.bookingdate.year, current_year - 4)
     else:
-        start_year = current_year
+        start_year = current_year - 4
     available_years = list(range(current_year, start_year - 1, -1))
     
     context = {
