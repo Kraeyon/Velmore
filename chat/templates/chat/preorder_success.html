@@ -166,14 +166,14 @@
                 </div>
                 
                 <!-- Additional Details -->
-                {% if preorder.variations or preorder.notes or preorder.delivery_date %}
+                {% if preorder.variations or preorder.notes or preorder.pickup_date %}
                 <div class="p-6 border-t border-gray-100">
                     <h4 class="font-bold text-velmore-dark mb-4">Additional Details</h4>
                     <div class="space-y-3 text-sm">
-                        {% if preorder.delivery_date %}
+                        {% if preorder.pickup_date %}
                         <div class="flex gap-3">
-                            <span class="text-gray-500 w-32">Delivery Date:</span>
-                            <span class="font-medium">{{ preorder.delivery_date|date:"F d, Y" }}</span>
+                            <span class="text-gray-500 w-32">Pickup Date:</span>
+                            <span class="font-medium">{{ preorder.pickup_date|date:"F d, Y" }}</span>
                         </div>
                         {% endif %}
                         {% if preorder.variations %}
