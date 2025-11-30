@@ -52,9 +52,8 @@ class PreOrder(models.Model):
     design_file = models.FileField(upload_to='preorder_designs/', blank=True, null=True, help_text="Design file or artwork")
     logo_file = models.ImageField(upload_to='preorder_logos/', blank=True, null=True)
     
-    # Due date and delivery
-    due_date = models.DateField(blank=True, null=True, help_text="Expected completion date")
-    delivery_date = models.DateField(blank=True, null=True)
+    # Pickup date (set by admin only)
+    pickup_date = models.DateField(blank=True, null=True, help_text="Pickup date set by admin")
     
     # Notes
     notes = models.TextField(blank=True, null=True)

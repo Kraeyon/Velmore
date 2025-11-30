@@ -55,7 +55,6 @@ def handle_preorder_submit(request, product, user_data):
     try:
         quantity = int(request.POST.get('quantity', 1))
         variations = request.POST.get('variations', '').strip()
-        delivery_date = request.POST.get('delivery_date') or None
         notes = request.POST.get('notes', '').strip()
         logo_file = request.FILES.get('logo_file')
         design_file = request.FILES.get('design_file')
@@ -74,7 +73,7 @@ def handle_preorder_submit(request, product, user_data):
         total_price = unit_price * quantity
 
         # Create pre-order
-        # Set due_date same as delivery_date if user provides it
+        # pickup_date is set by admin only, not by user
         preorder = PreOrder.objects.create(
             user=request.user,
             product=product,
@@ -85,8 +84,6 @@ def handle_preorder_submit(request, product, user_data):
             unit_price=unit_price,
             total_price=total_price,
             variations=variations,
-            delivery_date=delivery_date,
-            due_date=delivery_date,  # Set due_date same as delivery_date
             notes=notes,
             logo_file=logo_file,
             design_file=design_file,

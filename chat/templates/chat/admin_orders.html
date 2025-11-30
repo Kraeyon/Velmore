@@ -47,7 +47,7 @@
                         <td class="px-4 py-3 text-sm">{{ order.full_name }}</td>
                         <td class="px-4 py-3 text-sm font-semibold">₱{{ order.total_price|floatformat:2 }}</td>
                         <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span>{% if order.booking %}<span class="block text-xs text-blue-600 mt-1">→ Booking #{{ order.booking.bookingid }}</span>{% endif %}</td>
-                        <td class="px-4 py-3"><button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.due_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
+                        <td class="px-4 py-3"><button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="text-velmore-gold font-semibold text-sm">Update</button></td>
                     </tr>
                     {% empty %}<tr><td colspan="6" class="px-4 py-12 text-center text-gray-400">No pre-orders found.</td></tr>{% endfor %}
                 </tbody>
@@ -140,7 +140,7 @@
         <form method="POST" id="preorderUpdateForm" class="p-6 space-y-4" enctype="multipart/form-data">{% csrf_token %}
             <div class="grid grid-cols-2 gap-4">
                 <div><label class="block text-sm font-semibold mb-1">Status</label><select name="status" id="preorderModalStatus" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="processing">On-Process</option><option value="for_pickup">For Pickup</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
-                <div><label class="block text-sm font-semibold mb-1">Due Date</label><input type="date" name="due_date" id="preorderModalDueDate" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+                <div><label class="block text-sm font-semibold mb-1">Pickup Date</label><input type="date" name="pickup_date" id="preorderModalPickupDate" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
             </div>
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><p class="text-xs text-blue-800">💡 Setting status to "Completed" will create a Booking and deduct stock.</p></div>
             <div class="border-t pt-4"><h4 class="text-sm font-bold mb-3">💳 Payment</h4>
@@ -179,11 +179,11 @@ function switchTab(tab) { document.getElementById('preorder-tab').classList.togg
 let selectedPrice = 0;
 function updatePrice(select) { selectedPrice = parseFloat(select.options[select.selectedIndex].dataset.price) || 0; calculateTotal(); }
 function calculateTotal() { const qty = parseInt(document.querySelector('#preorder-tab input[name="quantity"]').value) || 1; document.getElementById('preorderTotal').textContent = '₱' + (selectedPrice * qty).toLocaleString('en-PH', {minimumFractionDigits: 2}); }
-function openPreorderUpdateModal(id, status, notes, dueDate, amountPaid, paymentMethod) {
+function openPreorderUpdateModal(id, status, notes, pickupDate, amountPaid, paymentMethod) {
     document.getElementById('preorderModalId').textContent = id;
     document.getElementById('preorderModalStatus').value = status || 'pending';
     document.getElementById('preorderModalNotes').value = notes || '';
-    document.getElementById('preorderModalDueDate').value = dueDate || '';
+    document.getElementById('preorderModalPickupDate').value = pickupDate || '';
     document.getElementById('preorderModalAmountPaid').value = amountPaid || '';
     document.getElementById('preorderModalPaymentMethod').value = paymentMethod || '';
     document.getElementById('preorderUpdateForm').action = '/admin-dashboard/preorders/' + id + '/update/';

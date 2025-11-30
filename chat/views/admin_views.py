@@ -115,12 +115,12 @@ def admin_dashboard(request):
     # Trim month labels to match data
     month_labels = month_labels[:months_to_show]
     
-    # Available years for dropdown (from earliest booking to current year)
+    # Available years for dropdown (show at least 5 years back)
     earliest_booking = Booking.objects.order_by('bookingdate').first()
     if earliest_booking:
-        start_year = earliest_booking.bookingdate.year
+        start_year = min(earliest_booking.bookingdate.year, current_year - 4)
     else:
-        start_year = current_year
+        start_year = current_year - 4
     available_years = list(range(current_year, start_year - 1, -1))
     
     context = {
@@ -826,7 +826,7 @@ def admin_add_order(request):
             quantity = int(request.POST.get('quantity', 1))
             variations = request.POST.get('variations', '')
             notes = request.POST.get('notes', '')
-            due_date = request.POST.get('due_date') or None
+            pickup_date = request.POST.get('pickup_date') or None
             
             product = get_object_or_404(InventoryProduct, productid=product_id)
             unit_price = product.price or 0
@@ -846,7 +846,7 @@ def admin_add_order(request):
                 total_price=total_price,
                 variations=variations,
                 notes=notes,
-                due_date=due_date,
+                pickup_date=pickup_date,
                 status='pending',
                 source='admin'
             )
@@ -956,10 +956,10 @@ def admin_preorder_update(request, order_id):
             preorder.admin_notes = admin_notes
             preorder.admin_notified = True
             
-            # Update due date
-            due_date = request.POST.get('due_date')
-            if due_date:
-                preorder.due_date = due_date
+            # Update pickup date
+            pickup_date = request.POST.get('pickup_date')
+            if pickup_date:
+                preorder.pickup_date = pickup_date
             
             # Update payment information
             amount_paid = request.POST.get('amount_paid')

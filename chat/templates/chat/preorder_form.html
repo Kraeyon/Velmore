@@ -192,16 +192,10 @@
                                 Order Details
                             </h3>
                             <div class="space-y-6">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label class="input-label">Quantity *</label>
-                                        <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max_quantity }}" required class="input-field">
-                                        <p class="text-xs text-gray-500 mt-2">Maximum: {{ max_quantity }} units</p>
-                                    </div>
-                                    <div>
-                                        <label class="input-label">Preferred Delivery Date</label>
-                                        <input type="date" name="delivery_date" id="delivery_date" class="input-field">
-                                    </div>
+                                <div>
+                                    <label class="input-label">Quantity *</label>
+                                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max_quantity }}" required class="input-field">
+                                    <p class="text-xs text-gray-500 mt-2">Maximum: {{ max_quantity }} units</p>
                                 </div>
                                 
                                 <div>

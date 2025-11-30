@@ -266,8 +266,11 @@
             </div>
 
             <div class="product-description">
-                {{ product.prod_description|default:"High-quality printing product from Velmore Arts. Contact us for
-                custom designs and bulk orders." }}
+                {% if product.prod_description %}
+                    {{ product.prod_description|linebreaks }}
+                {% else %}
+                    <p>High-quality printing product from Velmore Arts. Contact us for custom designs and bulk orders.</p>
+                {% endif %}
             </div>
 
             <div class="product-meta">

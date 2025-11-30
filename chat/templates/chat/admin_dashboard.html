@@ -83,7 +83,7 @@
                                         {% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800
                                         {% elif order.status == 'processing' %}bg-purple-100 text-purple-800
                                         {% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800
-                                        {% elif order.status == 'finished' %}bg-green-100 text-green-800
+                                        {% elif order.status == 'completed' %}bg-green-100 text-green-800
                                         {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
                                         {% endif %}">
                                         {{ order.get_status_display }}
@@ -132,31 +132,6 @@
             </div>
         </div>
     </div>
-<<<<<<< HEAD
- 
-   
-    <!-- Sales Overview  -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6">
-        <div class="flex items-center justify-between mb-6">
-            <h2 class="text-xl font-bold text-gray-900">Sales Overview</h2>
-            <select id="yearSelector" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold cursor-pointer">
-                <option value="{{ current_year }}" selected>{{ current_year }}</option>
-            </select>
-        </div>
-        <div class="h-72 md:h-80 relative">
-            <canvas id="salesChart"></canvas>
-        </div>
-        <!-- Legend -->
-        <div class="flex items-center justify-center gap-8 mt-4">
-            <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full" style="background-color: #1e3a5f;"></span>
-                <span class="text-sm text-gray-600">Last year</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full" style="background-color: #f5b800;"></span>
-                <span class="text-sm text-gray-600">This year</span>
-            </div>
-=======
     
     <!-- Sales Overview -->
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
@@ -168,18 +143,10 @@
                 {% endfor %}
             </select>
         </div>
-<<<<<<< HEAD
-        <div style="height: 280px; position: relative;">
+        <div style="height: 300px; position: relative;">
             <canvas id="salesChart"></canvas>
->>>>>>> 7bfb608425e8bfd4d853f2a66209495520f3df15
-=======
-        <div class="flex items-center gap-2 mb-4">
-            <p class="text-sm text-gray-500 rotate-180" style="writing-mode: vertical-rl;">Sales Percentage</p>
-            <div style="height: 280px; flex: 1; position: relative;">
-                <canvas id="salesChart"></canvas>
-            </div>
         </div>
-        <div class="flex justify-center gap-6">
+        <div class="flex justify-center gap-6 mt-4">
             <div class="flex items-center gap-2">
                 <span class="w-3 h-3 rounded-full" style="background-color: #1e3a5f;"></span>
                 <span class="text-sm text-gray-600">Last year</span>
@@ -188,132 +155,12 @@
                 <span class="w-3 h-3 rounded-full" style="background-color: #f5b800;"></span>
                 <span class="text-sm text-gray-600">This year</span>
             </div>
->>>>>>> 205e8fec5889d41eef41d8ca0d5c7a18e3da686c
         </div>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-<<<<<<< HEAD
-const monthLabels = JSON.parse('{{ month_labels|escapejs }}');
-const thisYearSales = JSON.parse('{{ this_year_sales|escapejs }}');
-const lastYearSales = JSON.parse('{{ last_year_sales|escapejs }}');
-const currentYear = {{ current_year }};
-const lastYear = {{ last_year }};
-
-const canvas = document.getElementById('salesChart');
-const ctx = canvas.getContext('2d');
-
-function drawSalesChart() {
-    const container = canvas.parentElement;
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = container.offsetWidth * dpr;
-    canvas.height = container.offsetHeight * dpr;
-    canvas.style.width = container.offsetWidth + 'px';
-    canvas.style.height = container.offsetHeight + 'px';
-    ctx.scale(dpr, dpr);
-    
-    const width = container.offsetWidth;
-    const height = container.offsetHeight;
-    
-    ctx.clearRect(0, 0, width, height);
-    
-    // Chart dimensions
-    const paddingLeft = 70;
-    const paddingRight = 30;
-    const paddingTop = 20;
-    const paddingBottom = 40;
-    const chartWidth = width - paddingLeft - paddingRight;
-    const chartHeight = height - paddingTop - paddingBottom;
-    
-    // Show all 12 months
-    const displayMonths = monthLabels;
-    const displayThisYear = thisYearSales;
-    const displayLastYear = lastYearSales;
-    
-    const groupWidth = chartWidth / displayMonths.length;
-    const barWidth = Math.min(28, groupWidth * 0.3);
-    const barGap = 4;
-    
-    // Colors
-    const lastYearColor = '#1e3a5f';
-    const thisYearColor = '#f5b800';
-    
-    // Draw Y-axis labels and grid lines
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    
-    const yLabels = [0, 20, 40, 60, 80, 100];
-    yLabels.forEach(val => {
-        const y = paddingTop + chartHeight - (val / 100) * chartHeight;
-        
-        // Grid line
-        ctx.strokeStyle = '#e5e7eb';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(paddingLeft, y);
-        ctx.lineTo(width - paddingRight, y);
-        ctx.stroke();
-        
-        // Label
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '12px system-ui, -apple-system, sans-serif';
-        ctx.fillText(val.toString(), paddingLeft - 12, y);
-    });
-    
-    // Y-axis title (rotated)
-    ctx.save();
-    ctx.translate(18, paddingTop + chartHeight / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillStyle = '#6b7280';
-    ctx.font = '12px system-ui, -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Sales Percentage', 0, 0);
-    ctx.restore();
- 
-   
-    // Draw bars for each month
-    displayMonths.forEach((month, index) => {
-        const groupX = paddingLeft + index * groupWidth + groupWidth / 2;
-        
-        // Last year bar (dark blue)
-        const lastYearHeight = (displayLastYear[index] / 100) * chartHeight;
-        const lastYearX = groupX - barWidth - barGap / 2;
-        const lastYearY = paddingTop + chartHeight - lastYearHeight;
-        
-        ctx.fillStyle = lastYearColor;
-        if (lastYearHeight > 0) {
-            ctx.beginPath();
-            ctx.roundRect(lastYearX, lastYearY, barWidth, lastYearHeight, [4, 4, 0, 0]);
-            ctx.fill();
-        }
-        
-        // This year bar (gold/yellow)
-        const thisYearHeight = (displayThisYear[index] / 100) * chartHeight;
-        const thisYearX = groupX + barGap / 2;
-        const thisYearY = paddingTop + chartHeight - thisYearHeight;
-        
-        ctx.fillStyle = thisYearColor;
-        if (thisYearHeight > 0) {
-            ctx.beginPath();
-            ctx.roundRect(thisYearX, thisYearY, barWidth, thisYearHeight, [4, 4, 0, 0]);
-            ctx.fill();
-        }
-        
-        // Month label
-        ctx.fillStyle = '#6b7280';
-        ctx.font = '13px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(month, groupX, paddingTop + chartHeight + 12);
-    });
-}
-
-drawSalesChart();
-window.addEventListener('resize', drawSalesChart);
-=======
 document.addEventListener('DOMContentLoaded', function() {
     const thisYearData = JSON.parse('{{ this_year_sales|escapejs }}');
     const lastYearData = JSON.parse('{{ last_year_sales|escapejs }}');
@@ -394,6 +241,5 @@ document.addEventListener('DOMContentLoaded', function() {
         window.location.href = '?chart_year=' + selectedYear;
     });
 });
->>>>>>> 7bfb608425e8bfd4d853f2a66209495520f3df15
 </script>
 {% endblock %}

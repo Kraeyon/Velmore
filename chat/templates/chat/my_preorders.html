@@ -174,13 +174,17 @@
                                         <p class="text-xs text-gray-500 uppercase tracking-wide">Total</p>
                                         <p class="font-bold text-velmore-gold text-lg">₱{{ order.total_price|floatformat:2 }}</p>
                                     </div>
-                                    {% if order.delivery_date %}
                                     <div>
-                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Delivery Date</p>
-                                        <p class="font-bold text-velmore-dark">{{ order.delivery_date|date:"M d, Y" }}</p>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Pickup Date</p>
+                                        {% if order.pickup_date %}
+                                        <p class="font-bold text-green-600">{{ order.pickup_date|date:"M d, Y" }}</p>
+                                        {% else %}
+                                        <p class="text-gray-400 italic text-sm">To be scheduled</p>
+                                        {% endif %}
                                     </div>
-                                    {% endif %}
                                 </div>
+                                
+
                                 
                                 {% if order.variations or order.notes %}
                                 <div class="pt-4 border-t border-gray-100">

@@ -78,10 +78,10 @@
                     <span class="receipt-value">{{ order.due_date|date:"F d, Y" }}</span>
                 </div>
                 {% endif %}
-                {% if order.delivery_date %}
+                {% if order.pickup_date %}
                 <div class="receipt-row">
-                    <span class="receipt-label">Delivery Date</span>
-                    <span class="receipt-value">{{ order.delivery_date|date:"F d, Y" }}</span>
+                    <span class="receipt-label">Pickup Date</span>
+                    <span class="receipt-value">{{ order.pickup_date|date:"F d, Y" }}</span>
                 </div>
                 {% endif %}
             </div>
