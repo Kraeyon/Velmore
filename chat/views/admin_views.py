@@ -84,33 +84,23 @@ def admin_dashboard(request):
     else:
         months_to_show = 12
     
-    # Calculate max possible sales for percentage calculation
-    max_monthly_sale = Booking.objects.filter(status='Completed').values(
-        'bookingdate__month', 'bookingdate__year'
-    ).annotate(total=Sum('price')).order_by('-total').first()
-    max_sale = float(max_monthly_sale['total']) if max_monthly_sale else 1
-    
     for month in range(1, months_to_show + 1):
-        # This year's sales
+        # This year's sales (actual amounts)
         this_year_total = Booking.objects.filter(
             bookingdate__year=selected_year,
             bookingdate__month=month,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
         
-        # Last year's sales
+        # Last year's sales (actual amounts)
         last_year_total = Booking.objects.filter(
             bookingdate__year=selected_year - 1,
             bookingdate__month=month,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
         
-        # Convert to percentage (0-100 scale based on max sale)
-        this_year_pct = (float(this_year_total) / max_sale * 100) if max_sale > 0 else 0
-        last_year_pct = (float(last_year_total) / max_sale * 100) if max_sale > 0 else 0
-        
-        this_year_sales.append(round(this_year_pct, 1))
-        last_year_sales.append(round(last_year_pct, 1))
+        this_year_sales.append(float(this_year_total))
+        last_year_sales.append(float(last_year_total))
     
     # Trim month labels to match data
     month_labels = month_labels[:months_to_show]
