@@ -37,12 +37,13 @@ body {
     color: #F5B800;
     width: 60px;
     height: 60px;
-    border-radius: 12px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
     font-size: 24px;
+    overflow: hidden;
 }
 
 .logo-text {
