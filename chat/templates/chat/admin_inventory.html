@@ -362,7 +362,7 @@ function closeCategoryModal() {
         
         <!-- Category List -->
         <div class="p-6">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Existing Categories</h3>
+            <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Categories</h3>
             <div class="space-y-2">
                 {% for category in all_category_objects %}
                 <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
@@ -373,19 +373,8 @@ function closeCategoryModal() {
                     </form>
                 </div>
                 {% empty %}
-                <p class="text-sm text-gray-400 text-center py-4">No custom categories yet. Add one above!</p>
+                <p class="text-sm text-gray-400 text-center py-4">No categories yet. Add one above!</p>
                 {% endfor %}
-                
-                {% if categories %}
-                <div class="mt-4 pt-4 border-t border-gray-200">
-                    <h4 class="text-xs font-semibold text-gray-400 uppercase mb-2">Categories in use</h4>
-                    <div class="flex flex-wrap gap-2">
-                        {% for cat in categories %}
-                        <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">{{ cat }}</span>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
             </div>
         </div>
     </div>

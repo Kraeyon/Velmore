@@ -137,7 +137,8 @@ def contact_page(request):
         from datetime import datetime
         
         # Get form data
-        full_name = request.POST.get('full_name', '')
+        first_name = request.POST.get('first_name', '')
+        last_name = request.POST.get('last_name', '')
         email = request.POST.get('email', '')
         phone = request.POST.get('phone', '')
         quantity = request.POST.get('quantity', '1')
@@ -146,10 +147,6 @@ def contact_page(request):
         order_details = request.POST.get('order_details', '')
         
         try:
-            # Split full name
-            name_parts = full_name.strip().split(' ', 1)
-            first_name = name_parts[0]
-            last_name = name_parts[1] if len(name_parts) > 1 else ''
             
             # Get or create customer
             customer, created = Customer.objects.get_or_create(
@@ -205,7 +202,7 @@ def contact_page(request):
             SystemLog.objects.create(
                 actiontype='Booking Created',
                 usertype='customer',
-                description=f'New custom order from {full_name} - Booking #{booking.bookingid}',
+                description=f'New custom order from {first_name} {last_name} - Booking #{booking.bookingid}',
                 userid=customer.customerid
             )
             
@@ -216,7 +213,31 @@ def contact_page(request):
             messages.error(request, f'An error occurred. Please try again or contact us directly.')
             print(f"Contact form error: {e}")
     
-    return render(request, 'chat/contact.html')
+    # Get categories for dropdown
+    from chat.models import ProductCategory
+    categories = list(ProductCategory.objects.filter(is_active=True).values_list('name', flat=True))
+    
+    # Get user info if authenticated
+    user_info = {}
+    if request.user.is_authenticated:
+        user_info = {
+            'first_name': request.user.first_name,
+            'last_name': request.user.last_name,
+            'email': request.user.email,
+            'phone': '',
+        }
+        # Try to get phone from Customer model
+        from chat.models import Customer
+        try:
+            customer = Customer.objects.get(email=request.user.email)
+            user_info['phone'] = customer.phonenumber or ''
+        except Customer.DoesNotExist:
+            pass
+    
+    return render(request, 'chat/contact.html', {
+        'categories': categories,
+        'user_info': user_info,
+    })
 
 def user_login(request):
     if request.user.is_authenticated:
