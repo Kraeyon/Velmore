@@ -132,76 +132,78 @@
     </div>
     
     <!-- Sales Overview -->
-    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-6">
-        <h2 class="text-lg font-bold text-gray-900 mb-6">Sales Overview</h2>
-        <div class="h-64 md:h-80">
-            <canvas id="barChart" class="w-full h-full"></canvas>
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-lg font-bold text-gray-900">Sales Overview</h2>
+            <span class="text-sm text-gray-500">Monthly breakdown (Last 5 months)</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+            <canvas id="salesChart"></canvas>
         </div>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const monthlySalesData = JSON.parse('{{ monthly_sales|escapejs }}');
-const monthLabelsData = JSON.parse('{{ month_labels|escapejs }}');
-
-// Bar Chart
-const barCanvas = document.getElementById('barChart');
-if (barCanvas) {
-    const ctx = barCanvas.getContext('2d');
+document.addEventListener('DOMContentLoaded', function() {
+    const monthlySalesData = JSON.parse('{{ monthly_sales|escapejs }}');
+    const monthLabelsData = JSON.parse('{{ month_labels|escapejs }}');
     
-    function drawChart() {
-        const container = barCanvas.parentElement;
-        barCanvas.width = container.offsetWidth;
-        barCanvas.height = container.offsetHeight;
-        
-        const data = monthlySalesData || [];
-        const labels = monthLabelsData || [];
-        const hasData = data.length > 0 && data.some(val => val > 0);
-        
-        ctx.clearRect(0, 0, barCanvas.width, barCanvas.height);
-        
-        if (!hasData) {
-            ctx.fillStyle = '#9ca3af';
-            ctx.font = '14px system-ui';
-            ctx.textAlign = 'center';
-            ctx.fillText('No sales data available', barCanvas.width / 2, barCanvas.height / 2 - 10);
-            ctx.font = '12px system-ui';
-            ctx.fillText('Sales will appear here once orders are completed', barCanvas.width / 2, barCanvas.height / 2 + 15);
-        } else {
-            const maxValue = Math.max(...data) * 1.2 || 1000;
-            const chartWidth = barCanvas.width - 80;
-            const barWidth = Math.min(60, chartWidth / data.length - 15);
-            const spacing = chartWidth / data.length;
-            const chartHeight = barCanvas.height - 60;
-            const offsetX = 60;
-            const offsetY = 20;
-            
-            data.forEach((value, index) => {
-                const barHeight = (value / maxValue) * chartHeight;
-                const x = offsetX + index * spacing + (spacing - barWidth) / 2;
-                const y = chartHeight + offsetY - barHeight;
-                
-                ctx.fillStyle = '#F5B800';
-                ctx.beginPath();
-                ctx.roundRect(x, y, barWidth, barHeight, 4);
-                ctx.fill();
-                
-                if (value > 0) {
-                    ctx.fillStyle = '#374151';
-                    ctx.font = 'bold 10px system-ui';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('₱' + value.toLocaleString(), x + barWidth / 2, y - 6);
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: monthLabelsData,
+            datasets: [{
+                label: 'Sales (₱)',
+                data: monthlySalesData,
+                backgroundColor: '#F5B800',
+                borderRadius: 6,
+                barThickness: 40,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return '₱' + context.raw.toLocaleString();
+                        }
+                    }
                 }
-                
-                ctx.fillStyle = '#6b7280';
-                ctx.font = '11px system-ui';
-                ctx.fillText(labels[index] || '', x + barWidth / 2, chartHeight + offsetY + 20);
-            });
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#f3f4f6'
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '₱' + value.toLocaleString();
+                        },
+                        color: '#9ca3af',
+                        font: { size: 11 }
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#6b7280',
+                        font: { size: 12 }
+                    }
+                }
+            }
         }
-    }
-    
-    drawChart();
-    window.addEventListener('resize', drawChart);
-}
+    });
+});
 </script>
 {% endblock %}

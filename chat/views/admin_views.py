@@ -72,9 +72,13 @@ def admin_dashboard(request):
     low_stock_items = InventoryProduct.objects.filter(stockquantity__lt=20, stockquantity__gt=0).count()
     out_of_stock_items = InventoryProduct.objects.filter(stockquantity=0).count()
     
-    # Monthly sales data for chart (last 5 months) - include preorders
+    # Monthly sales data for chart (last 5 months) - ONLY completed, no double counting
     monthly_sales = []
     month_labels = []
+    
+    # Get IDs of bookings linked to preorders (to exclude from standalone count)
+    linked_booking_ids = PreOrder.objects.filter(booking__isnull=False).values_list('booking_id', flat=True)
+    
     for i in range(4, -1, -1):
         month_date = today - timedelta(days=30*i)
         month_start = month_date.replace(day=1)
@@ -84,12 +88,14 @@ def admin_dashboard(request):
             next_month = month_start + timedelta(days=32)
             month_end = next_month.replace(day=1) - timedelta(days=1)
         
+        # Standalone completed bookings only (exclude those linked to preorders)
         booking_month_sales = Booking.objects.filter(
             bookingdate__date__gte=month_start,
             bookingdate__date__lte=month_end,
             status='Completed'
-        ).aggregate(total=Sum('price'))['total'] or 0
+        ).exclude(bookingid__in=linked_booking_ids).aggregate(total=Sum('price'))['total'] or 0
         
+        # Completed preorders
         preorder_month_sales = PreOrder.objects.filter(
             created_at__date__gte=month_start,
             created_at__date__lte=month_end,
