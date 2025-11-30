@@ -5,4 +5,6 @@ from .booking import AdminStaff, Booking, SystemLog
 from .chatbot_settings import ChatbotSettings
 from .preorder import PreOrder
 from .contact_agent import ContactAgentRequest
+from .security_question import UserSecurityQuestion
+from .category import ProductCategory
 

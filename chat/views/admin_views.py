@@ -8,7 +8,7 @@ from django.utils import timezone
 from datetime import timedelta
 from chat.models import (
     InventoryProduct, Booking, SystemLog, Customer, 
-    Message, Room, PreOrder
+    Message, Room, PreOrder, ProductCategory
 )
 from chat.forms import InventoryProductForm
 
@@ -164,8 +164,13 @@ def admin_inventory(request):
         status__in=['pending', 'confirmed', 'processing']
     ).aggregate(total=DjSum('quantity'))['total'] or 0
     
-    # Get unique categories for filters
-    categories = InventoryProduct.objects.values_list('prod_type', flat=True).distinct()
+    # Get categories from ProductCategory model + existing product types
+    db_categories = list(ProductCategory.objects.filter(is_active=True).values_list('name', flat=True))
+    existing_categories = list(InventoryProduct.objects.values_list('prod_type', flat=True).distinct())
+    all_categories = sorted(set(db_categories + [c for c in existing_categories if c]))
+    
+    # Get all categories for management
+    all_category_objects = ProductCategory.objects.all().order_by('name')
     
     context = {
         'products': products_list,
@@ -173,7 +178,8 @@ def admin_inventory(request):
         'low_stock': low_stock,
         'out_of_stock': out_of_stock,
         'total_reserved': total_reserved,
-        'categories': [c for c in categories if c],
+        'categories': all_categories,
+        'all_category_objects': all_category_objects,
         'form': InventoryProductForm(),
     }
     return render(request, 'chat/admin_inventory.html', context)
@@ -249,6 +255,38 @@ def admin_inventory_delete(request, product_id):
         )
         
         messages.success(request, 'Product deleted successfully!')
+    
+    return redirect('chat:admin_inventory')
+
+
+@staff_member_required
+def admin_category_add(request):
+    """Add new product category"""
+    if request.method == 'POST':
+        name = request.POST.get('category_name', '').strip()
+        description = request.POST.get('category_description', '').strip()
+        
+        if name:
+            if ProductCategory.objects.filter(name__iexact=name).exists():
+                messages.error(request, f'Category "{name}" already exists.')
+            else:
+                ProductCategory.objects.create(name=name, description=description)
+                messages.success(request, f'Category "{name}" added successfully!')
+        else:
+            messages.error(request, 'Category name is required.')
+    
+    return redirect('chat:admin_inventory')
+
+
+@staff_member_required
+def admin_category_delete(request, category_id):
+    """Delete product category"""
+    category = get_object_or_404(ProductCategory, id=category_id)
+    
+    if request.method == 'POST':
+        category_name = category.name
+        category.delete()
+        messages.success(request, f'Category "{category_name}" deleted successfully!')
     
     return redirect('chat:admin_inventory')
 

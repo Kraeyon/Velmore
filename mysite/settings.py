@@ -201,6 +201,15 @@ LOGIN_REDIRECT_URL = 'chat:dashboard'
 LOGOUT_REDIRECT_URL = 'chat:login'
 LOGIN_URL = 'chat:login'
 
+# Email Configuration for Password Reset
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Velmore Arts <noreply@velmore.com>')
+
 # Security settings for production deployment
 if not DEBUG:
     SECURE_SSL_REDIRECT = True

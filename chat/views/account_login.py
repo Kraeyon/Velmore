@@ -232,6 +232,16 @@ def user_login(request):
             user = authenticate(username=username, password=password)
             if user is not None:
                 login(request, user)
+                
+                # Handle "Remember Me" checkbox
+                remember_me = request.POST.get('remember_me')
+                if remember_me:
+                    # Session expires in 30 days
+                    request.session.set_expiry(60 * 60 * 24 * 30)
+                else:
+                    # Session expires when browser closes
+                    request.session.set_expiry(0)
+                
                 # Redirect to next parameter if provided
                 next_url = request.GET.get('next') or request.POST.get('next')
                 if next_url:
@@ -254,6 +264,18 @@ def user_register(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
+            
+            # Create security question
+            from chat.models import UserSecurityQuestion
+            security_question = form.cleaned_data.get('security_question')
+            security_answer = form.cleaned_data.get('security_answer')
+            
+            if security_question and security_answer:
+                UserSecurityQuestion.objects.create(
+                    user=user,
+                    question=security_question,
+                    answer=security_answer.lower().strip()
+                )
             
             # Create Customer record with phone and address
             from chat.models import Customer

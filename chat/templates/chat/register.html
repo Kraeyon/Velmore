@@ -86,6 +86,28 @@
                     {% endif %}
                 </div>
 
+                <div class="security-section">
+                    <h3>Security Question</h3>
+                    <p class="section-subtitle">Used to recover your password if you forget it</p>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.security_question.id_for_label }}">Security Question *</label>
+                        {{ form.security_question }}
+                        {% if form.security_question.errors %}
+                        <span class="field-error">{{ form.security_question.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.security_answer.id_for_label }}">Your Answer *</label>
+                        {{ form.security_answer }}
+                        {% if form.security_answer.errors %}
+                        <span class="field-error">{{ form.security_answer.errors.0 }}</span>
+                        {% endif %}
+                        <span class="help-text">Remember this answer! It's case-insensitive.</span>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="{{ form.password1.id_for_label }}">Password *</label>
                     <div class="password-input-wrapper">
@@ -183,6 +205,33 @@
 
     .password-toggle:hover {
         color: #333;
+    }
+    
+    .security-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin: 1.5rem 0;
+    }
+    
+    .security-section h3 {
+        margin: 0 0 0.25rem 0;
+        font-size: 1rem;
+        color: #334155;
+    }
+    
+    .section-subtitle {
+        margin: 0 0 1rem 0;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+    
+    .help-text {
+        display: block;
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 0.25rem;
     }
 </style>
 {% endblock %}
