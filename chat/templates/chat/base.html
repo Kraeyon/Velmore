@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,311 +10,412 @@
     <link rel="stylesheet" href="{% static 'css/homepage.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
+
 <body data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"></body>
-    <!-- Navigation -->
-    <nav class="bg-white py-4 md:py-5 shadow-md sticky top-0 z-[1001]">
-        <div class="max-w-7xl mx-auto px-4 md:px-5 flex justify-between items-center">
-            <div class="flex items-center gap-3 md:gap-4 text-velmore-dark">
-                <div class="bg-velmore-dark text-velmore-gold w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center font-bold text-xl">
-                    <img src="{% static 'images/logo.png' %}" alt="VM Logo" class="h-10 md:h-12 w-auto object-contain">
-                </div>
-                <div class="text-xs leading-tight">
-                    <strong class="text-sm md:text-base font-bold">VELMORE ARTS</strong><br>
-                    <span class="hidden sm:inline">& PRINTING SERVICES</span>
-                </div>
+<!-- Navigation -->
+<nav class="bg-white py-4 md:py-5 shadow-md sticky top-0 z-[1001]">
+    <div class="max-w-7xl mx-auto px-4 md:px-5 flex justify-between items-center">
+        <div class="flex items-center gap-3 md:gap-4 text-velmore-dark">
+            <div
+                class="bg-velmore-dark text-velmore-gold w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center font-bold text-xl">
+                <img src="{% static 'images/logo.png' %}" alt="VM Logo" class="h-10 md:h-12 w-auto object-contain">
             </div>
-            
-            <!-- Mobile Menu Button -->
-            <button class="lg:hidden flex flex-col gap-1.5 p-2 mobile-menu-btn" onclick="toggleMobileMenu()">
-                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
-                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
-                <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
-            </button>
-            
-            <!-- Desktop Navigation -->
-            <div class="hidden lg:flex items-end gap-6 xl:gap-8 h-16">
-                <a href="{% url 'chat:homepage' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_home %}{% endblock %}">Home</a>
-                <a href="{% url 'chat:about' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_about %}{% endblock %}">About</a>
-                <a href="{% url 'chat:products' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_products %}{% endblock %}">Our Products</a>
-                <a href="{% url 'chat:contact' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_contact %}{% endblock %}">Contact</a>
-                {% if user.is_authenticated %}
-                <a href="{% url 'chat:my_preorders' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_orders %}{% endblock %}">My Orders</a>
-                <a href="{% url 'chat:user_notifications' %}" class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_notifications %}{% endblock %}">Notifications</a>
-                    <div class="relative user-menu">
-                        <button class="bg-velmore-gold text-velmore-dark py-2.5 px-5 rounded-lg border-none font-semibold cursor-pointer flex items-center gap-2 transition-all duration-300 text-sm hover:bg-velmore-gold-dark hover:-translate-y-0.5 user-menu-btn">
-                            <span class="text-base">👤</span>
-                            <span>{{ user.username }}</span>
-                            <span class="text-xs transition-transform duration-300">▼</span>
+            <div class="text-xs leading-tight">
+                <strong class="text-sm md:text-base font-bold">VELMORE ARTS</strong><br>
+                <span class="hidden sm:inline">& PRINTING SERVICES</span>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button class="lg:hidden flex flex-col gap-1.5 p-2 mobile-menu-btn" onclick="toggleMobileMenu()">
+            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+            <span class="w-6 h-0.5 bg-velmore-dark transition-all duration-300 hamburger-line"></span>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden lg:flex items-end gap-6 xl:gap-8 h-16">
+            <a href="{% url 'chat:homepage' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_home %}{% endblock %}">Home</a>
+            <a href="{% url 'chat:about' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_about %}{% endblock %}">About</a>
+            <a href="{% url 'chat:products' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_products %}{% endblock %}">Our
+                Products</a>
+            <a href="{% url 'chat:contact' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_contact %}{% endblock %}">Contact</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'chat:my_preorders' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_orders %}{% endblock %}">My
+                Orders</a>
+            <a href="{% url 'chat:user_notifications' %}"
+                class="nav-link no-underline font-medium transition-colors duration-300 relative px-2.5 flex flex-col items-center h-full justify-end pb-5 hover:text-velmore-gold {% block nav_notifications %}{% endblock %}">Notifications</a>
+            <div class="relative user-menu">
+                <button
+                    class="bg-velmore-gold text-velmore-dark py-2.5 px-5 rounded-lg border-none font-semibold cursor-pointer flex items-center gap-2 transition-all duration-300 text-sm hover:bg-velmore-gold-dark hover:-translate-y-0.5 user-menu-btn">
+                    <span class="text-base">👤</span>
+                    <span>{{ user.username }}</span>
+                    <span class="text-xs transition-transform duration-300">▼</span>
+                </button>
+                <div
+                    class="absolute top-full right-0 mt-2.5 bg-white rounded-lg shadow-xl min-w-[180px] opacity-0 invisible -translate-y-2.5 transition-all duration-300 z-50 user-dropdown">
+                    <a href="{% url 'chat:customer_profile' %}"
+                        class="flex items-center gap-2.5 py-3 px-5 text-gray-700 no-underline transition-colors duration-200 rounded-t-lg hover:bg-gray-100 hover:text-velmore-gold">
+                        <span>⚙️</span> Profile Settings
+                    </a>
+                    <div class="h-px bg-gray-200 my-1"></div>
+                    <form method="post" action="{% url 'chat:logout' %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full text-left bg-transparent border-none cursor-pointer py-3 px-5 flex items-center gap-2.5 text-gray-700 text-sm font-sans rounded-b-lg transition-colors duration-200 hover:bg-gray-100 hover:text-velmore-gold">
+                            <span>🚪</span> Logout
                         </button>
-                        <div class="absolute top-full right-0 mt-2.5 bg-white rounded-lg shadow-xl min-w-[180px] opacity-0 invisible -translate-y-2.5 transition-all duration-300 z-50 user-dropdown">
-                            <a href="{% url 'chat:customer_profile' %}" class="flex items-center gap-2.5 py-3 px-5 text-gray-700 no-underline transition-colors duration-200 rounded-t-lg hover:bg-gray-100 hover:text-velmore-gold">
-                                <span>⚙️</span> Profile Settings
-                            </a>
-                            <div class="h-px bg-gray-200 my-1"></div>
-                            <form method="post" action="{% url 'chat:logout' %}" class="m-0">
-                                {% csrf_token %}
-                                <button type="submit" class="w-full text-left bg-transparent border-none cursor-pointer py-3 px-5 flex items-center gap-2.5 text-gray-700 text-sm font-sans rounded-b-lg transition-colors duration-200 hover:bg-gray-100 hover:text-velmore-gold">
-                                    <span>🚪</span> Logout
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                {% else %}
-                    <a href="{% url 'chat:login' %}" class="bg-velmore-gold text-velmore-dark py-2.5 px-6 rounded-lg no-underline font-semibold transition-all duration-300 inline-flex items-center gap-2 hover:bg-velmore-gold-dark hover:-translate-y-0.5 hover:shadow-lg">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-        
-        <!-- Mobile Navigation Menu -->
-        <div class="lg:hidden hidden mobile-menu bg-white border-t border-gray-100 mt-4">
-            <div class="flex flex-col px-4 py-4 gap-1">
-                <!-- Close/Back Button -->
-                <button onclick="toggleMobileMenu()" class="flex items-center gap-2 py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 rounded-lg transition-colors mb-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
-                    </svg>
-                    <span>Close Menu</span>
-                </button>
-                <div class="border-t border-gray-100 mb-2"></div>
-                <a href="{% url 'chat:homepage' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_home_mobile %}{% endblock %}">Home</a>
-                <a href="{% url 'chat:about' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_about_mobile %}{% endblock %}">About</a>
-                <a href="{% url 'chat:products' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_products_mobile %}{% endblock %}">Our Products</a>
-                <a href="{% url 'chat:contact' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_contact_mobile %}{% endblock %}">Contact</a>
-                {% if user.is_authenticated %}
-                <a href="{% url 'chat:my_preorders' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_orders_mobile %}{% endblock %}">My Orders</a>
-                <a href="{% url 'chat:user_notifications' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_notifications_mobile %}{% endblock %}">Notifications</a>
-                <div class="border-t border-gray-100 my-2"></div>
-                <a href="{% url 'chat:customer_profile' %}" class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2">
-                    <span>⚙️</span> Profile Settings
-                </a>
-                <form method="post" action="{% url 'chat:logout' %}" class="m-0">
-                    {% csrf_token %}
-                    <button type="submit" class="w-full text-left py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2 bg-transparent border-none cursor-pointer text-base">
-                        <span>🚪</span> Logout
-                    </button>
-                </form>
-                {% else %}
-                <div class="border-t border-gray-100 my-2"></div>
-                <a href="{% url 'chat:login' %}" class="py-3 px-4 bg-velmore-gold text-velmore-dark font-semibold rounded-lg text-center hover:bg-velmore-gold-dark transition-colors">Sign In</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
-
-    <!-- Page Content -->
-    {% block content %}{% endblock %}
-
-    <!-- Chatbot Widget - Only for authenticated users -->
-    {% if user.is_authenticated %}
-    <div class="chatbot-widget" id="chatbot">
-        <div class="chatbot-header">
-            <div class="chatbot-title-area">
-                <h3>Let's Chat!</h3>
-                <div class="online-status">
-                    <span class="status-dot"></span>
-                    <span class="status-text">Online</span>
+                    </form>
                 </div>
             </div>
-            <div class="chatbot-controls">
-                <button class="control-btn" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
-                    <span class="moon-icon">🌙</span>
-                    <span class="sun-icon" style="display:none;">☀️</span>
-                </button>
-                <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">✕</button>
-            </div>
-        </div>
-        <div class="chatbot-body" id="chatbotBody">
-            <div class="chatbot-messages" id="chatMessages">
-                <div class="bot-message">
-                    <p>Hello! How can we help you today?</p>
-                </div>
-                <div class="quick-replies-container" id="quickReplies">
-                    <p class="quick-replies-label">Try asking:</p>
-                    <div class="quick-replies">
-                        <button class="quick-reply-btn category-btn" onclick="showCategory('general')">General</button>
-                        <button class="quick-reply-btn category-btn" onclick="showCategory('products')">Products</button>
-                        <button class="quick-reply-btn category-btn" onclick="showCategory('info')">Info</button>
-                    </div>
-                </div>
-            </div>
-            <div id="customerFilePreview" style="display: none; padding: 8px 15px; background: #f5f5f5; border-top: 1px solid #eee; font-size: 13px;"></div>
-            <div class="chatbot-input">
-                <button class="contact-agent-btn" onclick="showContactAgentModal()" title="Talk to a live agent">
-                    👤
-                </button>
-                <input type="file" id="customerFileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx" onchange="handleCustomerFileSelect(event)">
-                <button onclick="document.getElementById('customerFileInput').click()" class="contact-agent-btn" title="Attach file" style="font-size: 16px;">
-                    📎
-                </button>
-                <input type="text" id="chatInput" placeholder="Write your message...">
-                <button onclick="sendMessage()" class="send-btn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Contact Agent Modal -->
-    <div class="contact-agent-modal" id="contactAgentModal" style="display: none;">
-        <div class="contact-agent-modal-content">
-            <div class="contact-agent-modal-header">
-                <h3>👤 Contact a Live Agent</h3>
-                <button class="close-modal-btn" onclick="hideContactAgentModal()">✕</button>
-            </div>
-            <div class="contact-agent-modal-body">
-                <p>Need help from a real person? Let us know what you need assistance with and an agent will respond shortly.</p>
-                <textarea id="contactAgentMessage" placeholder="Briefly describe what you need help with (optional)..." rows="3"></textarea>
-            </div>
-            <div class="contact-agent-modal-footer">
-                <button class="cancel-btn" onclick="hideContactAgentModal()">Cancel</button>
-                <button class="submit-btn" onclick="submitContactAgentRequest()">Request Agent</button>
-            </div>
+            {% else %}
+            <a href="{% url 'chat:login' %}"
+                class="bg-velmore-gold text-velmore-dark py-2.5 px-6 rounded-lg no-underline font-semibold transition-all duration-300 inline-flex items-center gap-2 hover:bg-velmore-gold-dark hover:-translate-y-0.5 hover:shadow-lg">Sign
+                In</a>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Chatbot Trigger Button (when minimized) -->
-    <button class="chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
-        <div class="trigger-content">
-            <div class="logo-icon-small">VM</div>
-            <span>Let's Chat!</span>
+    <!-- Mobile Navigation Menu -->
+    <div class="lg:hidden hidden mobile-menu bg-white border-t border-gray-100 mt-4">
+        <div class="flex flex-col px-4 py-4 gap-1">
+            <!-- Close/Back Button -->
+            <button onclick="toggleMobileMenu()"
+                class="flex items-center gap-2 py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 rounded-lg transition-colors mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+                </svg>
+                <span>Close Menu</span>
+            </button>
+            <div class="border-t border-gray-100 mb-2"></div>
+            <a href="{% url 'chat:homepage' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_home_mobile %}{% endblock %}">Home</a>
+            <a href="{% url 'chat:about' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_about_mobile %}{% endblock %}">About</a>
+            <a href="{% url 'chat:products' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_products_mobile %}{% endblock %}">Our
+                Products</a>
+            <a href="{% url 'chat:contact' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_contact_mobile %}{% endblock %}">Contact</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'chat:my_preorders' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_orders_mobile %}{% endblock %}">My
+                Orders</a>
+            <a href="{% url 'chat:user_notifications' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors {% block nav_notifications_mobile %}{% endblock %}">Notifications</a>
+            <div class="border-t border-gray-100 my-2"></div>
+            <a href="{% url 'chat:customer_profile' %}"
+                class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2">
+                <span>⚙️</span> Profile Settings
+            </a>
+            <form method="post" action="{% url 'chat:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full text-left py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2 bg-transparent border-none cursor-pointer text-base">
+                    <span>🚪</span> Logout
+                </button>
+            </form>
+            {% else %}
+            <div class="border-t border-gray-100 my-2"></div>
+            <a href="{% url 'chat:login' %}"
+                class="py-3 px-4 bg-velmore-gold text-velmore-dark font-semibold rounded-lg text-center hover:bg-velmore-gold-dark transition-colors">Sign
+                In</a>
+            {% endif %}
         </div>
-    </button>
-    {% endif %}
+    </div>
+</nav>
 
-    <!-- Footer -->
-    {% block footer %}
-    <footer class="bg-velmore-dark text-white py-16">
-        <div class="max-w-7xl mx-auto px-5">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
-                <div>
-                    <div class="flex items-center gap-4 mb-5">
-                        <div class="bg-velmore-dark border border-velmore-gold text-velmore-gold w-12 h-12 rounded-xl flex items-center justify-center font-bold text-xl">VM</div>
-                        <div class="text-xs leading-tight">
-                            <strong class="text-base font-bold">VELMORE ARTS</strong><br>
-                            <span>& PRINTING SERVICES</span>
-                        </div>
+<!-- Page Content -->
+{% block content %}{% endblock %}
+
+<!-- Chatbot Widget - Only for authenticated users -->
+{% if user.is_authenticated %}
+<div class="chatbot-widget" id="chatbot">
+    <div class="chatbot-header">
+        <div class="chatbot-title-area">
+            <h3>Let's Chat!</h3>
+            <div class="online-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Online</span>
+            </div>
+        </div>
+        <div class="chatbot-controls">
+            <button class="control-btn" onclick="toggleDarkMode()" id="themeToggle" title="Toggle dark mode">
+                <span class="moon-icon">🌙</span>
+                <span class="sun-icon" style="display:none;">☀️</span>
+            </button>
+            <button class="control-btn close-btn" onclick="toggleChatbot()" title="Close">✕</button>
+        </div>
+    </div>
+    <div class="chatbot-body" id="chatbotBody">
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="bot-message">
+                <p>Hello! How can we help you today?</p>
+            </div>
+            <div class="quick-replies-container" id="quickReplies">
+                <p class="quick-replies-label">Try asking:</p>
+                <div class="quick-replies">
+                    <button class="quick-reply-btn category-btn" onclick="showCategory('general')">General</button>
+                    <button class="quick-reply-btn category-btn" onclick="showCategory('products')">Products</button>
+                    <button class="quick-reply-btn category-btn" onclick="showCategory('info')">Info</button>
+                </div>
+            </div>
+        </div>
+        <div id="customerFilePreview"
+            style="display: none; padding: 8px 15px; background: #f5f5f5; border-top: 1px solid #eee; font-size: 13px;">
+        </div>
+        <div class="chatbot-input">
+            <button class="contact-agent-btn" onclick="showContactAgentModal()" title="Talk to a live agent">
+                👤
+            </button>
+            <input type="file" id="customerFileInput" style="display: none;" accept="image/*,.pdf,.doc,.docx"
+                onchange="handleCustomerFileSelect(event)">
+            <button onclick="document.getElementById('customerFileInput').click()" class="contact-agent-btn"
+                title="Attach file" style="font-size: 16px;">
+                📎
+            </button>
+            <input type="text" id="chatInput" placeholder="Write your message...">
+            <button onclick="sendMessage()" class="send-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Agent Modal -->
+<div class="contact-agent-modal" id="contactAgentModal" style="display: none;">
+    <div class="contact-agent-modal-content">
+        <div class="contact-agent-modal-header">
+            <h3>👤 Contact a Live Agent</h3>
+            <button class="close-modal-btn" onclick="hideContactAgentModal()">✕</button>
+        </div>
+        <div class="contact-agent-modal-body">
+            <p>Need help from a real person? Let us know what you need assistance with and an agent will respond
+                shortly.</p>
+            <textarea id="contactAgentMessage" placeholder="Briefly describe what you need help with (optional)..."
+                rows="3"></textarea>
+        </div>
+        <div class="contact-agent-modal-footer">
+            <button class="cancel-btn" onclick="hideContactAgentModal()">Cancel</button>
+            <button class="submit-btn" onclick="submitContactAgentRequest()">Request Agent</button>
+        </div>
+    </div>
+</div>
+
+<!-- Chatbot Trigger Button (when minimized) -->
+<button class="chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
+    <div class="trigger-content">
+        <div class="logo-icon-small">VM</div>
+        <span>Let's Chat!</span>
+    </div>
+</button>
+{% endif %}
+
+<!-- Footer -->
+{% block footer %}
+<footer class="bg-velmore-dark text-white py-16">
+    <div class="max-w-7xl mx-auto px-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-10">
+            <!-- Logo & Company Info -->
+            <div class="lg:col-span-1">
+                <div class="flex items-center gap-4 mb-5">
+                    <img src="{% static 'images/velmore-logo.png' %}" alt="Velmore Arts Logo" class="h-16 w-auto">
+                    <div class="text-xs leading-tight">
+                        <strong class="text-lg font-bold text-velmore-gold">VELMORE ARTS</strong><br>
+                        <span class="text-gray-400">PRINTING SERVICES</span>
                     </div>
-                    <p class="text-gray-400 leading-relaxed">High-quality printing services for all your custom merchandise needs.</p>
                 </div>
-                <div>
-                    <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Quick Links</h3>
-                    <ul class="list-none p-0 m-0">
-                        <li class="mb-2.5"><a href="{% url 'chat:homepage' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Home</a></li>
-                        <li class="mb-2.5"><a href="{% url 'chat:about' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">About</a></li>
-                        <li class="mb-2.5"><a href="{% url 'chat:products' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Our Products</a></li>
-                        <li class="mb-2.5"><a href="{% url 'chat:register' %}" class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Get Started</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Contact</h3>
-                    <ul class="list-none p-0 m-0 text-gray-400">
-                        <li class="mb-2.5">Email: info@velmorearts.com</li>
-                        <li class="mb-2.5">Phone: (123) 456-7890</li>
-                        <li class="mb-2.5">Address: 123 Print Street, Manila</li>
-                    </ul>
-                </div>
+                <p class="text-gray-400 leading-relaxed text-sm">High-quality customized printable products for all your
+                    personal and business needs.</p>
             </div>
-            <div class="text-center pt-5 border-t border-gray-700 text-gray-500">
-                <p>&copy; 2025 Velmore Arts. All rights reserved.</p>
+
+            <!-- Quick Links -->
+            <div>
+                <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Quick Links</h3>
+                <ul class="list-none p-0 m-0">
+                    <li class="mb-2.5"><a href="{% url 'chat:homepage' %}"
+                            class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Home</a>
+                    </li>
+                    <li class="mb-2.5"><a href="{% url 'chat:about' %}"
+                            class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">About</a>
+                    </li>
+                    <li class="mb-2.5"><a href="{% url 'chat:products' %}"
+                            class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Our
+                            Products</a></li>
+                    <li class="mb-2.5"><a href="{% url 'chat:contact' %}"
+                            class="text-gray-400 no-underline transition-colors duration-300 hover:text-velmore-gold">Contact
+                            Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Info -->
+            <div>
+                <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Contact Us</h3>
+                <ul class="list-none p-0 m-0 text-gray-400 text-sm">
+                    <li class="mb-3 flex items-start gap-2">
+                        <span>📱</span>
+                        <span>0906 0014 763</span>
+                    </li>
+                    <li class="mb-3 flex items-start gap-2">
+                        <span>📞</span>
+                        <span>032 340 9487</span>
+                    </li>
+                    <li class="mb-3 flex items-start gap-2">
+                        <span>✉️</span>
+                        <a href="mailto:velmoreartsprintingservices@gmail.com"
+                            class="text-gray-400 hover:text-velmore-gold transition-colors break-all">velmoreartsprintingservices@gmail.com</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Location -->
+            <div>
+                <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Visit Us</h3>
+                <ul class="list-none p-0 m-0 text-gray-400 text-sm">
+                    <li class="mb-3 flex items-start gap-2">
+                        <span>📍</span>
+                        <span>Velmore Arts & Printing Services<br>116 V. Gullas Street<br>Cebu City, Philippines</span>
+                    </li>
+                </ul>
+                <p class="text-gray-500 text-sm mt-4 border-t border-gray-700 pt-4">
+                    <strong class="text-velmore-gold">Ma. Jacklyn Ceballos</strong><br>
+                    Sales & Marketing
+                </p>
             </div>
         </div>
-    </footer>
-    {% endblock %}
 
-    <!-- JavaScript -->
-    <script>
-        // Mobile menu toggle
-        function toggleMobileMenu() {
-            const mobileMenu = document.querySelector('.mobile-menu');
+        <!-- Payment Methods -->
+        <div class="text-center py-6 border-t border-gray-700">
+            <p class="text-gray-400 mb-4 text-sm">We Accept</p>
+            <div class="flex justify-center items-center gap-6 flex-wrap">
+                <!-- GCash -->
+                <div class="bg-white rounded-lg px-4 py-2 flex items-center gap-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/GCash_logo.svg/1200px-GCash_logo.svg.png"
+                        alt="GCash" class="h-6 w-auto">
+                </div>
+                <!-- Maya/PayMaya -->
+                <div class="bg-white rounded-lg px-4 py-2 flex items-center gap-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Maya_logo.svg/1200px-Maya_logo.svg.png"
+                        alt="Maya" class="h-6 w-auto">
+                </div>
+                <!-- Bank Transfer -->
+                <div class="bg-white rounded-lg px-4 py-2 flex items-center gap-2">
+                    <span class="text-gray-700 font-semibold text-sm">🏦 Bank Transfer</span>
+                </div>
+                <!-- Cash -->
+                <div class="bg-white rounded-lg px-4 py-2 flex items-center gap-2">
+                    <span class="text-gray-700 font-semibold text-sm">💵 Cash</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center pt-5 border-t border-gray-700 text-gray-500">
+            <p>&copy; 2025 Velmore Arts & Printing Services. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+{% endblock %}
+
+<!-- JavaScript -->
+<script>
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const hamburgerLines = document.querySelectorAll('.hamburger-line');
+
+        mobileMenu.classList.toggle('hidden');
+
+        // Animate hamburger to X
+        if (!mobileMenu.classList.contains('hidden')) {
+            hamburgerLines[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
+            hamburgerLines[1].style.opacity = '0';
+            hamburgerLines[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
+        } else {
+            hamburgerLines[0].style.transform = 'none';
+            hamburgerLines[1].style.opacity = '1';
+            hamburgerLines[2].style.transform = 'none';
+        }
+    }
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function (e) {
+        const mobileMenu = document.querySelector('.mobile-menu');
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+
+        if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+            mobileMenu.classList.add('hidden');
             const hamburgerLines = document.querySelectorAll('.hamburger-line');
-            
-            mobileMenu.classList.toggle('hidden');
-            
-            // Animate hamburger to X
-            if (!mobileMenu.classList.contains('hidden')) {
-                hamburgerLines[0].style.transform = 'rotate(45deg) translate(5px, 5px)';
-                hamburgerLines[1].style.opacity = '0';
-                hamburgerLines[2].style.transform = 'rotate(-45deg) translate(5px, -5px)';
-            } else {
-                hamburgerLines[0].style.transform = 'none';
-                hamburgerLines[1].style.opacity = '1';
-                hamburgerLines[2].style.transform = 'none';
-            }
+            hamburgerLines[0].style.transform = 'none';
+            hamburgerLines[1].style.opacity = '1';
+            hamburgerLines[2].style.transform = 'none';
         }
-        
-        // Close mobile menu when clicking outside
-        document.addEventListener('click', function(e) {
-            const mobileMenu = document.querySelector('.mobile-menu');
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            
-            if (mobileMenu && !mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
-                mobileMenu.classList.add('hidden');
-                const hamburgerLines = document.querySelectorAll('.hamburger-line');
-                hamburgerLines[0].style.transform = 'none';
-                hamburgerLines[1].style.opacity = '1';
-                hamburgerLines[2].style.transform = 'none';
-            }
-        });
-        
-        // User menu dropdown toggle
-        const userMenuBtn = document.querySelector('.user-menu-btn');
-        const userDropdown = document.querySelector('.user-dropdown');
-        
-        if (userMenuBtn) {
-            userMenuBtn.addEventListener('click', function(e) {
-                e.stopPropagation();
-                userDropdown.classList.toggle('show');
-            });
-            
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function() {
-                userDropdown.classList.remove('show');
-            });
-        }
+    });
 
-        // Chatbot functionality
-        function toggleChatbot() {
-            const chatbot = document.getElementById('chatbot');
-            const trigger = document.getElementById('chatbotTrigger');
-            
-            if (chatbot.style.display === 'none') {
-                chatbot.style.display = 'block';
-                trigger.style.display = 'none';
-                // Load chat history when opening
-                loadChatHistory();
-            } else {
-                chatbot.style.display = 'none';
-                trigger.style.display = 'flex';
-            }
+    // User menu dropdown toggle
+    const userMenuBtn = document.querySelector('.user-menu-btn');
+    const userDropdown = document.querySelector('.user-dropdown');
+
+    if (userMenuBtn) {
+        userMenuBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            userDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function () {
+            userDropdown.classList.remove('show');
+        });
+    }
+
+    // Chatbot functionality
+    function toggleChatbot() {
+        const chatbot = document.getElementById('chatbot');
+        const trigger = document.getElementById('chatbotTrigger');
+
+        if (chatbot.style.display === 'none') {
+            chatbot.style.display = 'block';
+            trigger.style.display = 'none';
+            // Load chat history when opening
+            loadChatHistory();
+        } else {
+            chatbot.style.display = 'none';
+            trigger.style.display = 'flex';
         }
-        
-        // Check if user is authenticated (set by Django)
-        const isAuthenticated = document.body.dataset.authenticated === 'true';
-        let lastMessageCount = 0;
-        let chatPollingInterval = null;
-        
-        // Load chat history
-        async function loadChatHistory(isPolling = false) {
-            if (!isAuthenticated) return;
-            
-            try {
-                const response = await fetch('/api/customer-chat/history/');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const messagesContainer = document.getElementById('chatMessages');
-                    const currentMessageCount = data.messages.length;
-                    
-                    // Only update if there are new messages or first load
-                    if (currentMessageCount !== lastMessageCount || !isPolling) {
-                        lastMessageCount = currentMessageCount;
-                        
-                        if (data.messages.length > 0) {
-                            // Save quick replies HTML
-                            const quickRepliesHTML = `
+    }
+
+    // Check if user is authenticated (set by Django)
+    const isAuthenticated = document.body.dataset.authenticated === 'true';
+    let lastMessageCount = 0;
+    let chatPollingInterval = null;
+
+    // Load chat history
+    async function loadChatHistory(isPolling = false) {
+        if (!isAuthenticated) return;
+
+        try {
+            const response = await fetch('/api/customer-chat/history/');
+            const data = await response.json();
+
+            if (data.success) {
+                const messagesContainer = document.getElementById('chatMessages');
+                const currentMessageCount = data.messages.length;
+
+                // Only update if there are new messages or first load
+                if (currentMessageCount !== lastMessageCount || !isPolling) {
+                    lastMessageCount = currentMessageCount;
+
+                    if (data.messages.length > 0) {
+                        // Save quick replies HTML
+                        const quickRepliesHTML = `
                                 <div class="quick-replies-container" id="quickReplies">
                                     <p class="quick-replies-label">Try asking:</p>
                                     <div class="quick-replies">
@@ -323,333 +425,333 @@
                                     </div>
                                 </div>
                             `;
-                            
-                            messagesContainer.innerHTML = '';
-                            
-                            data.messages.forEach(msg => {
-                                const messageDiv = document.createElement('div');
-                                messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
-                                
-                                let contentHtml = '';
-                                if (msg.content) {
-                                    contentHtml = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
-                                }
-                                
-                                // Add attachment if present
-                                if (msg.attachment_url) {
-                                    if (msg.is_image) {
-                                        contentHtml += `<img src="${msg.attachment_url}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px; cursor: pointer;" onclick="window.open('${msg.attachment_url}', '_blank')">`;
-                                    } else {
-                                        contentHtml += `<a href="${msg.attachment_url}" target="_blank" style="display: block; margin-top: 8px; color: #F5B800;">📎 View Attachment</a>`;
-                                    }
-                                }
-                                
-                                messageDiv.innerHTML = contentHtml;
-                                messagesContainer.appendChild(messageDiv);
-                            });
-                            
-                            // Re-add quick replies
-                            messagesContainer.insertAdjacentHTML('beforeend', quickRepliesHTML);
-                            
-                            // Update quick replies based on last bot message
-                            const lastBotMessage = [...data.messages].reverse().find(msg => msg.is_admin);
-                            if (lastBotMessage) {
-                                updateQuickReplies(lastBotMessage.content);
+
+                        messagesContainer.innerHTML = '';
+
+                        data.messages.forEach(msg => {
+                            const messageDiv = document.createElement('div');
+                            messageDiv.className = msg.is_admin ? 'bot-message' : 'user-message';
+
+                            let contentHtml = '';
+                            if (msg.content) {
+                                contentHtml = '<p>' + escapeHtml(msg.content).replace(/\n/g, '<br>') + '</p>';
                             }
-                            
-                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                            // Add attachment if present
+                            if (msg.attachment_url) {
+                                if (msg.is_image) {
+                                    contentHtml += `<img src="${msg.attachment_url}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px; cursor: pointer;" onclick="window.open('${msg.attachment_url}', '_blank')">`;
+                                } else {
+                                    contentHtml += `<a href="${msg.attachment_url}" target="_blank" style="display: block; margin-top: 8px; color: #F5B800;">📎 View Attachment</a>`;
+                                }
+                            }
+
+                            messageDiv.innerHTML = contentHtml;
+                            messagesContainer.appendChild(messageDiv);
+                        });
+
+                        // Re-add quick replies
+                        messagesContainer.insertAdjacentHTML('beforeend', quickRepliesHTML);
+
+                        // Update quick replies based on last bot message
+                        const lastBotMessage = [...data.messages].reverse().find(msg => msg.is_admin);
+                        if (lastBotMessage) {
+                            updateQuickReplies(lastBotMessage.content);
                         }
+
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
                     }
                 }
-            } catch (error) {
-                console.error('Error loading chat history:', error);
             }
+        } catch (error) {
+            console.error('Error loading chat history:', error);
         }
-        
-        // Start polling for new messages
-        function startChatPolling() {
-            if (chatPollingInterval) return;
-            chatPollingInterval = setInterval(() => {
-                loadChatHistory(true);
-            }, 3000); // Poll every 3 seconds
-        }
-        
-        // Stop polling
-        function stopChatPolling() {
-            if (chatPollingInterval) {
-                clearInterval(chatPollingInterval);
-                chatPollingInterval = null;
-            }
-        }
-        
-        // Load history on page load if chat is open
-        document.addEventListener('DOMContentLoaded', function() {
-            if (isAuthenticated) {
-                loadChatHistory();
-                startChatPolling(); // Start auto-refresh
-            }
-        });
+    }
 
-        function toggleDarkMode() {
+    // Start polling for new messages
+    function startChatPolling() {
+        if (chatPollingInterval) return;
+        chatPollingInterval = setInterval(() => {
+            loadChatHistory(true);
+        }, 3000); // Poll every 3 seconds
+    }
+
+    // Stop polling
+    function stopChatPolling() {
+        if (chatPollingInterval) {
+            clearInterval(chatPollingInterval);
+            chatPollingInterval = null;
+        }
+    }
+
+    // Load history on page load if chat is open
+    document.addEventListener('DOMContentLoaded', function () {
+        if (isAuthenticated) {
+            loadChatHistory();
+            startChatPolling(); // Start auto-refresh
+        }
+    });
+
+    function toggleDarkMode() {
+        const chatbot = document.getElementById('chatbot');
+        const trigger = document.getElementById('chatbotTrigger');
+        const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
+        const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
+
+        chatbot.classList.toggle('dark-mode');
+        trigger.classList.toggle('dark-mode');
+
+        if (chatbot.classList.contains('dark-mode')) {
+            localStorage.setItem('customerChatDarkMode', 'enabled');
+            if (moonIcon) moonIcon.style.display = 'none';
+            if (sunIcon) sunIcon.style.display = 'inline';
+        } else {
+            localStorage.setItem('customerChatDarkMode', 'disabled');
+            if (moonIcon) moonIcon.style.display = 'inline';
+            if (sunIcon) sunIcon.style.display = 'none';
+        }
+    }
+
+    // Load customer chat dark mode preference on page load
+    (function () {
+        const darkMode = localStorage.getItem('customerChatDarkMode');
+        if (darkMode === 'enabled') {
             const chatbot = document.getElementById('chatbot');
             const trigger = document.getElementById('chatbotTrigger');
             const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
             const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
-            
-            chatbot.classList.toggle('dark-mode');
-            trigger.classList.toggle('dark-mode');
-            
-            if (chatbot.classList.contains('dark-mode')) {
-                localStorage.setItem('customerChatDarkMode', 'enabled');
-                if (moonIcon) moonIcon.style.display = 'none';
-                if (sunIcon) sunIcon.style.display = 'inline';
-            } else {
-                localStorage.setItem('customerChatDarkMode', 'disabled');
-                if (moonIcon) moonIcon.style.display = 'inline';
-                if (sunIcon) sunIcon.style.display = 'none';
-            }
-        }
-        
-        // Load customer chat dark mode preference on page load
-        (function() {
-            const darkMode = localStorage.getItem('customerChatDarkMode');
-            if (darkMode === 'enabled') {
-                const chatbot = document.getElementById('chatbot');
-                const trigger = document.getElementById('chatbotTrigger');
-                const moonIcon = document.querySelector('.chatbot-widget .moon-icon');
-                const sunIcon = document.querySelector('.chatbot-widget .sun-icon');
-                
-                if (chatbot) chatbot.classList.add('dark-mode');
-                if (trigger) trigger.classList.add('dark-mode');
-                if (moonIcon) moonIcon.style.display = 'none';
-                if (sunIcon) sunIcon.style.display = 'inline';
-            }
-        })();
 
-        function getCookie(name) {
-            let cookieValue = null;
-            if (document.cookie && document.cookie !== '') {
-                const cookies = document.cookie.split(';');
-                for (let i = 0; i < cookies.length; i++) {
-                    const cookie = cookies[i].trim();
-                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                        break;
-                    }
+            if (chatbot) chatbot.classList.add('dark-mode');
+            if (trigger) trigger.classList.add('dark-mode');
+            if (moonIcon) moonIcon.style.display = 'none';
+            if (sunIcon) sunIcon.style.display = 'inline';
+        }
+    })();
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
                 }
             }
-            return cookieValue;
+        }
+        return cookieValue;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const messagesContainer = document.getElementById('chatMessages');
+        const message = input.value.trim();
+
+        // Check if there's a file to send
+        if (customerSelectedFile) {
+            await sendMessageWithFile();
+            return;
         }
 
-        async function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const messagesContainer = document.getElementById('chatMessages');
-            const message = input.value.trim();
-            
-            // Check if there's a file to send
-            if (customerSelectedFile) {
-                await sendMessageWithFile();
-                return;
-            }
-            
-            if (message) {
-                // Save quick replies container
-                const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                
-                // Add user message before quick replies
-                const userMsg = document.createElement('div');
-                userMsg.className = 'user-message';
-                userMsg.innerHTML = '<p>' + escapeHtml(message) + '</p>';
-                
-                if (quickRepliesContainer) {
-                    messagesContainer.insertBefore(userMsg, quickRepliesContainer);
-                } else {
-                    messagesContainer.appendChild(userMsg);
-                }
-                
-                // Clear input
-                input.value = '';
-                
-                // Scroll to bottom
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                
-                // Show typing indicator
-                const typingIndicator = document.createElement('div');
-                typingIndicator.className = 'bot-message typing-indicator';
-                typingIndicator.innerHTML = '<p>Typing...</p>';
-                
-                if (quickRepliesContainer) {
-                    messagesContainer.insertBefore(typingIndicator, quickRepliesContainer);
-                } else {
-                    messagesContainer.appendChild(typingIndicator);
-                }
-                messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                
-                // Send to server
-                try {
-                    const response = await fetch('/api/customer-chat/send/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': getCookie('csrftoken')
-                        },
-                        body: JSON.stringify({ message: message })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    // Remove typing indicator
-                    typingIndicator.remove();
-                    
-                    if (data.success) {
-                        if (data.ai_response) {
-                            // Show AI response
-                            const botMsg = document.createElement('div');
-                            botMsg.className = 'bot-message';
-                            botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
-                            
-                            const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                            if (quickRepliesContainer) {
-                                messagesContainer.insertBefore(botMsg, quickRepliesContainer);
-                            } else {
-                                messagesContainer.appendChild(botMsg);
-                            }
-                            
-                            // Update quick replies based on bot response
-                            updateQuickReplies(data.ai_response.content);
-                            
-                            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                        }
-                        // If admin is active, no message shown - just wait for admin reply
-                    }
-                } catch (error) {
-                    console.error('Error sending message:', error);
-                    typingIndicator.remove();
-                    const botMsg = document.createElement('div');
-                    botMsg.className = 'bot-message';
-                    botMsg.innerHTML = '<p>Sorry, there was an error. Please try again or contact us at (123) 456-7890.</p>';
-                    
-                    const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                    if (quickRepliesContainer) {
-                        messagesContainer.insertBefore(botMsg, quickRepliesContainer);
-                    } else {
-                        messagesContainer.appendChild(botMsg);
-                    }
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                }
-            }
-        }
-        
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-        
-        // Customer file upload handling
-        let customerSelectedFile = null;
-        
-        function handleCustomerFileSelect(event) {
-            const file = event.target.files[0];
-            if (file) {
-                customerSelectedFile = file;
-                const preview = document.getElementById('customerFilePreview');
-                const fileIcon = file.type.startsWith('image/') ? '🖼️' : '📄';
-                preview.innerHTML = `${fileIcon} ${file.name} <button onclick="clearCustomerFile()" style="margin-left: 10px; background: #dc3545; color: white; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 11px;">✕</button>`;
-                preview.style.display = 'block';
-            }
-        }
-        
-        function clearCustomerFile() {
-            customerSelectedFile = null;
-            document.getElementById('customerFilePreview').style.display = 'none';
-            document.getElementById('customerFileInput').value = '';
-        }
-        
-        async function sendMessageWithFile() {
-            const input = document.getElementById('chatInput');
-            const messagesContainer = document.getElementById('chatMessages');
-            const message = input.value.trim();
-            
-            if (!customerSelectedFile) return;
-            
-            const formData = new FormData();
-            formData.append('message', message);
-            formData.append('attachment', customerSelectedFile);
-            
-            // Show user message with file indicator
+        if (message) {
+            // Save quick replies container
             const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+
+            // Add user message before quick replies
             const userMsg = document.createElement('div');
             userMsg.className = 'user-message';
-            
-            let msgHtml = message ? '<p>' + escapeHtml(message) + '</p>' : '';
-            if (customerSelectedFile.type.startsWith('image/')) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    userMsg.innerHTML = msgHtml + `<img src="${e.target.result}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px;">`;
-                };
-                reader.readAsDataURL(customerSelectedFile);
-            } else {
-                msgHtml += `<p style="font-size: 12px; color: #666;">📎 ${customerSelectedFile.name}</p>`;
-                userMsg.innerHTML = msgHtml;
-            }
-            
+            userMsg.innerHTML = '<p>' + escapeHtml(message) + '</p>';
+
             if (quickRepliesContainer) {
                 messagesContainer.insertBefore(userMsg, quickRepliesContainer);
             } else {
                 messagesContainer.appendChild(userMsg);
             }
-            
+
+            // Clear input
             input.value = '';
-            clearCustomerFile();
+
+            // Scroll to bottom
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
-            
+
+            // Show typing indicator
+            const typingIndicator = document.createElement('div');
+            typingIndicator.className = 'bot-message typing-indicator';
+            typingIndicator.innerHTML = '<p>Typing...</p>';
+
+            if (quickRepliesContainer) {
+                messagesContainer.insertBefore(typingIndicator, quickRepliesContainer);
+            } else {
+                messagesContainer.appendChild(typingIndicator);
+            }
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Send to server
             try {
-                const response = await fetch('/api/customer-chat/send-file/', {
+                const response = await fetch('/api/customer-chat/send/', {
                     method: 'POST',
                     headers: {
+                        'Content-Type': 'application/json',
                         'X-CSRFToken': getCookie('csrftoken')
                     },
-                    body: formData
+                    body: JSON.stringify({ message: message })
                 });
-                
+
                 const data = await response.json();
-                
-                if (data.success && data.ai_response) {
-                    const botMsg = document.createElement('div');
-                    botMsg.className = 'bot-message';
-                    botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
-                    
-                    if (quickRepliesContainer) {
-                        messagesContainer.insertBefore(botMsg, quickRepliesContainer);
-                    } else {
-                        messagesContainer.appendChild(botMsg);
+
+                // Remove typing indicator
+                typingIndicator.remove();
+
+                if (data.success) {
+                    if (data.ai_response) {
+                        // Show AI response
+                        const botMsg = document.createElement('div');
+                        botMsg.className = 'bot-message';
+                        botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
+
+                        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                        if (quickRepliesContainer) {
+                            messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                        } else {
+                            messagesContainer.appendChild(botMsg);
+                        }
+
+                        // Update quick replies based on bot response
+                        updateQuickReplies(data.ai_response.content);
+
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
                     }
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    // If admin is active, no message shown - just wait for admin reply
                 }
             } catch (error) {
-                console.error('Error sending file:', error);
+                console.error('Error sending message:', error);
+                typingIndicator.remove();
+                const botMsg = document.createElement('div');
+                botMsg.className = 'bot-message';
+                botMsg.innerHTML = '<p>Sorry, there was an error. Please try again or contact us at (123) 456-7890.</p>';
+
+                const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(botMsg);
+                }
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
             }
         }
-        
-        // Quick reply function
-        function sendQuickReply(message) {
-            const input = document.getElementById('chatInput');
-            input.value = message;
-            sendMessage();
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Customer file upload handling
+    let customerSelectedFile = null;
+
+    function handleCustomerFileSelect(event) {
+        const file = event.target.files[0];
+        if (file) {
+            customerSelectedFile = file;
+            const preview = document.getElementById('customerFilePreview');
+            const fileIcon = file.type.startsWith('image/') ? '🖼️' : '📄';
+            preview.innerHTML = `${fileIcon} ${file.name} <button onclick="clearCustomerFile()" style="margin-left: 10px; background: #dc3545; color: white; border: none; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 11px;">✕</button>`;
+            preview.style.display = 'block';
         }
-        
-        // Update quick replies - show main categories
-        function updateQuickReplies(lastBotMessage) {
-            showMainCategories();
+    }
+
+    function clearCustomerFile() {
+        customerSelectedFile = null;
+        document.getElementById('customerFilePreview').style.display = 'none';
+        document.getElementById('customerFileInput').value = '';
+    }
+
+    async function sendMessageWithFile() {
+        const input = document.getElementById('chatInput');
+        const messagesContainer = document.getElementById('chatMessages');
+        const message = input.value.trim();
+
+        if (!customerSelectedFile) return;
+
+        const formData = new FormData();
+        formData.append('message', message);
+        formData.append('attachment', customerSelectedFile);
+
+        // Show user message with file indicator
+        const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+        const userMsg = document.createElement('div');
+        userMsg.className = 'user-message';
+
+        let msgHtml = message ? '<p>' + escapeHtml(message) + '</p>' : '';
+        if (customerSelectedFile.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                userMsg.innerHTML = msgHtml + `<img src="${e.target.result}" alt="Attachment" style="max-width: 180px; border-radius: 8px; margin-top: 8px;">`;
+            };
+            reader.readAsDataURL(customerSelectedFile);
+        } else {
+            msgHtml += `<p style="font-size: 12px; color: #666;">📎 ${customerSelectedFile.name}</p>`;
+            userMsg.innerHTML = msgHtml;
         }
-        
-        // Show main 3 category buttons
-        function showMainCategories() {
-            const quickRepliesDiv = document.getElementById('quickReplies');
-            if (!quickRepliesDiv) return;
-            
-            quickRepliesDiv.innerHTML = `
+
+        if (quickRepliesContainer) {
+            messagesContainer.insertBefore(userMsg, quickRepliesContainer);
+        } else {
+            messagesContainer.appendChild(userMsg);
+        }
+
+        input.value = '';
+        clearCustomerFile();
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        try {
+            const response = await fetch('/api/customer-chat/send-file/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.ai_response) {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'bot-message';
+                botMsg.innerHTML = '<p>' + escapeHtml(data.ai_response.content).replace(/\n/g, '<br>') + '</p>';
+
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(botMsg, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(botMsg);
+                }
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        } catch (error) {
+            console.error('Error sending file:', error);
+        }
+    }
+
+    // Quick reply function
+    function sendQuickReply(message) {
+        const input = document.getElementById('chatInput');
+        input.value = message;
+        sendMessage();
+    }
+
+    // Update quick replies - show main categories
+    function updateQuickReplies(lastBotMessage) {
+        showMainCategories();
+    }
+
+    // Show main 3 category buttons
+    function showMainCategories() {
+        const quickRepliesDiv = document.getElementById('quickReplies');
+        if (!quickRepliesDiv) return;
+
+        quickRepliesDiv.innerHTML = `
                 <p class="quick-replies-label">Try asking:</p>
                 <div class="quick-replies">
                     <button class="quick-reply-btn category-btn" onclick="showCategory('general')">General</button>
@@ -657,17 +759,17 @@
                     <button class="quick-reply-btn category-btn" onclick="showCategory('info')">Info</button>
                 </div>
             `;
-        }
-        
-        // Show category options
-        function showCategory(category) {
-            const quickRepliesDiv = document.getElementById('quickReplies');
-            if (!quickRepliesDiv) return;
-            
-            let html = '';
-            
-            if (category === 'general') {
-                html = `
+    }
+
+    // Show category options
+    function showCategory(category) {
+        const quickRepliesDiv = document.getElementById('quickReplies');
+        if (!quickRepliesDiv) return;
+
+        let html = '';
+
+        if (category === 'general') {
+            html = `
                     <p class="quick-replies-label">General:</p>
                     <div class="quick-replies">
                         <button class="quick-reply-btn back-btn" onclick="showMainCategories()">Back</button>
@@ -678,8 +780,8 @@
                         <button class="quick-reply-btn" onclick="sendQuickReply('What payment methods do you accept?')">Payment</button>
                     </div>
                 `;
-            } else if (category === 'products') {
-                html = `
+        } else if (category === 'products') {
+            html = `
                     <p class="quick-replies-label">Products:</p>
                     <div class="quick-replies">
                         <button class="quick-reply-btn back-btn" onclick="showMainCategories()">Back</button>
@@ -692,8 +794,8 @@
                         <button class="quick-reply-btn" onclick="sendQuickReply('Tell me about ID printing')">ID Printing</button>
                     </div>
                 `;
-            } else if (category === 'info') {
-                html = `
+        } else if (category === 'info') {
+            html = `
                     <p class="quick-replies-label">Info:</p>
                     <div class="quick-replies">
                         <button class="quick-reply-btn back-btn" onclick="showMainCategories()">Back</button>
@@ -703,99 +805,100 @@
                         <button class="quick-reply-btn" onclick="sendQuickReply('How long is delivery?')">Delivery</button>
                     </div>
                 `;
-            }
-            
-            quickRepliesDiv.innerHTML = html;
         }
-        
-        // Allow Enter key to send message
-        document.getElementById('chatInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                sendMessage();
-            }
-        });
-        
-        // Contact Agent Functions
-        function showContactAgentModal() {
-            document.getElementById('contactAgentModal').style.display = 'flex';
+
+        quickRepliesDiv.innerHTML = html;
+    }
+
+    // Allow Enter key to send message
+    document.getElementById('chatInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            sendMessage();
         }
-        
-        function hideContactAgentModal() {
-            document.getElementById('contactAgentModal').style.display = 'none';
-            document.getElementById('contactAgentMessage').value = '';
-        }
-        
-        async function submitContactAgentRequest() {
-            const messageInput = document.getElementById('contactAgentMessage');
-            const submitBtn = document.querySelector('.contact-agent-modal-footer .submit-btn');
-            const message = messageInput.value.trim();
-            
-            // Disable button during request
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Sending...';
-            
-            try {
-                const response = await fetch('/api/chat/contact-agent/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': getCookie('csrftoken')
-                    },
-                    body: JSON.stringify({ message: message })
-                });
-                
-                const data = await response.json();
-                
-                if (data.success) {
-                    // Add confirmation message to chat
-                    const messagesContainer = document.getElementById('chatMessages');
-                    const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
-                    
-                    // Add user request message
-                    const requestMsg = document.createElement('div');
-                    requestMsg.className = 'user-message agent-request-message';
-                    requestMsg.innerHTML = '<p>🔔 I would like to speak with a live agent' + (message ? ': ' + escapeHtml(message) : '') + '</p>';
-                    
-                    if (quickRepliesContainer) {
-                        messagesContainer.insertBefore(requestMsg, quickRepliesContainer);
-                    } else {
-                        messagesContainer.appendChild(requestMsg);
-                    }
-                    
-                    // Add bot confirmation
-                    const confirmMsg = document.createElement('div');
-                    confirmMsg.className = 'bot-message';
-                    confirmMsg.innerHTML = '<p>✅ Your request has been sent! An agent will be with you shortly. Please stay in the chat.</p>';
-                    
-                    if (quickRepliesContainer) {
-                        messagesContainer.insertBefore(confirmMsg, quickRepliesContainer);
-                    } else {
-                        messagesContainer.appendChild(confirmMsg);
-                    }
-                    
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-                    
-                    // Close modal
-                    hideContactAgentModal();
+    });
+
+    // Contact Agent Functions
+    function showContactAgentModal() {
+        document.getElementById('contactAgentModal').style.display = 'flex';
+    }
+
+    function hideContactAgentModal() {
+        document.getElementById('contactAgentModal').style.display = 'none';
+        document.getElementById('contactAgentMessage').value = '';
+    }
+
+    async function submitContactAgentRequest() {
+        const messageInput = document.getElementById('contactAgentMessage');
+        const submitBtn = document.querySelector('.contact-agent-modal-footer .submit-btn');
+        const message = messageInput.value.trim();
+
+        // Disable button during request
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+            const response = await fetch('/api/chat/contact-agent/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Add confirmation message to chat
+                const messagesContainer = document.getElementById('chatMessages');
+                const quickRepliesContainer = messagesContainer.querySelector('.quick-replies-container');
+
+                // Add user request message
+                const requestMsg = document.createElement('div');
+                requestMsg.className = 'user-message agent-request-message';
+                requestMsg.innerHTML = '<p>🔔 I would like to speak with a live agent' + (message ? ': ' + escapeHtml(message) : '') + '</p>';
+
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(requestMsg, quickRepliesContainer);
                 } else {
-                    alert('Failed to send request: ' + (data.error || 'Unknown error'));
+                    messagesContainer.appendChild(requestMsg);
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Failed to send request. Please try again.');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Request Agent';
-            }
-        }
-        
-        // Close modal when clicking outside
-        document.getElementById('contactAgentModal')?.addEventListener('click', function(e) {
-            if (e.target === this) {
+
+                // Add bot confirmation
+                const confirmMsg = document.createElement('div');
+                confirmMsg.className = 'bot-message';
+                confirmMsg.innerHTML = '<p>✅ Your request has been sent! An agent will be with you shortly. Please stay in the chat.</p>';
+
+                if (quickRepliesContainer) {
+                    messagesContainer.insertBefore(confirmMsg, quickRepliesContainer);
+                } else {
+                    messagesContainer.appendChild(confirmMsg);
+                }
+
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // Close modal
                 hideContactAgentModal();
+            } else {
+                alert('Failed to send request: ' + (data.error || 'Unknown error'));
             }
-        });
-    </script>
-    {% block extra_js %}{% endblock %}
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to send request. Please try again.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Request Agent';
+        }
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('contactAgentModal')?.addEventListener('click', function (e) {
+        if (e.target === this) {
+            hideContactAgentModal();
+        }
+    });
+</script>
+{% block extra_js %}{% endblock %}
 </body>
+
 </html>

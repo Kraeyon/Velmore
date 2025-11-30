@@ -61,14 +61,32 @@ def products_page(request):
     """Products page - accessible for all users"""
     from chat.models import InventoryProduct
     
+    # Get selected category from query params
+    selected_category = request.GET.get('category', '')
+    
     # Get all available products from inventory
     products = InventoryProduct.objects.filter(
         availability=True,
         stockquantity__gt=0
-    ).order_by('prod_name')
+    )
+    
+    # Get unique categories for dropdown
+    categories = InventoryProduct.objects.filter(
+        availability=True,
+        stockquantity__gt=0
+    ).values_list('prod_type', flat=True).distinct().order_by('prod_type')
+    categories = [c for c in categories if c]  # Remove None/empty values
+    
+    # Filter by category if selected
+    if selected_category:
+        products = products.filter(prod_type=selected_category)
+    
+    products = products.order_by('prod_name')
     
     context = {
         'products': products,
+        'categories': categories,
+        'selected_category': selected_category,
     }
     return render(request, 'chat/products.html', context)
 
