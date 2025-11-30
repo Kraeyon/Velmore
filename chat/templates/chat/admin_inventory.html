@@ -17,9 +17,14 @@
             <h1 class="text-2xl md:text-3xl font-bold text-gray-900">Inventory</h1>
             <p class="text-gray-500 text-sm mt-1">Manage your products and stock</p>
         </div>
-        <button onclick="openAddProductModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors">
-            <span>+</span> Add Product
-        </button>
+        <div class="flex gap-2">
+            <button onclick="openCategoryModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors">
+                <span>+</span> Add Category
+            </button>
+            <button onclick="openAddProductModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-velmore-dark text-white rounded-xl font-semibold hover:bg-gray-800 transition-colors">
+                <span>+</span> Add Product
+            </button>
+        </div>
     </div>
     
     <!-- Stats Grid -->
@@ -158,12 +163,9 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category *</label>
                     <select name="prod_type" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                         <option value="">Select</option>
-                        <option value="Paper Materials">Paper Materials</option>
-                        <option value="Apparel">Apparel</option>
-                        <option value="Accessories">Accessories</option>
-                        <option value="Drinkware">Drinkware</option>
-                        <option value="Ink Cartridge">Ink Cartridge</option>
-                        <option value="Other">Other</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>
@@ -214,12 +216,9 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category *</label>
                     <select id="edit_category" name="prod_type" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                         <option value="">Select</option>
-                        <option value="Paper Materials">Paper Materials</option>
-                        <option value="Apparel">Apparel</option>
-                        <option value="Accessories">Accessories</option>
-                        <option value="Drinkware">Drinkware</option>
-                        <option value="Ink Cartridge">Ink Cartridge</option>
-                        <option value="Other">Other</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
                     </select>
                 </div>
             </div>
@@ -320,10 +319,64 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-['addProductModal', 'editProductModal'].forEach(id => {
+['addProductModal', 'editProductModal', 'categoryModal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', function(e) {
-        if (e.target === this) id === 'addProductModal' ? closeAddProductModal() : closeEditProductModal();
+        if (e.target === this) {
+            if (id === 'addProductModal') closeAddProductModal();
+            else if (id === 'editProductModal') closeEditProductModal();
+            else if (id === 'categoryModal') closeCategoryModal();
+        }
     });
 });
+
+function openCategoryModal() {
+    document.getElementById('categoryModal').classList.remove('hidden');
+    document.getElementById('categoryModal').classList.add('flex');
+}
+
+function closeCategoryModal() {
+    document.getElementById('categoryModal').classList.add('hidden');
+    document.getElementById('categoryModal').classList.remove('flex');
+}
 </script>
+
+<!-- Category Management Modal -->
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
+            <h2 class="text-xl font-bold text-gray-900">Manage Categories</h2>
+            <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+        
+        <!-- Add Category Form -->
+        <form method="POST" action="{% url 'chat:admin_category_add' %}" class="p-6 border-b border-gray-100">
+            {% csrf_token %}
+            <div class="flex gap-2">
+                <input type="text" name="category_name" required placeholder="New category name" 
+                    class="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+                <button type="submit" class="px-4 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold hover:bg-yellow-400 transition-colors">
+                    Add
+                </button>
+            </div>
+        </form>
+        
+        <!-- Category List -->
+        <div class="p-6">
+            <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Categories</h3>
+            <div class="space-y-2">
+                {% for category in all_category_objects %}
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                    <span class="text-sm font-medium text-gray-700">{{ category.name }}</span>
+                    <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category?');">
+                        {% csrf_token %}
+                        <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium">Delete</button>
+                    </form>
+                </div>
+                {% empty %}
+                <p class="text-sm text-gray-400 text-center py-4">No categories yet. Add one above!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

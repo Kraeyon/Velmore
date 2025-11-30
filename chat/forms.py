@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from chat.models import InventoryProduct
+from chat.models import InventoryProduct, UserSecurityQuestion
 
 
 class CustomUserCreationForm(UserCreationForm):
@@ -10,6 +10,8 @@ class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(max_length=254, required=True, help_text='Required. Enter a valid email address.')
     phone_number = forms.CharField(max_length=50, required=False, help_text='Optional. Your contact number.')
     address = forms.CharField(widget=forms.Textarea(attrs={'rows': 3}), required=False, help_text='Optional. Your address.')
+    security_question = forms.ChoiceField(choices=UserSecurityQuestion.SECURITY_QUESTIONS, required=True, help_text='Required for password recovery.')
+    security_answer = forms.CharField(max_length=255, required=True, help_text='Required. Remember this answer!')
 
     class Meta:
         model = User

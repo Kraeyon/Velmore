@@ -1,7 +1,7 @@
 # chat/urls.py
 from django.urls import path
 from django.contrib.auth.views import LogoutView
-from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth, preorder_views
+from chat.views import account_login, admin_views, chatbot_settings_view, google_style_auth, preorder_views, password_reset
 
 app_name = 'chat'
 
@@ -26,6 +26,11 @@ urlpatterns = [
     path('register/', account_login.user_register, name='register'),
     path('logout/', LogoutView.as_view(next_page='chat:homepage'), name='logout'),
     
+    # Password Reset (Security Question)
+    path('password-reset/', password_reset.password_reset_security, name='password_reset'),
+    path('password-reset/answer/', password_reset.password_reset_answer, name='password_reset_answer'),
+    path('password-reset/new/', password_reset.password_reset_new, name='password_reset_new'),
+    
     # Google-style auth (no password)
     path('signin/', google_style_auth.google_style_login, name='google_style_login'),
     path('signup/', google_style_auth.google_style_signup, name='google_style_signup'),
@@ -37,6 +42,8 @@ urlpatterns = [
     path('admin-dashboard/inventory/add/', admin_views.admin_inventory_add, name='admin_inventory_add'),
     path('admin-dashboard/inventory/<int:product_id>/edit/', admin_views.admin_inventory_edit, name='admin_inventory_edit'),
     path('admin-dashboard/inventory/<int:product_id>/delete/', admin_views.admin_inventory_delete, name='admin_inventory_delete'),
+    path('admin-dashboard/category/add/', admin_views.admin_category_add, name='admin_category_add'),
+    path('admin-dashboard/category/<int:category_id>/delete/', admin_views.admin_category_delete, name='admin_category_delete'),
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
     path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),

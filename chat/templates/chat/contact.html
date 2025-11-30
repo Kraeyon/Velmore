@@ -66,12 +66,20 @@
             {% csrf_token %}
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div class="space-y-4">
-                    <input type="text" name="full_name" placeholder="Full name*" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="text" name="first_name" placeholder="First name*" required
+                            value="{{ user_info.first_name }}"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all bg-gray-50">
+                        <input type="text" name="last_name" placeholder="Last name*" required
+                            value="{{ user_info.last_name }}"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all bg-gray-50">
+                    </div>
                     <input type="email" name="email" placeholder="Email*" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                        value="{{ user_info.email }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all bg-gray-50">
                     <input type="tel" name="phone" placeholder="Phone number*" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
+                        value="{{ user_info.phone }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all {% if user_info.phone %}bg-gray-50{% endif %}">
                     <div class="grid grid-cols-2 gap-4">
                         <input type="number" name="quantity" placeholder="Quantity*" required min="1"
                             class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all">
@@ -80,33 +88,16 @@
                     </div>
                 </div>
                 <div class="bg-white/10 p-6 rounded-lg">
-                    <p class="text-white font-semibold mb-4">Products (check your preference)*</p>
-                    <div class="space-y-3">
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Sublimation" class="w-5 h-5 rounded">
-                            <span>Sublimation</span>
-                        </label>
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Lanyard" class="w-5 h-5 rounded">
-                            <span>Lanyard</span>
-                        </label>
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Tote Bag" class="w-5 h-5 rounded">
-                            <span>Tote Bag</span>
-                        </label>
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Tumbler" class="w-5 h-5 rounded">
-                            <span>Tumbler</span>
-                        </label>
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Mug" class="w-5 h-5 rounded">
-                            <span>Mug</span>
-                        </label>
-                        <label class="flex items-center gap-3 text-white cursor-pointer">
-                            <input type="checkbox" name="products" value="Others" class="w-5 h-5 rounded">
-                            <span>Others (please specify below)</span>
-                        </label>
-                    </div>
+                    <p class="text-white font-semibold mb-4">Product Category*</p>
+                    <select name="products" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-velmore-gold focus:border-transparent outline-none transition-all bg-white text-gray-700">
+                        <option value="">Select a category</option>
+                        {% for category in categories %}
+                        <option value="{{ category }}">{{ category }}</option>
+                        {% endfor %}
+                        <option value="Others">Others (specify below)</option>
+                    </select>
+                    <p class="text-white/70 text-sm mt-3">Select the product category that best matches your request. You can provide more details in the description below.</p>
                 </div>
             </div>
             <textarea name="order_details" rows="5"

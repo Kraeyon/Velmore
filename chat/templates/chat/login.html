@@ -59,6 +59,14 @@
                     {% endif %}
                 </div>
 
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember_me" id="remember_me">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="{% url 'chat:password_reset' %}" class="forgot-password">Forgot password?</a>
+                </div>
+
                 <button type="submit" class="btn-primary">Sign In</button>
             </form>
 
@@ -98,6 +106,40 @@
 
     .password-toggle:hover {
         color: #333;
+    }
+
+    .form-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .remember-me {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        color: #555;
+    }
+
+    .remember-me input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        accent-color: #4f46e5;
+    }
+
+    .forgot-password {
+        color: #4f46e5;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .forgot-password:hover {
+        color: #4338ca;
+        text-decoration: underline;
     }
 </style>
 {% endblock %}
