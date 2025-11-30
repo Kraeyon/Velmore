@@ -68,28 +68,60 @@ def admin_dashboard(request):
     low_stock_items = InventoryProduct.objects.filter(stockquantity__lt=20, stockquantity__gt=0).count()
     out_of_stock_items = InventoryProduct.objects.filter(stockquantity=0).count()
     
-    # Monthly sales data for chart (last 5 months) - ONLY completed bookings
-    monthly_sales = []
-    month_labels = []
+    # Monthly sales data for chart - Year over Year comparison
+    # Get selected year from request, default to current year
+    selected_year = int(request.GET.get('chart_year', today.year))
+    current_year = today.year
     
-    for i in range(4, -1, -1):
-        month_date = today - timedelta(days=30*i)
-        month_start = month_date.replace(day=1)
-        if i == 0:
-            month_end = today
-        else:
-            next_month = month_start + timedelta(days=32)
-            month_end = next_month.replace(day=1) - timedelta(days=1)
-        
-        # Only completed bookings count as sales
-        booking_month_sales = Booking.objects.filter(
-            bookingdate__date__gte=month_start,
-            bookingdate__date__lte=month_end,
+    # Generate data for Jan-Dec (or up to current month if selected year is current year)
+    month_labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    this_year_sales = []
+    last_year_sales = []
+    
+    # Determine how many months to show
+    if selected_year == current_year:
+        months_to_show = today.month
+    else:
+        months_to_show = 12
+    
+    # Calculate max possible sales for percentage calculation
+    max_monthly_sale = Booking.objects.filter(status='Completed').values(
+        'bookingdate__month', 'bookingdate__year'
+    ).annotate(total=Sum('price')).order_by('-total').first()
+    max_sale = float(max_monthly_sale['total']) if max_monthly_sale else 1
+    
+    for month in range(1, months_to_show + 1):
+        # This year's sales
+        this_year_total = Booking.objects.filter(
+            bookingdate__year=selected_year,
+            bookingdate__month=month,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
         
-        monthly_sales.append(float(booking_month_sales))
-        month_labels.append(month_start.strftime('%b'))
+        # Last year's sales
+        last_year_total = Booking.objects.filter(
+            bookingdate__year=selected_year - 1,
+            bookingdate__month=month,
+            status='Completed'
+        ).aggregate(total=Sum('price'))['total'] or 0
+        
+        # Convert to percentage (0-100 scale based on max sale)
+        this_year_pct = (float(this_year_total) / max_sale * 100) if max_sale > 0 else 0
+        last_year_pct = (float(last_year_total) / max_sale * 100) if max_sale > 0 else 0
+        
+        this_year_sales.append(round(this_year_pct, 1))
+        last_year_sales.append(round(last_year_pct, 1))
+    
+    # Trim month labels to match data
+    month_labels = month_labels[:months_to_show]
+    
+    # Available years for dropdown (from earliest booking to current year)
+    earliest_booking = Booking.objects.order_by('bookingdate').first()
+    if earliest_booking:
+        start_year = earliest_booking.bookingdate.year
+    else:
+        start_year = current_year
+    available_years = list(range(current_year, start_year - 1, -1))
     
     context = {
         'total_orders_today': total_orders_today,
@@ -102,8 +134,11 @@ def admin_dashboard(request):
         'total_customers': total_customers,
         'low_stock_items': low_stock_items,
         'out_of_stock_items': out_of_stock_items,
-        'monthly_sales': json.dumps(monthly_sales),
+        'this_year_sales': json.dumps(this_year_sales),
+        'last_year_sales': json.dumps(last_year_sales),
         'month_labels': json.dumps(month_labels),
+        'selected_year': selected_year,
+        'available_years': available_years,
         'pending_preorders': pending_preorders,
     }
     return render(request, 'chat/admin_dashboard.html', context)
