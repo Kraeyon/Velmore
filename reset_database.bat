@@ -14,16 +14,12 @@ if /i not "%confirm%"=="yes" (
 )
 
 echo.
+echo Activating virtual environment...
+call venv\Scripts\activate.bat
+
+echo.
 echo Resetting database (clearing all data)...
-venv\Scripts\python.exe manage.py reset_db
-
-echo.
-echo Running migrations...
-venv\Scripts\python.exe manage.py migrate
-
-echo.
-echo Creating superadmin...
-venv\Scripts\python.exe manage.py create_superadmin
+python manage.py reset_db
 
 echo.
 echo ================================
