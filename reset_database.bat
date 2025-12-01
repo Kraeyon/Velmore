@@ -14,8 +14,8 @@ if /i not "%confirm%"=="yes" (
 )
 
 echo.
-echo Flushing database (clearing all data)...
-venv\Scripts\python.exe manage.py flush --no-input
+echo Resetting database (clearing all data)...
+venv\Scripts\python.exe manage.py reset_db
 
 echo.
 echo Running migrations...
