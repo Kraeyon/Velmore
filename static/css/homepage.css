@@ -91,9 +91,13 @@ body {
     bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
+    min-width: 2px;
+    max-width: 2px;
     width: 2px;
     height: 40px;
-    background: #333;
+    background-color: #333;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 .nav-link:hover {
@@ -103,13 +107,18 @@ body {
 .nav-link.active {
     color: #F5B800;
     font-weight: 600;
-    padding-bottom: 8px;
+    padding-bottom: 5px;
+    justify-content: flex-end;
 }
 
 .nav-link.active::before {
-    background: #F5B800;
-    width: 3px;
-    height: 20px;
+    background-color: #F5B800;
+    min-width: 2px;
+    max-width: 2px;
+    width: 2px;
+    height: 50px;
+    bottom: calc(100% - 25px);
+    top: auto;
 }
 
 .btn-signin {
