@@ -346,17 +346,19 @@ function closeCategoryModal() {
 
 <!-- Category Management Modal -->
 <div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal">
-    <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-            <h2 class="text-xl font-bold text-gray-900">Manage Categories</h2>
-            <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+        <!-- Header (fixed) -->
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
+            <h2 class="text-xl font-bold text-gray-900">Manage Categories & Sizes</h2>
+            <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
         </div>
         
-        <!-- Add Category Form -->
-        <form method="POST" action="{% url 'chat:admin_category_add' %}" class="p-6 border-b border-gray-100">
+        <!-- Add Category Form (fixed) -->
+        <form method="POST" action="{% url 'chat:admin_category_add' %}" class="p-4 border-b border-gray-100 flex-shrink-0 bg-gray-50">
             {% csrf_token %}
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Add New Category</label>
             <div class="flex gap-2">
-                <input type="text" name="category_name" required placeholder="New category name" 
+                <input type="text" name="category_name" required placeholder="Category name" 
                     class="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 <button type="submit" class="px-4 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold hover:bg-yellow-400 transition-colors">
                     Add
@@ -364,23 +366,132 @@ function closeCategoryModal() {
             </div>
         </form>
         
-        <!-- Category List -->
-        <div class="p-6">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Categories</h3>
-            <div class="space-y-2">
+        <!-- Scrollable Category List -->
+        <div class="flex-1 overflow-y-auto p-4">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Categories & Sizes</h3>
+            <div class="space-y-3">
                 {% for category in all_category_objects %}
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
-                    <span class="text-sm font-medium text-gray-700">{{ category.name }}</span>
-                    <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category?');">
-                        {% csrf_token %}
-                        <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium">Delete</button>
-                    </form>
+                <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-200">
+                    <!-- Category Header -->
+                    <div class="flex items-center justify-between p-3 bg-gray-100">
+                        <span class="text-sm font-semibold text-gray-700">{{ category.name }}</span>
+                        <div class="flex items-center gap-3">
+                            <button type="button" onclick="toggleSizes({{ category.id }})" class="text-blue-600 hover:text-blue-800 text-xs font-medium">
+                                <span id="toggle-text-{{ category.id }}">▼ Sizes</span>
+                            </button>
+                            <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category and all its sizes?');">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Sizes Section (hidden by default) -->
+                    <div id="sizes-{{ category.id }}" class="hidden border-t border-gray-200">
+                        <!-- Existing Sizes -->
+                        <div class="p-3 space-y-2">
+                            {% for size in category.sizes.all %}
+                            <div class="flex items-center justify-between p-2 bg-white rounded-lg border border-gray-100 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium text-gray-800">{{ size.name }}</span>
+                                    {% if size.description %}<span class="text-gray-400 text-xs">({{ size.description }})</span>{% endif %}
+                                    {% if not size.is_active %}<span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded">Inactive</span>{% endif %}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="openEditSizeModal({{ size.sizeid }}, '{{ size.name }}', '{{ size.description|default:"" }}', {{ size.display_order }}, {{ size.is_active|yesno:'true,false' }})" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Edit</button>
+                                    <form method="POST" action="{% url 'chat:admin_category_size_delete' size.sizeid %}" class="inline" onsubmit="return confirm('Delete this size?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-gray-400 text-center py-2">No sizes added yet</p>
+                            {% endfor %}
+                        </div>
+                        <!-- Add Size Form -->
+                        <form method="POST" action="{% url 'chat:admin_category_size_add' category.id %}" class="p-3 bg-gray-50 border-t border-gray-200">
+                            {% csrf_token %}
+                            <div class="grid grid-cols-12 gap-2">
+                                <input type="text" name="name" placeholder="Size (e.g., S, M, L)" required class="col-span-5 px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-1 focus:ring-velmore-gold">
+                                <input type="text" name="description" placeholder="Description (optional)" class="col-span-5 px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-1 focus:ring-velmore-gold">
+                                <input type="hidden" name="display_order" value="0">
+                                <input type="hidden" name="is_active" value="on">
+                                <button type="submit" class="col-span-2 px-2 py-1.5 bg-velmore-gold text-black text-sm font-semibold rounded-lg hover:bg-yellow-400">Add</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
                 {% empty %}
-                <p class="text-sm text-gray-400 text-center py-4">No categories yet. Add one above!</p>
+                <div class="text-center py-8">
+                    <div class="text-4xl mb-2">📁</div>
+                    <p class="text-sm text-gray-400">No categories yet</p>
+                    <p class="text-xs text-gray-400">Add your first category above!</p>
+                </div>
                 {% endfor %}
             </div>
         </div>
     </div>
 </div>
+
+<!-- Edit Size Modal -->
+<div id="editSizeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <h2 class="text-xl font-bold mb-4">Edit Size</h2>
+        <form method="post" id="editSizeForm">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Size Name *</label>
+                    <input type="text" name="name" id="edit_size_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" name="description" id="edit_size_description" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <input type="hidden" name="display_order" id="edit_size_display_order" value="0">
+                <div class="flex items-center">
+                    <input type="checkbox" name="is_active" id="edit_size_is_active" class="w-4 h-4 text-velmore-gold border-gray-300 rounded">
+                    <label for="edit_size_is_active" class="ml-2 text-sm text-gray-700">Active</label>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeEditSizeModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-velmore-gold text-black font-semibold rounded-lg hover:bg-yellow-500">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleSizes(categoryId) {
+    const sizesDiv = document.getElementById('sizes-' + categoryId);
+    const toggleText = document.getElementById('toggle-text-' + categoryId);
+    if (sizesDiv.classList.contains('hidden')) {
+        sizesDiv.classList.remove('hidden');
+        toggleText.textContent = '▲ Sizes';
+    } else {
+        sizesDiv.classList.add('hidden');
+        toggleText.textContent = '▼ Sizes';
+    }
+}
+
+function openEditSizeModal(id, name, description, displayOrder, isActive) {
+    document.getElementById('editSizeForm').action = '/admin-dashboard/size/' + id + '/edit/';
+    document.getElementById('edit_size_name').value = name;
+    document.getElementById('edit_size_description').value = description;
+    document.getElementById('edit_size_display_order').value = displayOrder;
+    document.getElementById('edit_size_is_active').checked = isActive;
+    document.getElementById('editSizeModal').classList.remove('hidden');
+    document.getElementById('editSizeModal').classList.add('flex');
+}
+
+function closeEditSizeModal() {
+    document.getElementById('editSizeModal').classList.add('hidden');
+    document.getElementById('editSizeModal').classList.remove('flex');
+}
+
+document.getElementById('editSizeModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditSizeModal();
+});
+</script>
 {% endblock %}

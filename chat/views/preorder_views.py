@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from decimal import Decimal
 
-from chat.models import InventoryProduct, PreOrder
+from chat.models import InventoryProduct, PreOrder, ProductSize, ProductCategory
 
 
 def preorder_form(request, product_id):
@@ -41,10 +41,18 @@ def preorder_form(request, product_id):
     if request.method == 'POST':
         return handle_preorder_submit(request, product, user_data)
 
+    # Get available sizes for this product's category
+    product_sizes = []
+    if product.prod_type:
+        category = ProductCategory.objects.filter(name=product.prod_type).first()
+        if category:
+            product_sizes = ProductSize.objects.filter(category=category, is_active=True).order_by('display_order', 'name')
+
     context = {
         'product': product,
         'user_data': user_data,
         'max_quantity': min(product.stockquantity, 100),
+        'product_sizes': product_sizes,
     }
     return render(request, 'chat/preorder_form.html', context)
 
@@ -54,6 +62,7 @@ def handle_preorder_submit(request, product, user_data):
     """Handle pre-order form submission"""
     try:
         quantity = int(request.POST.get('quantity', 1))
+        product_size_id = request.POST.get('product_size', '').strip()
         variations = request.POST.get('variations', '').strip()
         notes = request.POST.get('notes', '').strip()
         logo_file = request.FILES.get('logo_file')
@@ -67,6 +76,14 @@ def handle_preorder_submit(request, product, user_data):
         if quantity > product.stockquantity:
             messages.error(request, f'Only {product.stockquantity} items available in stock.')
             return redirect('chat:preorder_form', product_id=product.productid)
+
+        # Get product size if selected
+        product_size = None
+        if product_size_id:
+            try:
+                product_size = ProductSize.objects.get(sizeid=product_size_id, is_active=True)
+            except ProductSize.DoesNotExist:
+                pass
 
         # Calculate total
         unit_price = product.price or Decimal('0.00')
@@ -83,6 +100,7 @@ def handle_preorder_submit(request, product, user_data):
             quantity=quantity,
             unit_price=unit_price,
             total_price=total_price,
+            product_size=product_size,
             variations=variations,
             notes=notes,
             logo_file=logo_file,

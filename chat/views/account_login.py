@@ -144,6 +144,7 @@ def contact_page(request):
         quantity = request.POST.get('quantity', '1')
         deadline = request.POST.get('deadline', '')
         products = request.POST.getlist('products')
+        size = request.POST.get('size', '')
         order_details = request.POST.get('order_details', '')
         
         try:
@@ -171,7 +172,10 @@ def contact_page(request):
             
             # Build description for the booking
             products_str = ', '.join(products) if products else 'General Inquiry'
-            description = f"Products: {products_str}\nQuantity: {quantity}\n"
+            description = f"Category: {products_str}\n"
+            if size:
+                description += f"Size: {size}\n"
+            description += f"Quantity: {quantity}\n"
             if deadline:
                 description += f"Deadline: {deadline}\n"
             if order_details:
@@ -213,9 +217,19 @@ def contact_page(request):
             messages.error(request, f'An error occurred. Please try again or contact us directly.')
             print(f"Contact form error: {e}")
     
-    # Get categories for dropdown
-    from chat.models import ProductCategory
+    # Get categories with their sizes for dropdown
+    from chat.models import ProductCategory, ProductSize
+    import json
+    
     categories = list(ProductCategory.objects.filter(is_active=True).values_list('name', flat=True))
+    
+    # Build category-sizes mapping for JavaScript
+    category_sizes = {}
+    for cat in ProductCategory.objects.filter(is_active=True).prefetch_related('sizes'):
+        category_sizes[cat.name] = [
+            {'id': size.sizeid, 'name': size.name, 'description': size.description or ''}
+            for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+        ]
     
     # Get user info if authenticated
     user_info = {}
@@ -236,6 +250,7 @@ def contact_page(request):
     
     return render(request, 'chat/contact.html', {
         'categories': categories,
+        'category_sizes_json': json.dumps(category_sizes),
         'user_info': user_info,
     })
 
@@ -324,7 +339,14 @@ def user_register(request):
                 return redirect(next_url)
             return redirect('chat:homepage')
         else:
-            messages.error(request, 'Please correct the errors below.')
+            # Show specific error messages
+            for field, errors in form.errors.items():
+                for error in errors:
+                    if field == '__all__':
+                        messages.error(request, error)
+                    else:
+                        field_name = form.fields.get(field).label or field.replace('_', ' ').title()
+                        messages.error(request, f'{field_name}: {error}')
     else:
         form = CustomUserCreationForm()
     
@@ -882,8 +904,8 @@ def user_notifications(request):
             })
     
     # Get customer bookings
-    try:
-        customer = Customer.objects.get(email=request.user.email)
+    customer = Customer.objects.filter(email=request.user.email).first()
+    if customer:
         bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
         for booking in bookings:
             notifications.append({
@@ -895,8 +917,6 @@ def user_notifications(request):
                 'status': booking.status.lower(),
                 'link': f'/receipt/booking/{booking.bookingid}/'
             })
-    except Customer.DoesNotExist:
-        pass
     
     # Get chat messages from admin (replies)
     room_name = f'Support - {request.user.username}'

@@ -176,6 +176,12 @@
                             <span class="font-medium">{{ preorder.pickup_date|date:"F d, Y" }}</span>
                         </div>
                         {% endif %}
+                        {% if preorder.product_size %}
+                        <div class="flex gap-3">
+                            <span class="text-gray-500 w-32">Size:</span>
+                            <span class="font-medium">{{ preorder.product_size.name }}{% if preorder.product_size.description %} ({{ preorder.product_size.description }}){% endif %}</span>
+                        </div>
+                        {% endif %}
                         {% if preorder.variations %}
                         <div class="flex gap-3">
                             <span class="text-gray-500 w-32">Variations:</span>

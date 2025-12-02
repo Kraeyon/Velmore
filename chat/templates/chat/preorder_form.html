@@ -198,9 +198,21 @@
                                     <p class="text-xs text-gray-500 mt-2">Maximum: {{ max_quantity }} units</p>
                                 </div>
                                 
+                                {% if product_sizes %}
                                 <div>
-                                    <label class="input-label">Variations / Add-ons</label>
-                                    <input type="text" name="variations" placeholder="e.g., Size: Large, Color: Blue, Custom text..." class="input-field">
+                                    <label class="input-label">Size</label>
+                                    <select name="product_size" class="input-field">
+                                        <option value="">-- Select Size --</option>
+                                        {% for size in product_sizes %}
+                                            <option value="{{ size.sizeid }}">{{ size.name }}{% if size.description %} - {{ size.description }}{% endif %}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                {% endif %}
+                                
+                                <div>
+                                    <label class="input-label">Other Variations / Add-ons</label>
+                                    <input type="text" name="variations" placeholder="e.g., Color: Blue, Custom text..." class="input-field">
                                 </div>
                                 
                                 <div>

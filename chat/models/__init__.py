@@ -7,4 +7,5 @@ from .preorder import PreOrder
 from .contact_agent import ContactAgentRequest
 from .security_question import UserSecurityQuestion
 from .category import ProductCategory
+from .sublimation_size import ProductSize, SublimationSize
 

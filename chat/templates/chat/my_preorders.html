@@ -186,10 +186,13 @@
                                 
 
                                 
-                                {% if order.variations or order.notes %}
+                                {% if order.product_size or order.variations or order.notes %}
                                 <div class="pt-4 border-t border-gray-100">
+                                    {% if order.product_size %}
+                                    <p class="text-sm"><span class="text-gray-500">Size:</span> {{ order.product_size.name }}{% if order.product_size.description %} ({{ order.product_size.description }}){% endif %}</p>
+                                    {% endif %}
                                     {% if order.variations %}
-                                    <p class="text-sm"><span class="text-gray-500">Variations:</span> {{ order.variations }}</p>
+                                    <p class="text-sm mt-1"><span class="text-gray-500">Variations:</span> {{ order.variations }}</p>
                                     {% endif %}
                                     {% if order.notes %}
                                     <p class="text-sm mt-1"><span class="text-gray-500">Notes:</span> {{ order.notes }}</p>
