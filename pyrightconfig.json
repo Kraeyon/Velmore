@@ -1,0 +1,11 @@
+{
+    "venvPath": ".",
+    "venv": "venv",
+    "pythonVersion": "3.12",
+    "reportMissingModuleSource": false,
+    "reportMissingImports": false,
+    "reportOptionalMemberAccess": false,
+    "reportAttributeAccessIssue": false,
+    "reportArgumentType": false,
+    "reportOptionalSubscript": false
+}

@@ -42,11 +42,6 @@
     <div class="max-w-4xl mx-auto px-5">
         <h2 class="text-3xl font-bold text-white text-center mb-2">CUSTOM REQUEST FORM</h2>
         <p class="text-white/80 text-center mb-8">Request products or services not available in our catalog</p>
-        
-        <!-- Category Sizes Data -->
-        <script>
-            const categorySizes = {{ category_sizes_json|safe }};
-        </script>
         {% if messages %}
         {% for message in messages %}
         <div class="bg-white/20 text-white p-4 rounded-lg mb-4">{{ message }}</div>
@@ -133,34 +128,39 @@
     </div>
 </section>
 
+{% if user.is_authenticated %}
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const categorySelect = document.getElementById('categorySelect');
-    const sizeContainer = document.getElementById('sizeContainer');
-    const sizeSelect = document.getElementById('sizeSelect');
+    // Category sizes data from server
+    const categorySizes = JSON.parse('{{ category_sizes_json|escapejs }}');
     
-    if (categorySelect && sizeSelect && typeof categorySizes !== 'undefined') {
-        categorySelect.addEventListener('change', function() {
-            const category = this.value;
-            const sizes = categorySizes[category] || [];
-            
-            // Clear existing options
-            sizeSelect.innerHTML = '<option value="">Select a size</option>';
-            
-            if (sizes.length > 0) {
-                // Add size options
-                sizes.forEach(function(size) {
-                    const option = document.createElement('option');
-                    option.value = size.name;
-                    option.textContent = size.name + (size.description ? ' - ' + size.description : '');
-                    sizeSelect.appendChild(option);
-                });
-                sizeContainer.classList.remove('hidden');
-            } else {
-                sizeContainer.classList.add('hidden');
-            }
-        });
-    }
-});
+    document.addEventListener('DOMContentLoaded', function() {
+        const categorySelect = document.getElementById('categorySelect');
+        const sizeContainer = document.getElementById('sizeContainer');
+        const sizeSelect = document.getElementById('sizeSelect');
+        
+        if (categorySelect && sizeSelect) {
+            categorySelect.addEventListener('change', function() {
+                const category = this.value;
+                const sizes = categorySizes[category] || [];
+                
+                // Clear existing options
+                sizeSelect.innerHTML = '<option value="">Select a size</option>';
+                
+                if (sizes.length > 0) {
+                    // Add size options
+                    sizes.forEach(function(size) {
+                        const option = document.createElement('option');
+                        option.value = size.name;
+                        option.textContent = size.name + (size.description ? ' - ' + size.description : '');
+                        sizeSelect.appendChild(option);
+                    });
+                    sizeContainer.classList.remove('hidden');
+                } else {
+                    sizeContainer.classList.add('hidden');
+                }
+            });
+        }
+    });
 </script>
+{% endif %}
 {% endblock %}

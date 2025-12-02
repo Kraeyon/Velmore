@@ -345,7 +345,8 @@ def user_register(request):
                     if field == '__all__':
                         messages.error(request, error)
                     else:
-                        field_name = form.fields.get(field).label or field.replace('_', ' ').title()
+                        field_obj = form.fields.get(field)
+                        field_name = field_obj.label if field_obj and field_obj.label else field.replace('_', ' ').title()
                         messages.error(request, f'{field_name}: {error}')
     else:
         form = CustomUserCreationForm()
