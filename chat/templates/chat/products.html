@@ -236,7 +236,7 @@
             <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight">OUR<br>PRODUCTS</h1>
         </div>
     </div>
-    <img src="{% static 'images/products-hero.jpg' %}" alt="Our Products" class="absolute inset-0 w-full h-full object-cover">
+    <img src="{% static 'images/products-hero.png' %}" alt="Our Products" class="absolute inset-0 w-full h-full object-cover">
 </section>
 
 <!-- Products Section -->
@@ -247,7 +247,7 @@
         <div class="search-bar">
             <form method="GET" class="flex flex-col sm:flex-row gap-3">
                 <div class="flex-1 relative">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></span>
                     <input type="text" name="search" value="{{ search_query }}" 
                         placeholder="Search products..." 
                         class="search-input">
@@ -349,9 +349,9 @@
                 No products available at the moment.
                 {% endif %}
             </p>
-            <a href="{% url 'chat:products' %}" class="inline-block px-6 py-3 bg-velmore-gold text-velmore-dark rounded-lg font-semibold hover:bg-yellow-400 transition-colors">
+            <!-- <a href="{% url 'chat:products' %}" class="inline-block px-6 py-3 bg-velmore-gold text-velmore-dark rounded-lg font-semibold hover:bg-yellow-400 transition-colors">
                 View All Products
-            </a>
+            </a> -->
         </div>
         {% endif %}
 

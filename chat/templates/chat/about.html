@@ -17,7 +17,7 @@
                 <p class="text-lg text-gray-600">Transforming your creative visions into tangible reality</p>
             </div>
             <div class="flex justify-center">
-                <img src="{% static 'images/about-hero.jpg' %}" alt="Printing services"
+                <img src="{% static 'images/about-hero.png' %}" alt="Printing services"
                     class="max-w-full h-auto rounded-2xl shadow-xl">
             </div>
         </div>
@@ -29,7 +29,7 @@
     <div class="max-w-7xl mx-auto px-5">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div class="flex justify-center">
-                <img src="{% static 'images/clothing-rack.jpg' %}" alt="How we started"
+                <img src="{% static 'images/clothing-rack.png' %}" alt="How we started"
                     class="max-w-full h-auto rounded-2xl shadow-xl">
             </div>
             <div>
@@ -50,7 +50,7 @@
 </section>
 
 <!-- Our Mission Section -->
-<section class="py-20 bg-gray-50">
+<!-- <section class="py-20 bg-gray-50">
     <div class="max-w-7xl mx-auto px-5">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div>
@@ -78,7 +78,7 @@
             </div>
         </div>
     </div>
-</section>
+</section> -->
 
 
 <!-- Our Team Section -->
@@ -89,7 +89,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div class="text-center">
                 <div class="mb-4 overflow-hidden rounded-2xl">
-                    <img src="{% static 'images/team-member1.jpg' %}" alt="Team member"
+                    <img src="{% static 'images/team-member1.png' %}" alt="Team member"
                         class="w-full h-64 object-cover">
                 </div>
                 <h3 class="text-xl font-bold text-velmore-dark mb-1">JOHN DOE</h3>
@@ -99,7 +99,7 @@
             </div>
             <div class="text-center">
                 <div class="mb-4 overflow-hidden rounded-2xl">
-                    <img src="{% static 'images/team-member2.jpg' %}" alt="Team member"
+                    <img src="{% static 'images/team-member2.png' %}" alt="Team member"
                         class="w-full h-64 object-cover">
                 </div>
                 <h3 class="text-xl font-bold text-velmore-dark mb-1">JANE SMITH</h3>
@@ -109,7 +109,7 @@
             </div>
             <div class="text-center">
                 <div class="mb-4 overflow-hidden rounded-2xl">
-                    <img src="{% static 'images/team-member3.jpg' %}" alt="Team member"
+                    <img src="{% static 'images/team-member3.png' %}" alt="Team member"
                         class="w-full h-64 object-cover">
                 </div>
                 <h3 class="text-xl font-bold text-velmore-dark mb-1">MIKE JOHNSON</h3>
@@ -162,8 +162,8 @@
         <p class="text-lg mb-8 opacity-90">Join thousands of satisfied customers who trust Velmore Arts for their
             printing needs</p>
         <div class="flex gap-4 justify-center flex-wrap">
-            <a href="{% url 'chat:register' %}" class="btn-dark">Get Started Today</a>
-            <a href="{% url 'chat:homepage' %}#services"
+            <a href="{% url 'chat:contact' %}" class="btn-dark">Get Started Today</a>
+            <a href="{% url 'chat:products' %}#services"
                 class="bg-white text-velmore-dark py-3.5 px-8 rounded-lg font-semibold transition-all duration-300 inline-block no-underline hover:bg-gray-100 hover:-translate-y-0.5 hover:shadow-lg">View
                 Our Services</a>
         </div>
