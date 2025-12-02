@@ -12,6 +12,14 @@ from chat.forms import CustomUserCreationForm
 
 def homepage(request):
     """Homepage - shows landing page for guests, dashboard for logged-in customers"""
+    # Get active testimonials for homepage (with fallback if table doesn't exist)
+    testimonials = []
+    try:
+        from chat.models import Testimonial
+        testimonials = list(Testimonial.objects.filter(is_active=True)[:4])
+    except Exception:
+        pass  # Table doesn't exist yet, use fallback in template
+    
     if request.user.is_authenticated:
         # If admin, redirect to admin dashboard
         if request.user.is_staff:
@@ -47,11 +55,12 @@ def homepage(request):
             'pending_orders': pending_orders,
             'completed_orders': completed_orders,
             'show_dashboard': True,
+            'testimonials': testimonials,
         }
         return render(request, 'chat/homepage.html', context)
     
     # For guests, show landing page
-    return render(request, 'chat/homepage.html', {'show_dashboard': False})
+    return render(request, 'chat/homepage.html', {'show_dashboard': False, 'testimonials': testimonials})
 
 def about_page(request):
     """About page - accessible for all users"""
@@ -1032,3 +1041,38 @@ def customer_chat_send_with_file(request):
         
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+def submit_feedback(request):
+    """Handle feedback/testimonial submission from homepage modal"""
+    if request.method == 'POST':
+        customer_name = request.POST.get('customer_name', '').strip()
+        rating = request.POST.get('rating', '5')
+        feedback = request.POST.get('feedback', '').strip()
+
+        if not customer_name or not feedback:
+            messages.error(request, 'Please fill in your name and feedback.')
+            return redirect('chat:homepage')
+
+        try:
+            rating = int(rating)
+            if rating < 1 or rating > 5:
+                rating = 5
+        except ValueError:
+            rating = 5
+
+        try:
+            from chat.models import Testimonial
+            Testimonial.objects.create(
+                customer_name=customer_name,
+                rating=rating,
+                feedback=feedback,
+                is_active=False  # Requires admin approval
+            )
+            messages.success(request, 'Thank you for your feedback! Your review will be visible after approval.')
+        except Exception:
+            messages.error(request, 'Unable to submit feedback. Please try again later.')
+
+        return redirect('chat:homepage')
+
+    return redirect('chat:homepage')

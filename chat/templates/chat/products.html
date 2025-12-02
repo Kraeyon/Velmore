@@ -230,13 +230,28 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="relative overflow-hidden h-64 md:h-80">
-    <div class="absolute inset-0 bg-black/50 z-10">
-        <div class="max-w-7xl mx-auto px-5 h-full flex items-center">
-            <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight">OUR<br>PRODUCTS</h1>
+<section class="bg-gradient-to-br from-amber-50 to-white py-20">
+    <div class="max-w-7xl mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="flex justify-center items-center order-2 lg:order-1">
+                <img src="{% static 'images/products-hero.png' %}" alt="Our Products" class="max-w-full h-auto rounded-2xl shadow-xl">
+            </div>
+            <div class="order-1 lg:order-2">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-velmore-dark">OUR<br>PRODUCTS</h1>
+                <p class="text-lg text-gray-600 mb-8">Explore our wide range of high-quality printing products and services</p>
+                <div class="flex gap-10">
+                    <div class="flex flex-col">
+                        <strong class="text-3xl text-velmore-dark font-bold">{{ paginator.count }}+</strong>
+                        <span class="text-sm text-gray-600">Products</span>
+                    </div>
+                    <div class="flex flex-col">
+                        <strong class="text-3xl text-velmore-dark font-bold">{{ categories|length }}+</strong>
+                        <span class="text-sm text-gray-600">Categories</span>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <img src="{% static 'images/products-hero.png' %}" alt="Our Products" class="absolute inset-0 w-full h-full object-cover">
 </section>
 
 <!-- Products Section -->

@@ -1,7 +1,7 @@
 from django.contrib import admin
 from chat.models import (
     Room, Message, Customer, 
-    InventoryProduct, AdminStaff, Booking, SystemLog, ChatbotSettings
+    InventoryProduct, AdminStaff, Booking, SystemLog, ChatbotSettings, Testimonial
 )
 
 @admin.register(Room)
@@ -111,3 +111,13 @@ class ChatbotSettingsAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         # Don't allow deletion of settings
         return False
+
+
+@admin.register(Testimonial)
+class TestimonialAdmin(admin.ModelAdmin):
+    list_display = ['customer_name', 'job_title', 'rating', 'is_active', 'created_at']
+    list_filter = ['rating', 'is_active', 'created_at']
+    search_fields = ['customer_name', 'job_title', 'feedback']
+    list_editable = ['is_active', 'rating']
+    list_per_page = 20
+    ordering = ['-created_at']

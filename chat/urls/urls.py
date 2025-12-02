@@ -103,4 +103,7 @@ urlpatterns = [
     
     # Notifications
     path('notifications/', account_login.user_notifications, name='user_notifications'),
+    
+    # Feedback/Testimonials
+    path('submit-feedback/', account_login.submit_feedback, name='submit_feedback'),
 ]
