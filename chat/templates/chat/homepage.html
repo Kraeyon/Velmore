@@ -144,10 +144,10 @@
     </section>
 
     <!-- Feedback Modal -->
-    <div id="feedbackModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-8 relative shadow-2xl transform transition-all">
+    <div id="feedbackModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 pt-12 relative shadow-2xl transform transition-all my-8">
             <!-- Close Button -->
-            <button onclick="closeFeedbackModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            <button onclick="closeFeedbackModal()" class="absolute w-8 h-8 flex items-center justify-center bg-gray-100 hover:bg-red-100 text-gray-600 hover:text-red-600 rounded-full transition-colors text-xl font-bold z-10" style="top: 12px; right: 12px;">&times;</button>
             
             <h3 class="text-2xl font-bold text-velmore-dark mb-2">Write Your Review</h3>
             <p class="text-gray-500 text-sm mb-6">Share your experience with Velmore Arts</p>
@@ -159,10 +159,10 @@
                 <div class="mb-5">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Your Rating</label>
                     <div class="flex gap-2" id="starRating">
-                        <button type="button" class="star-btn text-3xl text-gray-300 hover:text-yellow-500 transition-colors" data-rating="1">★</button>
-                        <button type="button" class="star-btn text-3xl text-gray-300 hover:text-yellow-500 transition-colors" data-rating="2">★</button>
-                        <button type="button" class="star-btn text-3xl text-gray-300 hover:text-yellow-500 transition-colors" data-rating="3">★</button>
-                        <button type="button" class="star-btn text-3xl text-gray-300 hover:text-yellow-500 transition-colors" data-rating="4">★</button>
+                        <button type="button" class="star-btn text-3xl text-yellow-500 hover:text-yellow-500 transition-colors" data-rating="1">★</button>
+                        <button type="button" class="star-btn text-3xl text-yellow-500 hover:text-yellow-500 transition-colors" data-rating="2">★</button>
+                        <button type="button" class="star-btn text-3xl text-yellow-500 hover:text-yellow-500 transition-colors" data-rating="3">★</button>
+                        <button type="button" class="star-btn text-3xl text-yellow-500 hover:text-yellow-500 transition-colors" data-rating="4">★</button>
                         <button type="button" class="star-btn text-3xl text-yellow-500 transition-colors" data-rating="5">★</button>
                     </div>
                     <input type="hidden" name="rating" id="ratingInput" value="5">
@@ -197,120 +197,162 @@
     <section class="py-20 bg-white" id="testimonials">
         <div class="max-w-7xl mx-auto px-5">
             <h2 class="text-center text-4xl mb-4 text-velmore-dark font-bold">What People Say About Us</h2>
-            <p class="text-center text-gray-500 mb-16 max-w-3xl mx-auto">Hear from our satisfied customers who have experienced our premium printing services and exceptional quality.</p>
+            <p class="text-center text-gray-500 mb-8 max-w-3xl mx-auto">Hear from our satisfied customers who have experienced our premium printing services and exceptional quality.</p>
             
-            {% if testimonials %}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {% for testimonial in testimonials %}
-                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100">
-                    <div class="flex gap-1 mb-4">
-                        {% for i in "12345" %}
-                            {% if forloop.counter <= testimonial.rating %}
-                                <span class="text-yellow-500 text-lg">★</span>
-                            {% else %}
-                                <span class="text-gray-300 text-lg">★</span>
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"{{ testimonial.feedback }}"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br {{ testimonial.get_avatar_color }} flex items-center justify-center text-white font-bold text-lg">{{ testimonial.get_initial }}</div>
-                        <div>
-                            <h4 class="font-semibold text-velmore-dark">{{ testimonial.customer_name }}</h4>
-                            {% if testimonial.job_title %}
-                            <p class="text-gray-400 text-xs">{{ testimonial.job_title }}</p>
-                            {% endif %}
-                        </div>
+            <!-- Star Filter Buttons -->
+            <div class="flex justify-center gap-2 mb-10 flex-wrap">
+                <button class="star-filter-btn active px-4 py-2 rounded-full border-2 border-velmore-gold bg-velmore-gold text-white font-semibold text-sm transition-all" data-stars="all">All</button>
+                <button class="star-filter-btn px-4 py-2 rounded-full border-2 border-gray-200 bg-white text-yellow-500 font-semibold text-sm transition-all hover:border-velmore-gold" data-stars="5">★★★★★</button>
+                <button class="star-filter-btn px-4 py-2 rounded-full border-2 border-gray-200 bg-white text-yellow-500 font-semibold text-sm transition-all hover:border-velmore-gold" data-stars="4">★★★★☆</button>
+                <button class="star-filter-btn px-4 py-2 rounded-full border-2 border-gray-200 bg-white text-yellow-500 font-semibold text-sm transition-all hover:border-velmore-gold" data-stars="3">★★★☆☆</button>
+                <button class="star-filter-btn px-4 py-2 rounded-full border-2 border-gray-200 bg-white text-yellow-500 font-semibold text-sm transition-all hover:border-velmore-gold" data-stars="2">★★☆☆☆</button>
+                <button class="star-filter-btn px-4 py-2 rounded-full border-2 border-gray-200 bg-white text-yellow-500 font-semibold text-sm transition-all hover:border-velmore-gold" data-stars="1">★☆☆☆☆</button>
+            </div>
+            
+            <!-- Carousel Container -->
+            <div class="flex items-center gap-4">
+                <!-- Prev Button -->
+                <button id="testimonialPrev" class="flex-shrink-0 w-10 h-10 lg:w-12 lg:h-12 bg-white rounded-full shadow-lg flex items-center justify-center text-velmore-dark hover:bg-velmore-gold hover:text-white transition-all duration-300 border border-gray-200">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                
+                <!-- Testimonials Slider -->
+                <div class="overflow-hidden flex-1">
+                    <div id="testimonialTrack" class="flex flex-nowrap transition-transform duration-500 ease-in-out">
+                        {% if testimonials %}
+                            {% for testimonial in testimonials %}
+                            <div class="testimonial-card flex-shrink-0 px-3" data-rating="{{ testimonial.rating }}">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        {% for i in "12345" %}
+                                            {% if forloop.counter <= testimonial.rating %}
+                                                <span class="text-yellow-500 text-lg">★</span>
+                                            {% else %}
+                                                <span class="text-gray-300 text-lg">★</span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"{{ testimonial.feedback }}"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br {{ testimonial.get_avatar_color }} flex items-center justify-center text-white font-bold text-lg">{{ testimonial.get_initial }}</div>
+                                        <div>
+                                            <h4 class="font-semibold text-velmore-dark">{{ testimonial.customer_name }}</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <!-- Fallback testimonials -->
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"The quality of their printing is outstanding! Our team shirts look professional and the colors are vibrant. Highly recommended!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white font-bold text-lg">H</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Herbert Dare</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Fast turnaround and excellent customer service. They helped me create custom merchandise for my event. Will definitely order again!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-bold text-lg">S</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Shawna Johns</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Amazing attention to detail! The prints came out exactly as I envisioned. Their team really understands what customers need."</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold text-lg">H</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Hugo Laris</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Best printing service I've ever used! The quality is top-notch and the prices are very reasonable. Velmore Arts is my go-to!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-lg">M</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Mary Louis</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Additional testimonials for testing -->
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Ordered custom jerseys for our basketball team. The prints are durable and haven't faded after multiple washes. Great quality!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-lg">J</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">James Cruz</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"The tarpaulin for our store opening was perfect! Vibrant colors and delivered on time. Will definitely recommend to others."</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-white font-bold text-lg">A</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Anna Santos</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-gray-300 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Got mugs printed for our company giveaways. Everyone loved them! The design came out crisp and clear. Thank you Velmore!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center text-white font-bold text-lg">R</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Rico Mendoza</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="testimonial-card flex-shrink-0 px-3">
+                                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100 h-full">
+                                    <div class="flex gap-1 mb-4">
+                                        <span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span><span class="text-yellow-500 text-lg">★</span>
+                                    </div>
+                                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Excellent sticker quality for my small business products. The die-cut was precise and the adhesive is strong. Highly satisfied!"</p>
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white font-bold text-lg">L</div>
+                                        <div><h4 class="font-semibold text-velmore-dark">Lisa Reyes</h4></div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
-                {% endfor %}
+                
+                <!-- Next Button -->
+                <button id="testimonialNext" class="flex-shrink-0 w-10 h-10 lg:w-12 lg:h-12 bg-white rounded-full shadow-lg flex items-center justify-center text-velmore-dark hover:bg-velmore-gold hover:text-white transition-all duration-300 border border-gray-200">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </button>
             </div>
 
             <!-- Carousel Dots -->
-            <div class="flex justify-center gap-2 mt-10">
-                {% for testimonial in testimonials %}
-                <span class="w-3 h-3 rounded-full {% if forloop.first %}bg-velmore-dark{% else %}bg-gray-300{% endif %}"></span>
-                {% endfor %}
-            </div>
-            {% else %}
-            <!-- Fallback when no testimonials in database -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100">
-                    <div class="flex gap-1 mb-4">
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"The quality of their printing is outstanding! Our team shirts look professional and the colors are vibrant. Highly recommended!"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white font-bold text-lg">H</div>
-                        <div>
-                            <h4 class="font-semibold text-velmore-dark">Herbert Dare</h4>
-                            <p class="text-gray-400 text-xs">Web Designer</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100">
-                    <div class="flex gap-1 mb-4">
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Fast turnaround and excellent customer service. They helped me create custom merchandise for my event. Will definitely order again!"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-bold text-lg">S</div>
-                        <div>
-                            <h4 class="font-semibold text-velmore-dark">Shawna Johns</h4>
-                            <p class="text-gray-400 text-xs">Developer</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100">
-                    <div class="flex gap-1 mb-4">
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Amazing attention to detail! The prints came out exactly as I envisioned. Their team really understands what customers need."</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold text-lg">H</div>
-                        <div>
-                            <h4 class="font-semibold text-velmore-dark">Hugo Laris</h4>
-                            <p class="text-gray-400 text-xs">Director</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="bg-gray-50 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border border-gray-100">
-                    <div class="flex gap-1 mb-4">
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                        <span class="text-yellow-500 text-lg">★</span>
-                    </div>
-                    <p class="text-gray-600 text-sm leading-relaxed mb-6">"Best printing service I've ever used! The quality is top-notch and the prices are very reasonable. Velmore Arts is my go-to!"</p>
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-white font-bold text-lg">M</div>
-                        <div>
-                            <h4 class="font-semibold text-velmore-dark">Mary Louis</h4>
-                            <p class="text-gray-400 text-xs">Copy Writer</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="flex justify-center gap-2 mt-10">
-                <span class="w-3 h-3 rounded-full bg-velmore-dark"></span>
-                <span class="w-3 h-3 rounded-full bg-gray-300"></span>
-                <span class="w-3 h-3 rounded-full bg-gray-300"></span>
-                <span class="w-3 h-3 rounded-full bg-gray-300"></span>
-            </div>
-            {% endif %}
+            <div id="testimonialDots" class="flex justify-center gap-2 mt-10"></div>
         </div>
     </section>
 
@@ -332,6 +374,125 @@
             }
         });
     });
+
+    // Testimonial Carousel
+    (function() {
+        const track = document.getElementById('testimonialTrack');
+        const prevBtn = document.getElementById('testimonialPrev');
+        const nextBtn = document.getElementById('testimonialNext');
+        const dotsContainer = document.getElementById('testimonialDots');
+        const cards = document.querySelectorAll('.testimonial-card');
+        
+        if (!track || cards.length === 0) return;
+        
+        let currentIndex = 0;
+        let cardsPerView = 4;
+        
+        function getCardsPerView() {
+            if (window.innerWidth < 768) return 1;
+            if (window.innerWidth < 1024) return 2;
+            return 4;
+        }
+        
+        function getVisibleCards() {
+            return Array.from(cards).filter(function(card) {
+                return card.style.display !== 'none';
+            });
+        }
+        
+        function getTotalPages() {
+            var visibleCards = getVisibleCards();
+            return Math.ceil(visibleCards.length / cardsPerView);
+        }
+        
+        function updateCarousel() {
+            cardsPerView = getCardsPerView();
+            var visibleCards = getVisibleCards();
+            var totalPages = getTotalPages();
+            if (currentIndex >= totalPages) currentIndex = totalPages - 1;
+            if (currentIndex < 0) currentIndex = 0;
+            
+            // Reorder visible cards to front
+            visibleCards.forEach(function(card, index) {
+                card.style.order = index;
+            });
+            Array.from(cards).filter(function(card) {
+                return card.style.display === 'none';
+            }).forEach(function(card, index) {
+                card.style.order = visibleCards.length + index;
+            });
+            
+            var cardWidth = 100 / cardsPerView;
+            var offset = currentIndex * cardsPerView * cardWidth;
+            track.style.transform = 'translateX(-' + offset + '%)';
+            
+            // Update dots
+            dotsContainer.innerHTML = '';
+            for (var i = 0; i < totalPages; i++) {
+                var dot = document.createElement('span');
+                dot.className = 'w-3 h-3 rounded-full cursor-pointer transition-colors ' + (i === currentIndex ? 'bg-velmore-dark' : 'bg-gray-300 hover:bg-gray-400');
+                (function(idx) {
+                    dot.addEventListener('click', function() { goToPage(idx); });
+                })(i);
+                dotsContainer.appendChild(dot);
+            }
+            
+            // Update button states
+            prevBtn.style.opacity = currentIndex === 0 ? '0.5' : '1';
+            nextBtn.style.opacity = currentIndex >= totalPages - 1 ? '0.5' : '1';
+        }
+        
+        function goToPage(index) {
+            currentIndex = index;
+            updateCarousel();
+        }
+        
+        prevBtn.addEventListener('click', function() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCarousel();
+            }
+        });
+        
+        nextBtn.addEventListener('click', function() {
+            if (currentIndex < getTotalPages() - 1) {
+                currentIndex++;
+                updateCarousel();
+            }
+        });
+        
+        window.addEventListener('resize', updateCarousel);
+        updateCarousel();
+        
+        // Star Filter Functionality
+        const filterBtns = document.querySelectorAll('.star-filter-btn');
+        filterBtns.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const stars = this.dataset.stars;
+                
+                // Update active button style
+                filterBtns.forEach(function(b) {
+                    b.classList.remove('active', 'bg-velmore-gold', 'text-white', 'border-velmore-gold');
+                    b.classList.add('bg-white', 'text-yellow-500', 'border-gray-200');
+                });
+                this.classList.add('active', 'bg-velmore-gold', 'text-white', 'border-velmore-gold');
+                this.classList.remove('bg-white', 'text-yellow-500', 'border-gray-200');
+                
+                // Filter cards
+                cards.forEach(function(card) {
+                    if (stars === 'all' || card.dataset.rating === stars) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                // Reset carousel position and update
+                currentIndex = 0;
+                updateCarousel();
+            });
+        });
+    })();
 
     // Feedback Modal Functions
     function openFeedbackModal() {

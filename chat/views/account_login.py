@@ -16,7 +16,7 @@ def homepage(request):
     testimonials = []
     try:
         from chat.models import Testimonial
-        testimonials = list(Testimonial.objects.filter(is_active=True)[:4])
+        testimonials = list(Testimonial.objects.filter(is_active=True).order_by('-rating', '-created_at'))
     except Exception:
         pass  # Table doesn't exist yet, use fallback in template
     
@@ -982,9 +982,9 @@ def submit_feedback(request):
                 customer_name=customer_name,
                 rating=rating,
                 feedback=feedback,
-                is_active=False  # Requires admin approval
+                is_active=True
             )
-            messages.success(request, 'Thank you for your feedback! Your review will be visible after approval.')
+            messages.success(request, 'Thank you for your feedback!')
         except Exception:
             messages.error(request, 'Unable to submit feedback. Please try again later.')
 

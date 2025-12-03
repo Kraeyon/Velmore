@@ -376,7 +376,7 @@ function closeCategoryModal() {
                     <div class="flex items-center justify-between p-3 bg-gray-100">
                         <span class="text-sm font-semibold text-gray-700">{{ category.name }}</span>
                         <div class="flex items-center gap-3">
-                            <button type="button" onclick="toggleSizes({{ category.id }})" class="text-blue-600 hover:text-blue-800 text-xs font-medium">
+                            <button type="button" class="toggle-sizes-btn text-blue-600 hover:text-blue-800 text-xs font-medium" data-category-id="{{ category.id }}">
                                 <span id="toggle-text-{{ category.id }}">▼ Sizes</span>
                             </button>
                             <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category and all its sizes?');">
@@ -397,7 +397,12 @@ function closeCategoryModal() {
                                     {% if not size.is_active %}<span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded">Inactive</span>{% endif %}
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button type="button" onclick="openEditSizeModal({{ size.sizeid }}, '{{ size.name }}', '{{ size.description|default:"" }}', {{ size.display_order }}, {{ size.is_active|yesno:'true,false' }})" class="text-blue-500 hover:text-blue-700 text-xs font-medium">Edit</button>
+                                    <button type="button" class="edit-size-btn text-blue-500 hover:text-blue-700 text-xs font-medium"
+                                        data-size-id="{{ size.sizeid }}"
+                                        data-name="{{ size.name }}"
+                                        data-description="{{ size.description|default:'' }}"
+                                        data-display-order="{{ size.display_order }}"
+                                        data-is-active="{{ size.is_active|yesno:'true,false' }}">Edit</button>
                                     <form method="POST" action="{% url 'chat:admin_category_size_delete' size.sizeid %}" class="inline" onsubmit="return confirm('Delete this size?');">
                                         {% csrf_token %}
                                         <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Delete</button>
@@ -464,8 +469,8 @@ function closeCategoryModal() {
 
 <script>
 function toggleSizes(categoryId) {
-    const sizesDiv = document.getElementById('sizes-' + categoryId);
-    const toggleText = document.getElementById('toggle-text-' + categoryId);
+    var sizesDiv = document.getElementById('sizes-' + categoryId);
+    var toggleText = document.getElementById('toggle-text-' + categoryId);
     if (sizesDiv.classList.contains('hidden')) {
         sizesDiv.classList.remove('hidden');
         toggleText.textContent = '▲ Sizes';
@@ -480,7 +485,7 @@ function openEditSizeModal(id, name, description, displayOrder, isActive) {
     document.getElementById('edit_size_name').value = name;
     document.getElementById('edit_size_description').value = description;
     document.getElementById('edit_size_display_order').value = displayOrder;
-    document.getElementById('edit_size_is_active').checked = isActive;
+    document.getElementById('edit_size_is_active').checked = isActive === 'true' || isActive === true;
     document.getElementById('editSizeModal').classList.remove('hidden');
     document.getElementById('editSizeModal').classList.add('flex');
 }
@@ -490,8 +495,34 @@ function closeEditSizeModal() {
     document.getElementById('editSizeModal').classList.remove('flex');
 }
 
-document.getElementById('editSizeModal').addEventListener('click', function(e) {
-    if (e.target === this) closeEditSizeModal();
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle sizes buttons
+    document.querySelectorAll('.toggle-sizes-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            toggleSizes(this.dataset.categoryId);
+        });
+    });
+    
+    // Edit size buttons
+    document.querySelectorAll('.edit-size-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            openEditSizeModal(
+                this.dataset.sizeId,
+                this.dataset.name,
+                this.dataset.description,
+                this.dataset.displayOrder,
+                this.dataset.isActive
+            );
+        });
+    });
+    
+    // Close modal on backdrop click
+    var editSizeModal = document.getElementById('editSizeModal');
+    if (editSizeModal) {
+        editSizeModal.addEventListener('click', function(e) {
+            if (e.target === this) closeEditSizeModal();
+        });
+    }
 });
 </script>
 {% endblock %}

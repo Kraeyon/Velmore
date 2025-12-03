@@ -1125,6 +1125,8 @@ body {
     border-top: 1px solid #eee;
     background: white;
     border-radius: 0 0 20px 20px;
+    align-items: center;
+    overflow: hidden;
 }
 
 .chatbot-input input {
@@ -1146,16 +1148,19 @@ body {
 .send-btn {
     background: linear-gradient(135deg, #F5B800 0%, #C69320 100%);
     border: none;
-    width: 45px;
-    height: 45px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s;
-    font-size: 20px;
+    font-size: 18px;
     color: white;
+    flex-shrink: 0;
 }
 
 .send-btn:hover {
@@ -1213,15 +1218,13 @@ body {
 
 .logo-icon-small {
     background: #1a1a1a;
-    color: #F5B800;
     width: 35px;
     height: 35px;
-    border-radius: 8px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    font-size: 14px;
+    overflow: hidden;
 }
 
 .chatbot-trigger.dark-mode .logo-icon-small {
@@ -1446,4 +1449,24 @@ body {
 
 .agent-request-message p {
     color: #856404 !important;
+}
+
+/* Testimonial Carousel */
+.testimonial-card {
+    width: 25%;
+    min-width: 25%;
+}
+
+@media (max-width: 1023px) {
+    .testimonial-card {
+        width: 50%;
+        min-width: 50%;
+    }
+}
+
+@media (max-width: 767px) {
+    .testimonial-card {
+        width: 100%;
+        min-width: 100%;
+    }
 }
