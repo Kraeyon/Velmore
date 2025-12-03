@@ -745,9 +745,19 @@ def get_conversation(request, user_id):
             'is_image': msg.is_image
         } for msg in messages_list]
         
+        # Get shared files (messages with attachments)
+        shared_files = [{
+            'id': msg.id,
+            'url': msg.attachment_url,
+            'is_image': msg.is_image,
+            'timestamp': msg.timestamp.strftime('%b %d, %Y'),
+            'sender': msg.user.username
+        } for msg in messages_list if msg.attachment_url]
+        
         return JsonResponse({
             'success': True,
             'messages': messages_data,
+            'shared_files': shared_files,
             'user': {
                 'id': user.id,
                 'username': user.username,
