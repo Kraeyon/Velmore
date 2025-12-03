@@ -142,17 +142,27 @@
                                 <p class="text-xs text-gray-500 uppercase tracking-wide mb-1">{{ product.prod_type|default:"General" }}</p>
                                 <h2 class="text-xl font-bold text-velmore-dark mb-3">{{ product.prod_name }}</h2>
                                 <div class="flex items-baseline gap-2">
-                                    <span class="text-3xl font-bold text-velmore-gold">₱{{ product.price|floatformat:2 }}</span>
+                                    {% if product.min_price and product.max_price %}
+                                        {% if product.min_price == product.max_price %}
+                                            <span class="text-3xl font-bold text-velmore-gold">₱{{ product.min_price|floatformat:2 }}</span>
+                                        {% else %}
+                                            <span class="text-3xl font-bold text-velmore-gold">₱{{ product.min_price|floatformat:2 }} - ₱{{ product.max_price|floatformat:2 }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-3xl font-bold text-velmore-gold">₱{{ product.price|floatformat:2 }}</span>
+                                    {% endif %}
                                     <span class="text-gray-500">per unit</span>
                                 </div>
                                 <div class="mt-4 flex items-center gap-2">
-                                    {% if product.stockquantity > 20 %}
+                                    {% with total_stock=product.total_size_stock %}
+                                    {% if total_stock > 20 %}
                                         <span class="w-3 h-3 bg-green-500 rounded-full"></span>
                                         <span class="text-sm text-green-600 font-medium">In Stock</span>
-                                    {% elif product.stockquantity > 0 %}
+                                    {% elif total_stock > 0 %}
                                         <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
-                                        <span class="text-sm text-yellow-600 font-medium">{{ product.stockquantity }} left</span>
+                                        <span class="text-sm text-yellow-600 font-medium">{{ total_stock }} left</span>
                                     {% endif %}
+                                    {% endwith %}
                                 </div>
                             </div>
                         </div>
@@ -192,23 +202,25 @@
                                 Order Details
                             </h3>
                             <div class="space-y-6">
+                                {% if size_stocks %}
                                 <div>
-                                    <label class="input-label">Quantity *</label>
-                                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max_quantity }}" required class="input-field">
-                                    <p class="text-xs text-gray-500 mt-2">Maximum: {{ max_quantity }} units</p>
-                                </div>
-                                
-                                {% if product_sizes %}
-                                <div>
-                                    <label class="input-label">Size</label>
-                                    <select name="product_size" class="input-field">
+                                    <label class="input-label">Size *</label>
+                                    <select name="product_size" id="sizeSelect" class="input-field" required>
                                         <option value="">-- Select Size --</option>
-                                        {% for size in product_sizes %}
-                                            <option value="{{ size.sizeid }}">{{ size.name }}{% if size.description %} - {{ size.description }}{% endif %}</option>
+                                        {% for ss in size_stocks %}
+                                            <option value="{{ ss.size.sizeid }}" data-price="{{ ss.price }}" data-stock="{{ ss.stock }}">
+                                                {{ ss.size.name }} - ₱{{ ss.price|floatformat:2 }} ({{ ss.stock }} in stock)
+                                            </option>
                                         {% endfor %}
                                     </select>
                                 </div>
                                 {% endif %}
+                                
+                                <div>
+                                    <label class="input-label">Quantity *</label>
+                                    <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ max_quantity }}" required class="input-field">
+                                    <p class="text-xs text-gray-500 mt-2" id="stockInfo">Select a size to see available stock</p>
+                                </div>
                                 
                                 <div>
                                     <label class="input-label">Other Variations / Add-ons</label>
@@ -250,8 +262,12 @@
                             </h3>
                             <div class="space-y-4">
                                 <div class="flex justify-between text-gray-400">
+                                    <span>Size</span>
+                                    <span id="displaySize">Select a size</span>
+                                </div>
+                                <div class="flex justify-between text-gray-400">
                                     <span>Unit Price</span>
-                                    <span>₱{{ product.price|floatformat:2 }}</span>
+                                    <span id="displayUnitPrice">₱0.00</span>
                                 </div>
                                 <div class="flex justify-between text-gray-400">
                                     <span>Quantity</span>
@@ -260,7 +276,7 @@
                                 <hr class="border-gray-700">
                                 <div class="flex justify-between text-2xl font-bold">
                                     <span>Total</span>
-                                    <span id="totalPrice" class="text-velmore-gold">₱{{ product.price|floatformat:2 }}</span>
+                                    <span id="totalPrice" class="text-velmore-gold">₱0.00</span>
                                 </div>
                             </div>
                             
@@ -282,25 +298,59 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const sizeSelect = document.getElementById('sizeSelect');
     const quantityInput = document.getElementById('quantity');
+    const displaySize = document.getElementById('displaySize');
+    const displayUnitPrice = document.getElementById('displayUnitPrice');
     const displayQuantity = document.getElementById('displayQuantity');
     const totalPrice = document.getElementById('totalPrice');
-    const unitPrice = {{ product.price|default:0 }};
-    const deliveryDate = document.getElementById('delivery_date');
+    const stockInfo = document.getElementById('stockInfo');
     const logoInput = document.getElementById('logoInput');
-    const fileName = document.getElementById('fileName');
+    
+    let currentPrice = 0;
+    let currentStock = 0;
 
-    // Set minimum delivery date to tomorrow
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    deliveryDate.min = tomorrow.toISOString().split('T')[0];
+    function updateTotal() {
+        const qty = parseInt(quantityInput.value) || 1;
+        displayQuantity.textContent = qty;
+        const total = currentPrice * qty;
+        totalPrice.textContent = '₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    }
+
+    // Update when size changes
+    if (sizeSelect) {
+        sizeSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                currentPrice = parseFloat(selectedOption.dataset.price) || 0;
+                currentStock = parseInt(selectedOption.dataset.stock) || 0;
+                
+                displaySize.textContent = selectedOption.text.split(' - ')[0];
+                displayUnitPrice.textContent = '₱' + currentPrice.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                stockInfo.textContent = 'Maximum: ' + currentStock + ' units available';
+                
+                // Update max quantity
+                quantityInput.max = currentStock;
+                if (parseInt(quantityInput.value) > currentStock) {
+                    quantityInput.value = currentStock;
+                }
+            } else {
+                currentPrice = 0;
+                currentStock = 0;
+                displaySize.textContent = 'Select a size';
+                displayUnitPrice.textContent = '₱0.00';
+                stockInfo.textContent = 'Select a size to see available stock';
+            }
+            updateTotal();
+        });
+    }
 
     // Update total when quantity changes
     quantityInput.addEventListener('input', function() {
-        const qty = parseInt(this.value) || 1;
-        displayQuantity.textContent = qty;
-        const total = unitPrice * qty;
-        totalPrice.textContent = '₱' + total.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        if (currentStock > 0 && parseInt(this.value) > currentStock) {
+            this.value = currentStock;
+        }
+        updateTotal();
     });
     
     // Show file name when selected
@@ -308,21 +358,25 @@ document.addEventListener('DOMContentLoaded', function() {
     const designFileName = document.getElementById('designFileName');
     const logoFileName = document.getElementById('logoFileName');
     
-    designInput.addEventListener('change', function() {
-        if (this.files.length > 0) {
-            designFileName.textContent = this.files[0].name;
-        } else {
-            designFileName.textContent = 'Click to upload design file';
-        }
-    });
+    if (designInput) {
+        designInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                designFileName.textContent = this.files[0].name;
+            } else {
+                designFileName.textContent = 'Click to upload design file';
+            }
+        });
+    }
     
-    logoInput.addEventListener('change', function() {
-        if (this.files.length > 0) {
-            logoFileName.textContent = this.files[0].name;
-        } else {
-            logoFileName.textContent = 'Click to upload logo';
-        }
-    });
+    if (logoInput) {
+        logoInput.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                logoFileName.textContent = this.files[0].name;
+            } else {
+                logoFileName.textContent = 'Click to upload logo';
+            }
+        });
+    }
 });
 </script>
 {% endblock %}

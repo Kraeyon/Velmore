@@ -76,16 +76,14 @@ def products_page(request):
     search_query = request.GET.get('search', '').strip()
     selected_category = request.GET.get('category', '')
     
-    # Get all available products from inventory
-    products = InventoryProduct.objects.filter(
-        availability=True,
-        stockquantity__gt=0
+    # Get all available products from inventory with size stocks
+    products = InventoryProduct.objects.prefetch_related('size_stocks__size').filter(
+        availability=True
     )
     
     # Get unique categories for dropdown (before filtering)
     categories = InventoryProduct.objects.filter(
-        availability=True,
-        stockquantity__gt=0
+        availability=True
     ).values_list('prod_type', flat=True).distinct().order_by('prod_type')
     categories = [c for c in categories if c]  # Remove None/empty values
     
@@ -786,13 +784,15 @@ def product_detail(request, product_id):
     """Product detail page"""
     from chat.models import InventoryProduct
     
-    product = get_object_or_404(InventoryProduct, productid=product_id)
+    product = get_object_or_404(
+        InventoryProduct.objects.prefetch_related('size_stocks__size'),
+        productid=product_id
+    )
     
-    # Get related products (same category)
-    related_products = InventoryProduct.objects.filter(
+    # Get related products (same category) with size stocks
+    related_products = InventoryProduct.objects.prefetch_related('size_stocks__size').filter(
         prod_type=product.prod_type,
-        availability=True,
-        stockquantity__gt=0
+        availability=True
     ).exclude(productid=product_id)[:4]
     
     context = {

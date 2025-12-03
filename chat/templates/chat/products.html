@@ -308,7 +308,15 @@
                     </div>
                     <div class="product-info">
                         <h3 class="product-name">{{ product.prod_name|upper }}</h3>
-                        <p class="product-price">₱{{ product.price|floatformat:2 }}</p>
+                        {% if product.min_price and product.max_price %}
+                            {% if product.min_price == product.max_price %}
+                                <p class="product-price">₱{{ product.min_price|floatformat:2 }}</p>
+                            {% else %}
+                                <p class="product-price">₱{{ product.min_price|floatformat:2 }} - ₱{{ product.max_price|floatformat:2 }}</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="product-price">₱{{ product.price|floatformat:2 }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </a>

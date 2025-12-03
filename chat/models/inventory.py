@@ -66,3 +66,44 @@ class InventoryProduct(models.Model):
         elif self.stockquantity < 20:
             return 'Low Stock'
         return 'In Stock'
+
+    @property
+    def size_stocks_json(self):
+        """Return size stocks and prices as JSON string for template use"""
+        import json
+        try:
+            stocks = {}
+            for ss in self.size_stocks.all():
+                stocks[str(ss.size.sizeid)] = {
+                    'stock': str(ss.stock),
+                    'price': str(ss.price)
+                }
+            return json.dumps(stocks)
+        except Exception:
+            return '{}'
+
+    @property
+    def total_size_stock(self):
+        """Return total stock across all sizes"""
+        try:
+            return sum(ss.stock for ss in self.size_stocks.all())
+        except Exception:
+            return 0
+
+    @property
+    def min_price(self):
+        """Return minimum price across all sizes"""
+        try:
+            prices = [ss.price for ss in self.size_stocks.all() if ss.price > 0]
+            return min(prices) if prices else 0
+        except Exception:
+            return 0
+
+    @property
+    def max_price(self):
+        """Return maximum price across all sizes"""
+        try:
+            prices = [ss.price for ss in self.size_stocks.all() if ss.price > 0]
+            return max(prices) if prices else 0
+        except Exception:
+            return 0
