@@ -68,7 +68,7 @@ def about_page(request):
 
 def products_page(request):
     """Products page - accessible for all users with search and pagination"""
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory
     from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
     from django.db.models import Q
     
@@ -81,11 +81,18 @@ def products_page(request):
         availability=True
     )
     
-    # Get unique categories for dropdown (before filtering)
-    categories = InventoryProduct.objects.filter(
+    # Get categories from ProductCategory model
+    categories = ProductCategory.objects.filter(is_active=True).values_list('name', flat=True).order_by('name')
+    
+    # Also get unique prod_type values from products as fallback
+    prod_types = InventoryProduct.objects.filter(
         availability=True
     ).values_list('prod_type', flat=True).distinct().order_by('prod_type')
-    categories = [c for c in categories if c]  # Remove None/empty values
+    prod_types = [c for c in prod_types if c]  # Remove None/empty values
+    
+    # Combine both sources (ProductCategory + prod_type) and remove duplicates
+    all_categories = list(set(list(categories) + prod_types))
+    all_categories.sort()
     
     # Apply search filter
     if search_query:
@@ -114,7 +121,7 @@ def products_page(request):
     
     context = {
         'products': products_page,
-        'categories': categories,
+        'categories': all_categories,
         'selected_category': selected_category,
         'search_query': search_query,
         'page_obj': products_page,
