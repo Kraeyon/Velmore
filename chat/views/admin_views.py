@@ -1201,6 +1201,37 @@ def admin_preorder_update(request, order_id):
                 
                 messages.success(request, f'Pre-order #{order_id} completed!')
             
+            # If status changed FROM COMPLETED to something else, revert stock
+            if old_status == 'completed' and new_status != 'completed':
+                product = preorder.product
+                size = preorder.product_size
+                
+                # Revert size-specific stock
+                if size:
+                    from chat.models import ProductSizeStock
+                    size_stock = ProductSizeStock.objects.filter(product=product, size=size).first()
+                    if size_stock:
+                        size_stock.stock += preorder.quantity
+                        size_stock.save()
+                        SystemLog.objects.create(
+                            actiontype='Stock Reverted',
+                            usertype='admin',
+                            description=f'{preorder.quantity} units of {product.prod_name} ({size.name}) returned to stock (pre-order #{order_id} status changed from completed)',
+                            userid=request.user.id
+                        )
+                else:
+                    # Revert product-level stock
+                    product.stockquantity += preorder.quantity
+                    product.save()
+                    SystemLog.objects.create(
+                        actiontype='Stock Reverted',
+                        usertype='admin',
+                        description=f'{preorder.quantity} units of {product.prod_name} returned to stock (pre-order #{order_id} status changed from completed)',
+                        userid=request.user.id
+                    )
+                
+                messages.info(request, f'Stock reverted for pre-order #{order_id}.')
+            
             preorder.save()
             
             SystemLog.objects.create(
