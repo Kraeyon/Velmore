@@ -154,25 +154,56 @@ def preorder_success(request, order_id):
 
 @login_required
 def my_preorders(request):
-    """Display user's pre-orders with stats
+    """Display user's pre-orders and custom orders with stats
     
     Pre-Order Status Flow:
     Pending → Confirmed → On-Process → For Pickup → Finished or Cancelled
+    
+    Custom Order (Booking) Status Flow:
+    Pending → For Layout → For Approval → For Printing → QC → Completed
     """
+    from chat.models import Booking, Customer
+    
     preorders = PreOrder.objects.filter(user=request.user).select_related('product', 'booking').order_by('-created_at')
     
-    # Calculate stats
-    pending_count = preorders.filter(status='pending').count()
-    processing_count = preorders.filter(status__in=['confirmed', 'processing', 'for_pickup']).count()
-    finished_count = preorders.filter(status='completed').count()
-    cancelled_count = preorders.filter(status='cancelled').count()
+    # Get custom orders (Bookings) for this user via Customer email
+    custom_orders = []
+    try:
+        customer = Customer.objects.get(email=request.user.email)
+        custom_orders = Booking.objects.filter(
+            customerid=customer,
+            source='custom'
+        ).order_by('-bookingdate')
+    except Customer.DoesNotExist:
+        pass
+    
+    # Calculate stats for preorders
+    preorder_pending = preorders.filter(status='pending').count()
+    preorder_processing = preorders.filter(status__in=['confirmed', 'processing', 'for_pickup']).count()
+    preorder_completed = preorders.filter(status='completed').count()
+    preorder_cancelled = preorders.filter(status='cancelled').count()
+    
+    # Calculate stats for custom orders
+    custom_pending = len([o for o in custom_orders if o.status == 'Pending'])
+    custom_processing = len([o for o in custom_orders if o.status in ['For Layout', 'For Approval', 'For Printing', 'QC']])
+    custom_completed = len([o for o in custom_orders if o.status == 'Completed'])
+    custom_cancelled = len([o for o in custom_orders if o.status == 'Cancelled'])
+    
+    # Combined stats
+    pending_count = preorder_pending + custom_pending
+    processing_count = preorder_processing + custom_processing
+    completed_count = preorder_completed + custom_completed
+    cancelled_count = preorder_cancelled + custom_cancelled
+    total_orders = preorders.count() + len(custom_orders)
     
     context = {
         'preorders': preorders,
+        'custom_orders': custom_orders,
         'pending_count': pending_count,
         'processing_count': processing_count,
-        'completed_count': finished_count,  # Renamed to finished but keeping template var name
+        'completed_count': completed_count,
         'cancelled_count': cancelled_count,
+        'total_orders': total_orders,
     }
     return render(request, 'chat/my_preorders.html', context)
 

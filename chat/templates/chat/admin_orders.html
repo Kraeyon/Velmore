@@ -51,8 +51,8 @@
                         <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span></td>
                         <td class="px-4 py-3">
                             <div class="flex gap-1 flex-wrap">
-                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '', '', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
-                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
+                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '', '', '{{ order.payment_status|default:'unpaid' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.payment_status|default:'unpaid' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
                                 {% if order.status != 'cancelled' and order.status != 'completed' %}
                                 <button onclick="rejectOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold hover:bg-orange-200">❌ Reject</button>
                                 {% endif %}
@@ -82,8 +82,8 @@
                         <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full {% if order.status == 'pending' %}bg-yellow-100 text-yellow-800{% elif order.status == 'confirmed' %}bg-blue-100 text-blue-800{% elif order.status == 'processing' %}bg-purple-100 text-purple-800{% elif order.status == 'for_pickup' %}bg-cyan-100 text-cyan-800{% elif order.status == 'completed' %}bg-green-100 text-green-800{% elif order.status == 'cancelled' %}bg-red-100 text-red-800{% endif %}">{{ order.get_status_display }}</span></td>
                         <td class="px-4 py-3">
                             <div class="flex gap-1 flex-wrap">
-                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '{% if order.design_file %}{{ order.design_file.url }}{% endif %}', '{% if order.logo_file %}{{ order.logo_file.url }}{% endif %}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
-                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.amount_paid|default:0 }}', '{{ order.payment_method|default:'' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
+                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '{% if order.design_file %}{{ order.design_file.url }}{% endif %}', '{% if order.logo_file %}{{ order.logo_file.url }}{% endif %}', '{{ order.payment_status|default:'unpaid' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="openPreorderUpdateModal({{ order.orderid }}, '{{ order.status }}', '{{ order.admin_notes|default:''|escapejs }}', '{{ order.pickup_date|date:'Y-m-d'|default:'' }}', '{{ order.payment_status|default:'unpaid' }}')" class="px-2 py-1 bg-velmore-gold text-velmore-dark rounded text-xs font-semibold hover:bg-yellow-400">✏️ Update</button>
                                 {% if order.status != 'cancelled' and order.status != 'completed' %}
                                 <button onclick="rejectOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs font-semibold hover:bg-orange-200">❌ Reject</button>
                                 {% endif %}
@@ -189,7 +189,7 @@
                     <div><label class="block text-sm font-semibold mb-1">Product *</label><select name="product_id" required onchange="updatePrice(this)" class="w-full px-4 py-2.5 border rounded-xl text-sm"><option value="">Select product</option>{% for product in products %}<option value="{{ product.productid }}" data-price="{{ product.price }}">{{ product.prod_name }} - ₱{{ product.price }}</option>{% endfor %}</select></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Name *</label><input type="text" name="full_name" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Email *</label><input type="email" name="email" required class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
                     <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Phone</label><input type="text" name="phone" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Quantity *</label><input type="number" name="quantity" value="1" min="1" required onchange="calculateTotal()" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div></div>
-                    <div><label class="block text-sm font-semibold mb-1">Pickup Date</label><input type="date" name="pickup_date" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
+                    <div><label class="block text-sm font-semibold mb-1">Pickup Date</label><input type="date" name="pickup_date" id="addOrderPickupDate" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div>
                     <div class="bg-gray-50 p-4 rounded-xl"><span class="font-semibold">Total: </span><span id="preorderTotal" class="text-velmore-gold font-bold">₱0.00</span></div>
                     <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Create Pre-Order</button>
                 </form>
@@ -217,7 +217,7 @@
             </div>
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><p class="text-xs text-blue-800">💡 Setting status to "Completed" will create a Booking and deduct stock.</p></div>
             <div class="border-t pt-4"><h4 class="text-sm font-bold mb-3">💳 Payment</h4>
-                <div class="grid grid-cols-2 gap-4"><div><label class="block text-sm font-semibold mb-1">Amount Paid (₱)</label><input type="number" name="amount_paid" id="preorderModalAmountPaid" step="0.01" class="w-full px-4 py-2.5 border rounded-xl text-sm"></div><div><label class="block text-sm font-semibold mb-1">Method</label><select name="payment_method" id="preorderModalPaymentMethod" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="">-- Select --</option><option value="cash">Cash</option><option value="gcash">GCash</option><option value="bank_transfer">Bank Transfer</option></select></div></div>
+                <div><label class="block text-sm font-semibold mb-1">Payment Status</label><select name="payment_status" id="preorderModalPaymentStatus" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="unpaid">Unpaid</option><option value="paid">Paid</option></select></div>
             </div>
             <div><label class="block text-sm font-semibold mb-1">Admin Notes</label><textarea name="admin_notes" id="preorderModalNotes" rows="2" class="w-full px-4 py-2.5 border rounded-xl text-sm resize-none"></textarea></div>
             <button type="submit" class="w-full py-3 bg-velmore-gold text-velmore-dark rounded-xl font-bold">Save Changes</button>
@@ -240,7 +240,7 @@
 
 <script>
 // View Details Functions
-function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, totalPrice, variations, notes, status, pickupDate, createdAt, designUrl, logoUrl, amountPaid, paymentMethod) {
+function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, totalPrice, variations, notes, status, pickupDate, createdAt, designUrl, logoUrl, paymentStatus) {
     let filesHtml = '';
     if (designUrl || logoUrl) {
         filesHtml = '<div class="mt-4 border-t pt-4"><h4 class="font-semibold mb-3">📎 Uploaded Files for Printing</h4><div class="grid grid-cols-2 gap-4">';
@@ -273,7 +273,7 @@ function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, to
         filesHtml += '</div></div>';
     }
     
-    const paymentHtml = amountPaid > 0 ? `<div class="mt-4 p-3 bg-green-50 rounded-lg"><h4 class="font-semibold text-green-800 mb-2">💳 Payment Info</h4><div class="grid grid-cols-2 gap-2 text-sm"><div><span class="text-gray-500">Amount Paid:</span> <span class="font-semibold text-green-600">₱${parseFloat(amountPaid).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div><div><span class="text-gray-500">Method:</span> <span class="font-semibold">${paymentMethod || 'N/A'}</span></div></div></div>` : '';
+    const paymentHtml = `<div class="mt-4 p-3 ${paymentStatus === 'paid' ? 'bg-green-50' : 'bg-red-50'} rounded-lg"><h4 class="font-semibold ${paymentStatus === 'paid' ? 'text-green-800' : 'text-red-800'} mb-2">💳 Payment Status</h4><span class="px-3 py-1 rounded-full text-sm font-semibold ${paymentStatus === 'paid' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${paymentStatus === 'paid' ? 'Paid' : 'Unpaid'}</span></div>`;
     
     document.getElementById('viewDetailsContent').innerHTML = `
         <div class="space-y-4">
@@ -378,13 +378,12 @@ function switchTab(tab) { document.getElementById('preorder-tab').classList.togg
 let selectedPrice = 0;
 function updatePrice(select) { selectedPrice = parseFloat(select.options[select.selectedIndex].dataset.price) || 0; calculateTotal(); }
 function calculateTotal() { const qty = parseInt(document.querySelector('#preorder-tab input[name="quantity"]').value) || 1; document.getElementById('preorderTotal').textContent = '₱' + (selectedPrice * qty).toLocaleString('en-PH', {minimumFractionDigits: 2}); }
-function openPreorderUpdateModal(id, status, notes, pickupDate, amountPaid, paymentMethod) {
+function openPreorderUpdateModal(id, status, notes, pickupDate, paymentStatus) {
     document.getElementById('preorderModalId').textContent = id;
     document.getElementById('preorderModalStatus').value = status || 'pending';
     document.getElementById('preorderModalNotes').value = notes || '';
     document.getElementById('preorderModalPickupDate').value = pickupDate || '';
-    document.getElementById('preorderModalAmountPaid').value = amountPaid || '';
-    document.getElementById('preorderModalPaymentMethod').value = paymentMethod || '';
+    document.getElementById('preorderModalPaymentStatus').value = paymentStatus || 'unpaid';
     document.getElementById('preorderUpdateForm').action = '/admin-dashboard/preorders/' + id + '/update/';
     document.getElementById('preorderUpdateModal').classList.remove('hidden'); document.getElementById('preorderUpdateModal').classList.add('flex');
 }
@@ -401,6 +400,15 @@ function closeBookingUpdateModal() { document.getElementById('bookingUpdateModal
 // Close modals on backdrop click
 ['addOrderModal', 'bookingUpdateModal', 'receiptModal', 'preorderUpdateModal', 'viewDetailsModal', 'confirmModal'].forEach(id => { 
     document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); } }); 
+});
+
+// Set minimum date for pickup date fields to today
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    const addOrderPickupDate = document.getElementById('addOrderPickupDate');
+    const preorderModalPickupDate = document.getElementById('preorderModalPickupDate');
+    if (addOrderPickupDate) addOrderPickupDate.min = today;
+    if (preorderModalPickupDate) preorderModalPickupDate.min = today;
 });
 </script>
 {% endblock %}

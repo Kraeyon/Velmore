@@ -88,7 +88,7 @@
             <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div class="bg-gray-50 rounded-xl p-5 text-center border border-gray-100">
                     <p class="text-gray-500 text-sm">Total Orders</p>
-                    <p class="text-3xl font-bold text-velmore-dark">{{ preorders|length }}</p>
+                    <p class="text-3xl font-bold text-velmore-dark">{{ total_orders|default:0 }}</p>
                 </div>
                 <div class="bg-gray-50 rounded-xl p-5 text-center border border-gray-100">
                     <p class="text-gray-500 text-sm">Pending</p>
@@ -113,21 +113,101 @@
     <!-- Orders List -->
     <section class="py-12 bg-gray-50 min-h-[50vh]">
         <div class="max-w-7xl mx-auto px-5">
-            {% if preorders %}
+            {% if preorders or custom_orders %}
                 <!-- Filter Tabs -->
                 <div class="flex gap-2 mb-8 border-b border-gray-200 overflow-x-auto">
                     <button class="tab-btn active" onclick="filterOrders('all')">All Orders</button>
                     <button class="tab-btn" onclick="filterOrders('pending')">Pending</button>
-                    <button class="tab-btn" onclick="filterOrders('confirmed')">Confirmed</button>
-                    <button class="tab-btn" onclick="filterOrders('processing')">On-Process</button>
-                    <button class="tab-btn" onclick="filterOrders('for_pickup')">For Pickup</button>
+                    <button class="tab-btn" onclick="filterOrders('processing')">Processing</button>
                     <button class="tab-btn" onclick="filterOrders('completed')">Completed</button>
                     <button class="tab-btn" onclick="filterOrders('cancelled')">Cancelled</button>
                 </div>
 
                 <div class="grid gap-6" id="ordersContainer">
+                    
+                    <!-- Custom Orders (from Contact Form) -->
+                    {% for order in custom_orders %}
+                    <div class="order-card order-custom" data-status="{% if order.status == 'Pending' %}pending{% elif order.status == 'Completed' %}completed{% elif order.status == 'Cancelled' %}cancelled{% else %}processing{% endif %}" data-type="custom">
+                        <div class="flex flex-col lg:flex-row">
+                            <!-- Custom Order Icon -->
+                            <div class="lg:w-48 h-48 lg:h-auto bg-gradient-to-br from-amber-100 to-amber-50 flex-shrink-0 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="text-6xl mb-2">🎨</div>
+                                    <span class="text-xs font-semibold text-amber-700 bg-amber-200 px-2 py-1 rounded-full">CUSTOM ORDER</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Order Details -->
+                            <div class="flex-1 p-6">
+                                <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+                                    <div>
+                                        <p class="text-sm text-gray-500 mb-1">Custom Order #{{ order.bookingid }} • {{ order.bookingdate|date:"M d, Y" }}</p>
+                                        <h3 class="text-xl font-bold text-velmore-dark">Custom Request</h3>
+                                        <p class="text-sm text-gray-500 mt-1">Submitted via Contact Form</p>
+                                    </div>
+                                    <span class="status-pill {% if order.status == 'Pending' %}status-pending{% elif order.status == 'Completed' %}status-completed{% elif order.status == 'Cancelled' %}status-cancelled{% else %}status-processing{% endif %}">
+                                        {{ order.status }}
+                                    </span>
+                                </div>
+                                
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 py-4 border-t border-gray-100">
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Quantity</p>
+                                        <p class="font-bold text-velmore-dark">{{ order.total_items|default:"-" }} pcs</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Price</p>
+                                        {% if order.price and order.price > 0 %}
+                                        <p class="font-bold text-velmore-gold text-lg">₱{{ order.price|floatformat:2 }}</p>
+                                        {% else %}
+                                        <p class="text-gray-400 italic text-sm">To be quoted</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Deadline</p>
+                                        {% if order.deadline %}
+                                        <p class="font-bold text-green-600">{{ order.deadline|date:"M d, Y" }}</p>
+                                        {% else %}
+                                        <p class="text-gray-400 italic text-sm">Not set</p>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <p class="text-xs text-gray-500 uppercase tracking-wide">Type</p>
+                                        <p class="font-bold text-amber-600">Custom</p>
+                                    </div>
+                                </div>
+                                
+                                {% if order.description %}
+                                <div class="pt-4 border-t border-gray-100">
+                                    <p class="text-sm"><span class="text-gray-500">Details:</span></p>
+                                    <p class="text-sm mt-1 whitespace-pre-line text-gray-700">{{ order.description }}</p>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Action Buttons -->
+                                <div class="mt-4 pt-4 border-t border-gray-100 flex gap-3">
+                                    {% if order.status == 'Completed' %}
+                                    <a href="{% url 'chat:view_booking_receipt' order.bookingid %}" class="inline-flex items-center gap-2 bg-green-500 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-green-600">
+                                        🧾 View Receipt
+                                    </a>
+                                    {% elif order.status == 'Cancelled' %}
+                                    <span class="inline-flex items-center gap-2 text-red-600 text-sm">
+                                        ❌ Order Cancelled
+                                    </span>
+                                    {% else %}
+                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when order is completed">
+                                        🧾 Receipt (Not Ready)
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Pre-Orders (from Product Catalog) -->
                     {% for order in preorders %}
-                    <div class="order-card" data-status="{{ order.status }}">
+                    <div class="order-card order-preorder" data-status="{{ order.status }}" data-type="preorder">
                         <div class="flex flex-col lg:flex-row">
                             <!-- Product Image -->
                             <div class="lg:w-48 h-48 lg:h-auto bg-gray-100 flex-shrink-0">
@@ -233,10 +313,15 @@
                 <div class="empty-state">
                     <div class="empty-icon">🛒</div>
                     <h3 class="text-2xl font-bold text-velmore-dark mb-3">No orders yet</h3>
-                    <p class="text-gray-600 mb-8 max-w-md mx-auto">You haven't placed any orders yet. Browse our products and place your first order!</p>
-                    <a href="{% url 'chat:products' %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-4 px-8 rounded-xl font-bold text-lg transition-all hover:bg-yellow-400 hover:shadow-lg">
-                        <span></span> Browse Products
-                    </a>
+                    <p class="text-gray-600 mb-8 max-w-md mx-auto">You haven't placed any orders yet. Browse our products or submit a custom request!</p>
+                    <div class="flex gap-4 justify-center flex-wrap">
+                        <a href="{% url 'chat:products' %}" class="inline-flex items-center gap-2 bg-velmore-gold text-velmore-dark py-4 px-8 rounded-xl font-bold text-lg transition-all hover:bg-yellow-400 hover:shadow-lg">
+                            Browse Products
+                        </a>
+                        <a href="{% url 'chat:contact' %}" class="inline-flex items-center gap-2 bg-white text-velmore-gold py-4 px-8 rounded-xl font-bold text-lg border-2 border-velmore-gold transition-all hover:bg-gray-50">
+                            Custom Request
+                        </a>
+                    </div>
                 </div>
             {% endif %}
         </div>
@@ -253,11 +338,20 @@ function filterOrders(status) {
     event.target.classList.add('active');
     
     cards.forEach(card => {
-        if (status === 'all' || card.dataset.status === status) {
-            card.style.display = 'block';
+        const cardStatus = card.dataset.status;
+        let show = false;
+        
+        if (status === 'all') {
+            show = true;
+        } else if (status === 'processing') {
+            // For processing, include confirmed, processing, for_pickup for preorders
+            // and For Layout, For Approval, For Printing, QC for custom orders
+            show = ['confirmed', 'processing', 'for_pickup'].includes(cardStatus) || cardStatus === 'processing';
         } else {
-            card.style.display = 'none';
+            show = cardStatus === status;
         }
+        
+        card.style.display = show ? 'block' : 'none';
     });
 }
 </script>

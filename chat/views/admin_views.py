@@ -35,16 +35,19 @@ def admin_dashboard(request):
     pending_bookings = Booking.objects.filter(status__in=['Pending', 'For Layout', 'For Approval', 'For Printing', 'QC']).count()
     pending_orders = pending_preorders + pending_bookings
     
-    # Completed Orders = ONLY Completed Bookings (this is where sales are counted)
+    # Completed Orders = Completed Bookings + Completed Pre-Orders
     completed_bookings = Booking.objects.filter(status='Completed').count()
-    completed_orders = completed_bookings
+    completed_preorders = PreOrder.objects.filter(status='completed').count()
+    completed_orders = completed_bookings + completed_preorders
     
-    # Total Sales = Sum of Completed Bookings ONLY (no double counting)
-    # Pre-orders don't count until their linked booking is completed
-    total_sales = Booking.objects.filter(status='Completed').aggregate(
+    # Total Sales = Sum of Completed Bookings + Completed Pre-Orders
+    booking_sales = Booking.objects.filter(status='Completed').aggregate(
         total=Sum('price')
     )['total'] or 0
-    total_sales = float(total_sales)
+    preorder_sales = PreOrder.objects.filter(status='completed').aggregate(
+        total=Sum('total_price')
+    )['total'] or 0
+    total_sales = float(booking_sales) + float(preorder_sales)
     
     # Today's orders (new entries today)
     total_orders_today = PreOrder.objects.filter(created_at__date=today).count()
@@ -56,9 +59,61 @@ def admin_dashboard(request):
     else:
         total_sales_display = f"₱{total_sales:.0f}"
     
-    # Recent orders - combine bookings and preorders
-    recent_bookings = list(Booking.objects.select_related('customerid').order_by('-bookingdate')[:5])
-    recent_preorders = list(PreOrder.objects.select_related('product', 'user').order_by('-created_at')[:5])
+    # Recent orders - combine bookings and preorders into unified list
+    recent_bookings_raw = Booking.objects.select_related('customerid').order_by('-bookingdate')[:5]
+    recent_preorders_raw = PreOrder.objects.select_related('product', 'user').order_by('-created_at')[:5]
+    
+    # Create unified order list with consistent fields
+    recent_orders = []
+    
+    for order in recent_preorders_raw:
+        status_classes = {
+            'pending': 'bg-yellow-100 text-yellow-800',
+            'confirmed': 'bg-blue-100 text-blue-800',
+            'processing': 'bg-purple-100 text-purple-800',
+            'for_pickup': 'bg-cyan-100 text-cyan-800',
+            'completed': 'bg-green-100 text-green-800',
+            'cancelled': 'bg-red-100 text-red-800',
+        }
+        recent_orders.append({
+            'order_type': 'preorder',
+            'id': order.orderid,
+            'type_label': order.product.prod_name if order.product else 'Pre-Order',
+            'customer_name': order.full_name,
+            'status_display': order.get_status_display(),
+            'status_class': status_classes.get(order.status, 'bg-gray-100 text-gray-800'),
+            'total': order.total_price,
+            'date': order.created_at,
+        })
+    
+    for booking in recent_bookings_raw:
+        status_classes = {
+            'Pending': 'bg-yellow-100 text-yellow-800',
+            'For Layout': 'bg-indigo-100 text-indigo-800',
+            'For Approval': 'bg-purple-100 text-purple-800',
+            'For Printing': 'bg-cyan-100 text-cyan-800',
+            'QC': 'bg-pink-100 text-pink-800',
+            'Completed': 'bg-green-100 text-green-800',
+            'Cancelled': 'bg-red-100 text-red-800',
+        }
+        recent_orders.append({
+            'order_type': 'booking',
+            'id': booking.bookingid,
+            'type_label': 'Contact Form' if booking.source == 'custom' else 'Customization',
+            'customer_name': booking.customer_name,
+            'status_display': booking.status,
+            'status_class': status_classes.get(booking.status, 'bg-gray-100 text-gray-800'),
+            'total': booking.price or 0,
+            'date': booking.bookingdate,
+        })
+    
+    # Sort by date descending and take top 5
+    recent_orders.sort(key=lambda x: x['date'], reverse=True)
+    recent_orders = recent_orders[:5]
+    
+    # Keep original for backward compatibility
+    recent_bookings = list(recent_bookings_raw)
+    recent_preorders = list(recent_preorders_raw)
     
     # Recent activity logs
     recent_logs = SystemLog.objects.order_by('-timestamp')[:5]
@@ -85,19 +140,31 @@ def admin_dashboard(request):
         months_to_show = 12
     
     for month in range(1, months_to_show + 1):
-        # This year's sales (actual amounts)
-        this_year_total = Booking.objects.filter(
+        # This year's sales (bookings + preorders)
+        booking_total = Booking.objects.filter(
             bookingdate__year=selected_year,
             bookingdate__month=month,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
+        preorder_total = PreOrder.objects.filter(
+            created_at__year=selected_year,
+            created_at__month=month,
+            status='completed'
+        ).aggregate(total=Sum('total_price'))['total'] or 0
+        this_year_total = float(booking_total) + float(preorder_total)
         
-        # Last year's sales (actual amounts)
-        last_year_total = Booking.objects.filter(
+        # Last year's sales (bookings + preorders)
+        last_booking_total = Booking.objects.filter(
             bookingdate__year=selected_year - 1,
             bookingdate__month=month,
             status='Completed'
         ).aggregate(total=Sum('price'))['total'] or 0
+        last_preorder_total = PreOrder.objects.filter(
+            created_at__year=selected_year - 1,
+            created_at__month=month,
+            status='completed'
+        ).aggregate(total=Sum('total_price'))['total'] or 0
+        last_year_total = float(last_booking_total) + float(last_preorder_total)
         
         this_year_sales.append(float(this_year_total))
         last_year_sales.append(float(last_year_total))
@@ -118,6 +185,7 @@ def admin_dashboard(request):
         'pending_orders': pending_orders,
         'completed_orders': completed_orders,
         'total_sales': total_sales_display,
+        'recent_orders': recent_orders,
         'recent_bookings': recent_bookings,
         'recent_preorders': recent_preorders,
         'recent_logs': recent_logs,
@@ -561,7 +629,10 @@ def admin_orders(request):
         'completed': Booking.objects.filter(status='Completed').count(),
     }
     
-    total_sales = Booking.objects.filter(status='Completed').aggregate(total=Sum('price'))['total'] or 0
+    # Total sales = completed bookings + completed preorders
+    booking_sales = Booking.objects.filter(status='Completed').aggregate(total=Sum('price'))['total'] or 0
+    preorder_sales = PreOrder.objects.filter(status='completed').aggregate(total=Sum('total_price'))['total'] or 0
+    total_sales = float(booking_sales) + float(preorder_sales)
     
     context = {
         'all_preorders': all_preorders,
@@ -920,7 +991,19 @@ def admin_add_order(request):
             quantity = int(request.POST.get('quantity', 1))
             variations = request.POST.get('variations', '')
             notes = request.POST.get('notes', '')
-            pickup_date = request.POST.get('pickup_date') or None
+            pickup_date_str = request.POST.get('pickup_date') or None
+            
+            # Validate pickup date is not in the past
+            pickup_date = None
+            if pickup_date_str:
+                from datetime import datetime
+                try:
+                    pickup_date = datetime.strptime(pickup_date_str, '%Y-%m-%d').date()
+                    if pickup_date < timezone.now().date():
+                        messages.error(request, 'Pickup date cannot be in the past.')
+                        return redirect('chat:admin_orders')
+                except ValueError:
+                    pass
             
             product = get_object_or_404(InventoryProduct, productid=product_id)
             unit_price = product.price or 0
@@ -972,11 +1055,14 @@ def admin_add_order(request):
             description = request.POST.get('description', '')
             deadline_str = request.POST.get('deadline', '')
             
-            # Parse deadline
+            # Parse and validate deadline
             deadline = None
             if deadline_str:
                 try:
                     deadline = datetime.strptime(deadline_str, '%Y-%m-%d').date()
+                    if deadline < timezone.now().date():
+                        messages.error(request, 'Deadline cannot be in the past.')
+                        return redirect('chat:admin_orders')
                 except ValueError:
                     pass
             
@@ -1032,9 +1118,7 @@ def admin_preorder_update(request, order_id):
     """Update pre-order status and payment information
     
     When a Pre-Order reaches "Completed" status:
-    1. Deduct stock from inventory
-    2. Create a Booking record linked to the pre-order (source='preorder')
-    3. The Booking starts with status 'Pending' and follows its own workflow
+    - Deduct stock from inventory
     """
     from decimal import Decimal, InvalidOperation
     
@@ -1050,93 +1134,72 @@ def admin_preorder_update(request, order_id):
             preorder.admin_notes = admin_notes
             preorder.admin_notified = True
             
-            # Update pickup date
-            pickup_date = request.POST.get('pickup_date')
-            if pickup_date:
-                preorder.pickup_date = pickup_date
-            
-            # Update payment information
-            amount_paid = request.POST.get('amount_paid')
-            if amount_paid:
+            # Update pickup date with validation
+            pickup_date_str = request.POST.get('pickup_date')
+            if pickup_date_str:
+                from datetime import datetime
                 try:
-                    preorder.amount_paid = Decimal(amount_paid)
+                    pickup_date = datetime.strptime(pickup_date_str, '%Y-%m-%d').date()
+                    if pickup_date < timezone.now().date():
+                        messages.error(request, 'Pickup date cannot be in the past.')
+                        return redirect('chat:admin_orders')
+                    preorder.pickup_date = pickup_date
+                except ValueError:
+                    pass
+            
+            # Update payment status
+            payment_status = request.POST.get('payment_status')
+            if payment_status in ['paid', 'unpaid']:
+                preorder.payment_status = payment_status
+                if payment_status == 'paid':
                     preorder.payment_date = timezone.now()
-                except (InvalidOperation, ValueError):
-                    pass
             
-            payment_method = request.POST.get('payment_method')
-            if payment_method:
-                preorder.payment_method = payment_method
-            
-            # Handle payment proof upload
-            if 'payment_proof' in request.FILES:
-                preorder.payment_proof = request.FILES['payment_proof']
-            
-            # If status changed to COMPLETED, create a Booking record and deduct stock
-            if new_status == 'completed' and old_status != 'completed' and not preorder.booking:
-                # Get or create customer record
-                customer = None
-                try:
-                    customer = Customer.objects.filter(email=preorder.email).first()
-                    if not customer:
-                        name_parts = preorder.full_name.split(' ', 1)
-                        customer = Customer.objects.create(
-                            firstname=name_parts[0],
-                            lastname=name_parts[1] if len(name_parts) > 1 else '',
-                            email=preorder.email,
-                            phonenumber=preorder.phone
-                        )
-                except Exception:
-                    pass
-                
-                # Deduct stock from inventory
+            # If status changed to COMPLETED, deduct stock from inventory
+            if new_status == 'completed' and old_status != 'completed':
                 product = preorder.product
-                if product.stockquantity >= preorder.quantity:
-                    product.stockquantity -= preorder.quantity
-                    product.save()
-                    SystemLog.objects.create(
-                        actiontype='Stock Deducted',
-                        usertype='admin',
-                        description=f'{preorder.quantity} units of {product.prod_name} deducted for pre-order #{order_id}',
-                        userid=request.user.id
-                    )
+                size = preorder.product_size
+                
+                # Try to deduct from size-specific stock first
+                if size:
+                    from chat.models import ProductSizeStock
+                    size_stock = ProductSizeStock.objects.filter(product=product, size=size).first()
+                    if size_stock and size_stock.stock >= preorder.quantity:
+                        size_stock.stock -= preorder.quantity
+                        size_stock.save()
+                        SystemLog.objects.create(
+                            actiontype='Stock Deducted',
+                            usertype='admin',
+                            description=f'{preorder.quantity} units of {product.prod_name} ({size.name}) deducted for pre-order #{order_id}',
+                            userid=request.user.id
+                        )
+                    else:
+                        available = size_stock.stock if size_stock else 0
+                        SystemLog.objects.create(
+                            actiontype='Stock Warning',
+                            usertype='admin',
+                            description=f'Insufficient stock for {product.prod_name} ({size.name}) (needed: {preorder.quantity}, available: {available})',
+                            userid=request.user.id
+                        )
                 else:
-                    SystemLog.objects.create(
-                        actiontype='Stock Warning',
-                        usertype='admin',
-                        description=f'Insufficient stock for {product.prod_name} (needed: {preorder.quantity}, available: {product.stockquantity})',
-                        userid=request.user.id
-                    )
+                    # Fallback to product-level stock if no size specified
+                    if product.stockquantity >= preorder.quantity:
+                        product.stockquantity -= preorder.quantity
+                        product.save()
+                        SystemLog.objects.create(
+                            actiontype='Stock Deducted',
+                            usertype='admin',
+                            description=f'{preorder.quantity} units of {product.prod_name} deducted for pre-order #{order_id}',
+                            userid=request.user.id
+                        )
+                    else:
+                        SystemLog.objects.create(
+                            actiontype='Stock Warning',
+                            usertype='admin',
+                            description=f'Insufficient stock for {product.prod_name} (needed: {preorder.quantity}, available: {product.stockquantity})',
+                            userid=request.user.id
+                        )
                 
-                # Check if this is a customization (has design/logo) or plain pre-order
-                has_design = (preorder.design_file and str(preorder.design_file)) or (preorder.logo_file and str(preorder.logo_file))
-                
-                # Pre-orders (no design): Create booking as Completed directly
-                # Customizations (with design): Create booking as Pending for workflow
-                booking_status = 'Pending' if has_design else 'Completed'
-                
-                # Create booking record with source='preorder'
-                booking = Booking.objects.create(
-                    status=booking_status,
-                    total_items=preorder.quantity,
-                    price=preorder.total_price,
-                    customerid=customer,
-                    source='preorder',
-                    description=f"Converted from Pre-Order #{preorder.orderid}\nProduct: {product.prod_name}\nVariations: {preorder.variations or 'N/A'}\nNotes: {preorder.notes or 'N/A'}"
-                )
-                preorder.booking = booking
-                
-                SystemLog.objects.create(
-                    actiontype='Booking Created',
-                    usertype='admin',
-                    description=f'Booking #{booking.bookingid} created from completed pre-order #{order_id} (Status: {booking_status})',
-                    userid=request.user.id
-                )
-                
-                if has_design:
-                    messages.info(request, f'Booking #{booking.bookingid} created. Customization workflow started.')
-                else:
-                    messages.success(request, f'Order completed! Booking #{booking.bookingid} added to completed orders.')
+                messages.success(request, f'Pre-order #{order_id} completed!')
             
             preorder.save()
             
