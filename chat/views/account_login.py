@@ -459,43 +459,6 @@ def admin_products_delete(request, product_id):
 
 
 @login_required
-def customer_orders(request):
-    """Customer orders page"""
-    from chat.models import Customer, Booking
-    
-    # Try to find customer by email
-    customer = None
-    try:
-        customer = Customer.objects.get(email=request.user.email)
-    except Customer.DoesNotExist:
-        # Create customer record if doesn't exist
-        customer = Customer.objects.create(
-            firstname=request.user.first_name,
-            lastname=request.user.last_name,
-            email=request.user.email
-        )
-    
-    # Get customer's bookings
-    bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
-    
-    # Calculate statistics
-    total_orders = bookings.count()
-    pending_orders = bookings.filter(status='Pending').count()
-    completed_orders = bookings.filter(status='Completed').count()
-    cancelled_orders = bookings.filter(status='Cancelled').count()
-    
-    context = {
-        'customer': customer,
-        'bookings': bookings,
-        'total_orders': total_orders,
-        'pending_orders': pending_orders,
-        'completed_orders': completed_orders,
-        'cancelled_orders': cancelled_orders,
-    }
-    return render(request, 'chat/customer_orders.html', context)
-
-
-@login_required
 def customer_profile(request):
     """Customer profile settings"""
     from chat.models import Customer
@@ -531,54 +494,6 @@ def customer_profile(request):
         'customer': customer,
     }
     return render(request, 'chat/customer_profile.html', context)
-
-
-@login_required
-def customer_order_detail(request, order_id):
-    """View details of a specific order"""
-    from chat.models import Customer, Booking, SystemLog
-    
-    # Get customer
-    try:
-        customer = Customer.objects.get(email=request.user.email)
-    except Customer.DoesNotExist:
-        messages.error(request, 'Customer profile not found.')
-        return redirect('chat:homepage')
-    
-    # Get booking
-    booking = get_object_or_404(Booking, bookingid=order_id, customerid=customer)
-    
-    # Handle order cancellation
-    if request.method == 'POST' and 'cancel_order' in request.POST:
-        if booking.status == 'Pending':
-            booking.status = 'Cancelled'
-            booking.save()
-            
-            # Log the cancellation
-            SystemLog.objects.create(
-                actiontype='Updated',
-                usertype='customer',
-                description=f'Order #{booking.bookingid} cancelled by customer',
-                userid=customer.customerid
-            )
-            
-            messages.success(request, 'Order cancelled successfully.')
-            return redirect('chat:customer_order_detail', order_id=order_id)
-        else:
-            messages.error(request, 'Only pending orders can be cancelled.')
-    
-    # Get order timeline/logs
-    order_logs = SystemLog.objects.filter(
-        description__contains=f'#{booking.bookingid}'
-    ).order_by('timestamp')
-    
-    context = {
-        'booking': booking,
-        'customer': customer,
-        'order_logs': order_logs,
-    }
-    return render(request, 'chat/customer_order_detail.html', context)
-
 
 
 from django.http import JsonResponse

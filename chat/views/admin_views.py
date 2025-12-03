@@ -1235,10 +1235,10 @@ def view_booking_receipt(request, booking_id):
             customer = Customer.objects.get(email=request.user.email)
             if booking.customerid != customer:
                 messages.error(request, 'You do not have permission to view this receipt.')
-                return redirect('chat:customer_orders')
+                return redirect('chat:my_preorders')
         except Customer.DoesNotExist:
             messages.error(request, 'You do not have permission to view this receipt.')
-            return redirect('chat:customer_orders')
+            return redirect('chat:my_preorders')
     
     return render(request, 'chat/booking_receipt.html', {'booking': booking, 'order_type': 'booking'})
 

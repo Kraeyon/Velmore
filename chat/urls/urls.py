@@ -79,8 +79,6 @@ urlpatterns = [
     path('admin-dashboard/products/<int:product_id>/delete/', account_login.admin_products_delete, name='admin_products_delete'),
     
     # Customer pages
-    path('my-orders/', account_login.customer_orders, name='customer_orders'),
-    path('my-orders/<int:order_id>/', account_login.customer_order_detail, name='customer_order_detail'),
     path('profile/', account_login.customer_profile, name='customer_profile'),
     
     # Customer chat API
