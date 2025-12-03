@@ -1051,15 +1051,18 @@ def customer_chat_send_with_file(request):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
+@login_required
 def submit_feedback(request):
-    """Handle feedback/testimonial submission from homepage modal"""
+    """Handle feedback/testimonial submission from homepage modal - requires login"""
     if request.method == 'POST':
-        customer_name = request.POST.get('customer_name', '').strip()
+        # Use logged-in user's name
+        user = request.user
+        customer_name = f"{user.first_name} {user.last_name}".strip() or user.username
         rating = request.POST.get('rating', '5')
         feedback = request.POST.get('feedback', '').strip()
 
-        if not customer_name or not feedback:
-            messages.error(request, 'Please fill in your name and feedback.')
+        if not feedback:
+            messages.error(request, 'Please write your feedback.')
             return redirect('chat:homepage')
 
         try:
