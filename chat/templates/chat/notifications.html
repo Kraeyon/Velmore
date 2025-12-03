@@ -156,7 +156,7 @@
                             <div class="notification-time">{{ notif.timestamp|timesince }} ago</div>
                             {% if notif.link %}
                             <a href="{{ notif.link }}" class="notification-link">
-                                View Details →
+                                {% if notif.status == 'completed' %}View Receipt{% else %}View Details{% endif %} →
                             </a>
                             {% endif %}
                         </div>

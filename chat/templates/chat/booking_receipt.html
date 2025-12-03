@@ -22,7 +22,14 @@
     .status-completed { background: #d1fae5; color: #065f46; }
     .status-cancelled { background: #fee2e2; color: #991b1b; }
     .print-btn { background: #F5B800; color: #1a1a1a; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    @media print { .no-print { display: none; } .receipt-card { box-shadow: none; } }
+    @media print { 
+        .no-print { display: none !important; } 
+        .receipt-card { box-shadow: none; }
+        nav { display: none !important; }
+        footer { display: none !important; }
+        .chatbot-widget, .chatbot-trigger { display: none !important; }
+        body { padding: 0; margin: 0; }
+    }
 </style>
 {% endblock %}
 
@@ -121,7 +128,7 @@
         </div>
     </div>
     
-    <p style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
+    <p class="no-print" style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
         Thank you for your order! • velmore@gmail.com • (123) 456-7890
     </p>
 </div>
