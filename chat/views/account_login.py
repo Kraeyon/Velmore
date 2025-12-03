@@ -12,6 +12,14 @@ from chat.forms import CustomUserCreationForm
 
 def homepage(request):
     """Homepage - shows landing page for guests, dashboard for logged-in customers"""
+    # Get active testimonials for homepage (with fallback if table doesn't exist)
+    testimonials = []
+    try:
+        from chat.models import Testimonial
+        testimonials = list(Testimonial.objects.filter(is_active=True).order_by('-rating', '-created_at'))
+    except Exception:
+        pass  # Table doesn't exist yet, use fallback in template
+    
     if request.user.is_authenticated:
         # If admin, redirect to admin dashboard
         if request.user.is_staff:
@@ -47,11 +55,12 @@ def homepage(request):
             'pending_orders': pending_orders,
             'completed_orders': completed_orders,
             'show_dashboard': True,
+            'testimonials': testimonials,
         }
         return render(request, 'chat/homepage.html', context)
     
     # For guests, show landing page
-    return render(request, 'chat/homepage.html', {'show_dashboard': False})
+    return render(request, 'chat/homepage.html', {'show_dashboard': False, 'testimonials': testimonials})
 
 def about_page(request):
     """About page - accessible for all users"""
@@ -67,16 +76,14 @@ def products_page(request):
     search_query = request.GET.get('search', '').strip()
     selected_category = request.GET.get('category', '')
     
-    # Get all available products from inventory
-    products = InventoryProduct.objects.filter(
-        availability=True,
-        stockquantity__gt=0
+    # Get all available products from inventory with size stocks
+    products = InventoryProduct.objects.prefetch_related('size_stocks__size').filter(
+        availability=True
     )
     
     # Get unique categories for dropdown (before filtering)
     categories = InventoryProduct.objects.filter(
-        availability=True,
-        stockquantity__gt=0
+        availability=True
     ).values_list('prod_type', flat=True).distinct().order_by('prod_type')
     categories = [c for c in categories if c]  # Remove None/empty values
     
@@ -144,6 +151,7 @@ def contact_page(request):
         quantity = request.POST.get('quantity', '1')
         deadline = request.POST.get('deadline', '')
         products = request.POST.getlist('products')
+        size = request.POST.get('size', '')
         order_details = request.POST.get('order_details', '')
         
         try:
@@ -171,7 +179,10 @@ def contact_page(request):
             
             # Build description for the booking
             products_str = ', '.join(products) if products else 'General Inquiry'
-            description = f"Products: {products_str}\nQuantity: {quantity}\n"
+            description = f"Category: {products_str}\n"
+            if size:
+                description += f"Size: {size}\n"
+            description += f"Quantity: {quantity}\n"
             if deadline:
                 description += f"Deadline: {deadline}\n"
             if order_details:
@@ -213,9 +224,19 @@ def contact_page(request):
             messages.error(request, f'An error occurred. Please try again or contact us directly.')
             print(f"Contact form error: {e}")
     
-    # Get categories for dropdown
-    from chat.models import ProductCategory
+    # Get categories with their sizes for dropdown
+    from chat.models import ProductCategory, ProductSize
+    import json
+    
     categories = list(ProductCategory.objects.filter(is_active=True).values_list('name', flat=True))
+    
+    # Build category-sizes mapping for JavaScript
+    category_sizes = {}
+    for cat in ProductCategory.objects.filter(is_active=True).prefetch_related('sizes'):
+        category_sizes[cat.name] = [
+            {'id': size.sizeid, 'name': size.name, 'description': size.description or ''}
+            for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+        ]
     
     # Get user info if authenticated
     user_info = {}
@@ -236,6 +257,7 @@ def contact_page(request):
     
     return render(request, 'chat/contact.html', {
         'categories': categories,
+        'category_sizes_json': json.dumps(category_sizes),
         'user_info': user_info,
     })
 
@@ -324,7 +346,15 @@ def user_register(request):
                 return redirect(next_url)
             return redirect('chat:homepage')
         else:
-            messages.error(request, 'Please correct the errors below.')
+            # Show specific error messages
+            for field, errors in form.errors.items():
+                for error in errors:
+                    if field == '__all__':
+                        messages.error(request, error)
+                    else:
+                        field_obj = form.fields.get(field)
+                        field_name = field_obj.label if field_obj and field_obj.label else field.replace('_', ' ').title()
+                        messages.error(request, f'{field_name}: {error}')
     else:
         form = CustomUserCreationForm()
     
@@ -373,44 +403,130 @@ def admin_chat(request):
 
 @staff_member_required
 def admin_products(request):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
-    products = InventoryProduct.objects.all()
+    products = InventoryProduct.objects.prefetch_related('size_stocks__size').all()
     form = InventoryProductForm()
-    return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
+    
+    # Get categories with their sizes for the size stock section
+    categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+    
+    # Build category-sizes mapping for JavaScript
+    import json
+    category_sizes = {}
+    for cat in categories:
+        category_sizes[cat.name] = [
+            {'id': size.sizeid, 'name': size.name}
+            for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+        ]
+    
+    return render(request, 'chat/admin_products.html', {
+        'products': products,
+        'form': form,
+        'categories': categories,
+        'category_sizes_json': json.dumps(category_sizes),
+    })
 
 
 @staff_member_required
 def admin_products_add(request):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
+    import json
+    
     if request.method == 'POST':
         form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            product = form.save()
+            
+            # Save size stocks
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                for size_id, stock in size_stocks.items():
+                    if stock and int(stock) > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=int(stock)
+                            )
+            except (json.JSONDecodeError, ValueError):
+                pass
+            
             messages.success(request, 'Product added successfully.')
             return redirect('chat:admin_products')
         else:
             products = InventoryProduct.objects.all()
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
+            categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+            category_sizes = {}
+            for cat in categories:
+                category_sizes[cat.name] = [
+                    {'id': size.sizeid, 'name': size.name}
+                    for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+                ]
+            return render(request, 'chat/admin_products.html', {
+                'products': products,
+                'form': form,
+                'show_modal': 'add',
+                'categories': categories,
+                'category_sizes_json': json.dumps(category_sizes),
+            })
 
     return redirect('chat:admin_products')
 
 
 @staff_member_required
 def admin_products_edit(request, product_id):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
+    import json
+    
     product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
         form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
+            
+            # Update size stocks
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                # Delete existing size stocks for this product
+                ProductSizeStock.objects.filter(product=product).delete()
+                # Create new ones
+                for size_id, stock in size_stocks.items():
+                    if stock and int(stock) > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=int(stock)
+                            )
+            except (json.JSONDecodeError, ValueError):
+                pass
+            
             messages.success(request, 'Product updated successfully.')
             return redirect('chat:admin_products')
         else:
             products = InventoryProduct.objects.all()
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.productid})
+            categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+            category_sizes = {}
+            for cat in categories:
+                category_sizes[cat.name] = [
+                    {'id': size.sizeid, 'name': size.name}
+                    for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+                ]
+            return render(request, 'chat/admin_products.html', {
+                'products': products,
+                'form': form,
+                'show_modal': 'edit',
+                'edit_product_id': product.productid,
+                'categories': categories,
+                'category_sizes_json': json.dumps(category_sizes),
+            })
 
     return redirect('chat:admin_products')
 
@@ -424,43 +540,6 @@ def admin_products_delete(request, product_id):
         messages.success(request, 'Product deleted.')
     return redirect('chat:admin_products')
 
-
-
-@login_required
-def customer_orders(request):
-    """Customer orders page"""
-    from chat.models import Customer, Booking
-    
-    # Try to find customer by email
-    customer = None
-    try:
-        customer = Customer.objects.get(email=request.user.email)
-    except Customer.DoesNotExist:
-        # Create customer record if doesn't exist
-        customer = Customer.objects.create(
-            firstname=request.user.first_name,
-            lastname=request.user.last_name,
-            email=request.user.email
-        )
-    
-    # Get customer's bookings
-    bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
-    
-    # Calculate statistics
-    total_orders = bookings.count()
-    pending_orders = bookings.filter(status='Pending').count()
-    completed_orders = bookings.filter(status='Completed').count()
-    cancelled_orders = bookings.filter(status='Cancelled').count()
-    
-    context = {
-        'customer': customer,
-        'bookings': bookings,
-        'total_orders': total_orders,
-        'pending_orders': pending_orders,
-        'completed_orders': completed_orders,
-        'cancelled_orders': cancelled_orders,
-    }
-    return render(request, 'chat/customer_orders.html', context)
 
 
 @login_required
@@ -499,54 +578,6 @@ def customer_profile(request):
         'customer': customer,
     }
     return render(request, 'chat/customer_profile.html', context)
-
-
-@login_required
-def customer_order_detail(request, order_id):
-    """View details of a specific order"""
-    from chat.models import Customer, Booking, SystemLog
-    
-    # Get customer
-    try:
-        customer = Customer.objects.get(email=request.user.email)
-    except Customer.DoesNotExist:
-        messages.error(request, 'Customer profile not found.')
-        return redirect('chat:homepage')
-    
-    # Get booking
-    booking = get_object_or_404(Booking, bookingid=order_id, customerid=customer)
-    
-    # Handle order cancellation
-    if request.method == 'POST' and 'cancel_order' in request.POST:
-        if booking.status == 'Pending':
-            booking.status = 'Cancelled'
-            booking.save()
-            
-            # Log the cancellation
-            SystemLog.objects.create(
-                actiontype='Updated',
-                usertype='customer',
-                description=f'Order #{booking.bookingid} cancelled by customer',
-                userid=customer.customerid
-            )
-            
-            messages.success(request, 'Order cancelled successfully.')
-            return redirect('chat:customer_order_detail', order_id=order_id)
-        else:
-            messages.error(request, 'Only pending orders can be cancelled.')
-    
-    # Get order timeline/logs
-    order_logs = SystemLog.objects.filter(
-        description__contains=f'#{booking.bookingid}'
-    ).order_by('timestamp')
-    
-    context = {
-        'booking': booking,
-        'customer': customer,
-        'order_logs': order_logs,
-    }
-    return render(request, 'chat/customer_order_detail.html', context)
-
 
 
 from django.http import JsonResponse
@@ -753,13 +784,15 @@ def product_detail(request, product_id):
     """Product detail page"""
     from chat.models import InventoryProduct
     
-    product = get_object_or_404(InventoryProduct, productid=product_id)
+    product = get_object_or_404(
+        InventoryProduct.objects.prefetch_related('size_stocks__size'),
+        productid=product_id
+    )
     
-    # Get related products (same category)
-    related_products = InventoryProduct.objects.filter(
+    # Get related products (same category) with size stocks
+    related_products = InventoryProduct.objects.prefetch_related('size_stocks__size').filter(
         prod_type=product.prod_type,
-        availability=True,
-        stockquantity__gt=0
+        availability=True
     ).exclude(productid=product_id)[:4]
     
     context = {
@@ -882,8 +915,8 @@ def user_notifications(request):
             })
     
     # Get customer bookings
-    try:
-        customer = Customer.objects.get(email=request.user.email)
+    customer = Customer.objects.filter(email=request.user.email).first()
+    if customer:
         bookings = Booking.objects.filter(customerid=customer).order_by('-bookingdate')
         for booking in bookings:
             notifications.append({
@@ -895,8 +928,6 @@ def user_notifications(request):
                 'status': booking.status.lower(),
                 'link': f'/receipt/booking/{booking.bookingid}/'
             })
-    except Customer.DoesNotExist:
-        pass
     
     # Get chat messages from admin (replies)
     room_name = f'Support - {request.user.username}'
@@ -1011,3 +1042,38 @@ def customer_chat_send_with_file(request):
         
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+def submit_feedback(request):
+    """Handle feedback/testimonial submission from homepage modal"""
+    if request.method == 'POST':
+        customer_name = request.POST.get('customer_name', '').strip()
+        rating = request.POST.get('rating', '5')
+        feedback = request.POST.get('feedback', '').strip()
+
+        if not customer_name or not feedback:
+            messages.error(request, 'Please fill in your name and feedback.')
+            return redirect('chat:homepage')
+
+        try:
+            rating = int(rating)
+            if rating < 1 or rating > 5:
+                rating = 5
+        except ValueError:
+            rating = 5
+
+        try:
+            from chat.models import Testimonial
+            Testimonial.objects.create(
+                customer_name=customer_name,
+                rating=rating,
+                feedback=feedback,
+                is_active=True
+            )
+            messages.success(request, 'Thank you for your feedback!')
+        except Exception:
+            messages.error(request, 'Unable to submit feedback. Please try again later.')
+
+        return redirect('chat:homepage')
+
+    return redirect('chat:homepage')

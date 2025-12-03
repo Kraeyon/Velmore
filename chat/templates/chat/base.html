@@ -252,7 +252,9 @@
 <!-- Chatbot Trigger Button (when minimized) -->
 <button class="chatbot-trigger" id="chatbotTrigger" onclick="toggleChatbot()" style="display: none;">
     <div class="trigger-content">
-        <div class="logo-icon-small">VM</div>
+        <div class="logo-icon-small">
+            <img src="{% static 'images/logo.png' %}" alt="VM" class="w-full h-full object-cover rounded-full">
+        </div>
         <span>Let's Chat!</span>
     </div>
 </button>

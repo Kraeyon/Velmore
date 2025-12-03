@@ -230,13 +230,18 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="relative overflow-hidden h-64 md:h-80">
-    <div class="absolute inset-0 bg-black/50 z-10">
-        <div class="max-w-7xl mx-auto px-5 h-full flex items-center">
-            <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight">OUR<br>PRODUCTS</h1>
+<section class="bg-gradient-to-br from-amber-50 to-white py-20">
+    <div class="max-w-7xl mx-auto px-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="flex justify-center items-center order-2 lg:order-1">
+                <img src="{% static 'images/products-hero.png' %}" alt="Our Products" class="max-w-full h-auto rounded-2xl shadow-xl">
+            </div>
+            <div class="order-1 lg:order-2">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-velmore-dark">OUR<br>PRODUCTS</h1>
+                <p class="text-lg text-gray-600 mb-8">Explore our wide range of high-quality printing products and services</p>
+            </div>
         </div>
     </div>
-    <img src="{% static 'images/products-hero.jpg' %}" alt="Our Products" class="absolute inset-0 w-full h-full object-cover">
 </section>
 
 <!-- Products Section -->
@@ -247,7 +252,7 @@
         <div class="search-bar">
             <form method="GET" class="flex flex-col sm:flex-row gap-3">
                 <div class="flex-1 relative">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">🔍</span>
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></span>
                     <input type="text" name="search" value="{{ search_query }}" 
                         placeholder="Search products..." 
                         class="search-input">
@@ -303,7 +308,15 @@
                     </div>
                     <div class="product-info">
                         <h3 class="product-name">{{ product.prod_name|upper }}</h3>
-                        <p class="product-price">₱{{ product.price|floatformat:2 }}</p>
+                        {% if product.min_price and product.max_price %}
+                            {% if product.min_price == product.max_price %}
+                                <p class="product-price">₱{{ product.min_price|floatformat:2 }}</p>
+                            {% else %}
+                                <p class="product-price">₱{{ product.min_price|floatformat:2 }} - ₱{{ product.max_price|floatformat:2 }}</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="product-price">₱{{ product.price|floatformat:2 }}</p>
+                        {% endif %}
                     </div>
                 </div>
             </a>
@@ -349,9 +362,9 @@
                 No products available at the moment.
                 {% endif %}
             </p>
-            <a href="{% url 'chat:products' %}" class="inline-block px-6 py-3 bg-velmore-gold text-velmore-dark rounded-lg font-semibold hover:bg-yellow-400 transition-colors">
+            <!-- <a href="{% url 'chat:products' %}" class="inline-block px-6 py-3 bg-velmore-gold text-velmore-dark rounded-lg font-semibold hover:bg-yellow-400 transition-colors">
                 View All Products
-            </a>
+            </a> -->
         </div>
         {% endif %}
 

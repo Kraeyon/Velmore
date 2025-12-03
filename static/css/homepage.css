@@ -91,9 +91,13 @@ body {
     bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
+    min-width: 2px;
+    max-width: 2px;
     width: 2px;
     height: 40px;
-    background: #333;
+    background-color: #333;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
 }
 
 .nav-link:hover {
@@ -103,13 +107,18 @@ body {
 .nav-link.active {
     color: #F5B800;
     font-weight: 600;
-    padding-bottom: 8px;
+    padding-bottom: 5px;
+    justify-content: flex-end;
 }
 
 .nav-link.active::before {
-    background: #F5B800;
-    width: 3px;
-    height: 20px;
+    background-color: #F5B800;
+    min-width: 2px;
+    max-width: 2px;
+    width: 2px;
+    height: 50px;
+    bottom: calc(100% - 25px);
+    top: auto;
 }
 
 .btn-signin {
@@ -1111,11 +1120,13 @@ body {
 
 .chatbot-input {
     display: flex;
-    gap: 10px;
-    padding: 15px 20px;
+    gap: 8px;
+    padding: 15px 15px 15px 10px;
     border-top: 1px solid #eee;
     background: white;
     border-radius: 0 0 20px 20px;
+    align-items: center;
+    overflow: hidden;
 }
 
 .chatbot-input input {
@@ -1137,16 +1148,20 @@ body {
 .send-btn {
     background: linear-gradient(135deg, #F5B800 0%, #C69320 100%);
     border: none;
-    width: 45px;
-    height: 45px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.3s;
-    font-size: 20px;
+    font-size: 18px;
     color: white;
+    flex-shrink: 0;
+    margin-right: 5px;
 }
 
 .send-btn:hover {
@@ -1204,15 +1219,13 @@ body {
 
 .logo-icon-small {
     background: #1a1a1a;
-    color: #F5B800;
     width: 35px;
     height: 35px;
-    border-radius: 8px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
-    font-size: 14px;
+    overflow: hidden;
 }
 
 .chatbot-trigger.dark-mode .logo-icon-small {
@@ -1269,11 +1282,12 @@ body {
     border: none;
     font-size: 20px;
     cursor: pointer;
-    padding: 8px;
+    padding: 6px;
     border-radius: 50%;
     transition: all 0.2s;
     opacity: 0.7;
     flex-shrink: 0;
+    margin: 0 2px;
 }
 
 .contact-agent-btn:hover {
@@ -1437,4 +1451,24 @@ body {
 
 .agent-request-message p {
     color: #856404 !important;
+}
+
+/* Testimonial Carousel */
+.testimonial-card {
+    width: 25%;
+    min-width: 25%;
+}
+
+@media (max-width: 1023px) {
+    .testimonial-card {
+        width: 50%;
+        min-width: 50%;
+    }
+}
+
+@media (max-width: 767px) {
+    .testimonial-card {
+        width: 100%;
+        min-width: 100%;
+    }
 }

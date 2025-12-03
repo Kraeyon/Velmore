@@ -3,21 +3,26 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
 from decimal import Decimal
+import json
 
-from chat.models import InventoryProduct, PreOrder
+from chat.models import InventoryProduct, PreOrder, ProductSize, ProductCategory, ProductSizeStock
 
 
 def preorder_form(request, product_id):
     """Display pre-order form for a specific product"""
-    product = get_object_or_404(InventoryProduct, productid=product_id)
+    product = get_object_or_404(
+        InventoryProduct.objects.prefetch_related('size_stocks__size'),
+        productid=product_id
+    )
 
     # Check if user is logged in
     if not request.user.is_authenticated:
         messages.info(request, 'Please log in to place a pre-order.')
         return redirect(f'/login/?next=/preorder/{product_id}/')
 
-    # Check stock availability
-    if product.stockquantity <= 0:
+    # Check stock availability using size stocks
+    total_stock = product.total_size_stock
+    if total_stock <= 0:
         messages.warning(request, 'This product is currently out of stock.')
         return redirect('chat:product_detail', product_id=product_id)
 
@@ -41,10 +46,26 @@ def preorder_form(request, product_id):
     if request.method == 'POST':
         return handle_preorder_submit(request, product, user_data)
 
+    # Get available sizes with stock and price from ProductSizeStock
+    size_stocks = product.size_stocks.filter(stock__gt=0).select_related('size')
+    
+    # Build size data for template (with stock and price)
+    size_data = []
+    for ss in size_stocks:
+        size_data.append({
+            'id': ss.size.sizeid,
+            'name': ss.size.name,
+            'stock': ss.stock,
+            'price': float(ss.price),
+            'price_display': f'₱{ss.price:,.2f}'
+        })
+
     context = {
         'product': product,
         'user_data': user_data,
-        'max_quantity': min(product.stockquantity, 100),
+        'max_quantity': min(total_stock, 100),
+        'size_stocks': size_stocks,
+        'size_data_json': json.dumps(size_data),
     }
     return render(request, 'chat/preorder_form.html', context)
 
@@ -54,6 +75,7 @@ def handle_preorder_submit(request, product, user_data):
     """Handle pre-order form submission"""
     try:
         quantity = int(request.POST.get('quantity', 1))
+        product_size_id = request.POST.get('product_size', '').strip()
         variations = request.POST.get('variations', '').strip()
         notes = request.POST.get('notes', '').strip()
         logo_file = request.FILES.get('logo_file')
@@ -64,16 +86,39 @@ def handle_preorder_submit(request, product, user_data):
             messages.error(request, 'Quantity must be at least 1.')
             return redirect('chat:preorder_form', product_id=product.productid)
 
-        if quantity > product.stockquantity:
-            messages.error(request, f'Only {product.stockquantity} items available in stock.')
+        # Get product size and validate stock from ProductSizeStock
+        product_size = None
+        unit_price = Decimal('0.00')
+        size_stock = None
+        
+        if product_size_id:
+            try:
+                product_size = ProductSize.objects.get(sizeid=product_size_id, is_active=True)
+                # Get the size stock for this product and size
+                size_stock = ProductSizeStock.objects.filter(
+                    product=product,
+                    size=product_size
+                ).first()
+                
+                if size_stock:
+                    if quantity > size_stock.stock:
+                        messages.error(request, f'Only {size_stock.stock} items available for size {product_size.name}.')
+                        return redirect('chat:preorder_form', product_id=product.productid)
+                    unit_price = size_stock.price
+                else:
+                    messages.error(request, 'Selected size is not available for this product.')
+                    return redirect('chat:preorder_form', product_id=product.productid)
+            except ProductSize.DoesNotExist:
+                messages.error(request, 'Invalid size selected.')
+                return redirect('chat:preorder_form', product_id=product.productid)
+        else:
+            messages.error(request, 'Please select a size.')
             return redirect('chat:preorder_form', product_id=product.productid)
 
         # Calculate total
-        unit_price = product.price or Decimal('0.00')
         total_price = unit_price * quantity
 
         # Create pre-order
-        # pickup_date is set by admin only, not by user
         preorder = PreOrder.objects.create(
             user=request.user,
             product=product,
@@ -83,6 +128,7 @@ def handle_preorder_submit(request, product, user_data):
             quantity=quantity,
             unit_price=unit_price,
             total_price=total_price,
+            product_size=product_size,
             variations=variations,
             notes=notes,
             logo_file=logo_file,
@@ -132,14 +178,28 @@ def my_preorders(request):
 
 
 def calculate_total(request):
-    """AJAX endpoint to calculate total price"""
+    """AJAX endpoint to calculate total price based on size"""
     if request.method == 'POST':
         try:
             product_id = int(request.POST.get('product_id'))
             quantity = int(request.POST.get('quantity', 1))
+            size_id = request.POST.get('size_id', '').strip()
 
             product = InventoryProduct.objects.get(productid=product_id)
-            unit_price = float(product.price or 0)
+            
+            # Get price from ProductSizeStock
+            unit_price = 0
+            max_stock = 0
+            
+            if size_id:
+                size_stock = ProductSizeStock.objects.filter(
+                    product_id=product_id,
+                    size_id=int(size_id)
+                ).first()
+                if size_stock:
+                    unit_price = float(size_stock.price)
+                    max_stock = size_stock.stock
+            
             total = unit_price * quantity
 
             return JsonResponse({
@@ -147,6 +207,8 @@ def calculate_total(request):
                 'unit_price': unit_price,
                 'quantity': quantity,
                 'total': total,
+                'max_stock': max_stock,
+                'formatted_unit_price': f'₱{unit_price:,.2f}',
                 'formatted_total': f'₱{total:,.2f}'
             })
         except Exception as e:

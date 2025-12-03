@@ -55,7 +55,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 md:p-6 mb-6">
         <form method="GET" class="flex flex-col lg:flex-row gap-3 flex-wrap items-end">
             <div class="flex-1 min-w-[200px]">
-                <input type="text" name="search" placeholder="🔍 Search products..." value="{{ request.GET.search }}" 
+                <input type="text" name="search" placeholder="Search products..." value="{{ request.GET.search }}" 
                     class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold" id="inventorySearch">
             </div>
             <select name="category" onchange="this.form.submit()" class="px-4 py-2.5 border border-gray-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-velmore-gold">
@@ -85,9 +85,8 @@
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase w-16">Image</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Name</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden md:table-cell">Category</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Stock</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Size / Stock / Price</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase hidden sm:table-cell">Status</th>
-                        <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th>
                         <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Action</th>
                     </tr>
                 </thead>
@@ -106,20 +105,33 @@
                         </td>
                         <td class="px-4 py-3 text-sm text-gray-500 hidden md:table-cell">{{ product.category|default:"N/A" }}</td>
                         <td class="px-4 py-3">
-                            <div class="text-sm font-medium text-gray-900">{{ product.stockquantity }}</div>
+                            {% if product.size_stocks.all %}
+                                <div class="space-y-1">
+                                {% for ss in product.size_stocks.all %}
+                                    <div class="flex items-center gap-2 text-xs">
+                                        <span class="font-medium text-gray-700 w-16">{{ ss.size.name }}</span>
+                                        <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded">{{ ss.stock }} pcs</span>
+                                        <span class="bg-green-50 text-green-700 px-2 py-0.5 rounded">₱{{ ss.price|floatformat:2 }}</span>
+                                    </div>
+                                {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="text-gray-400 text-sm">No sizes</span>
+                            {% endif %}
                             {% if product.reserved_qty > 0 %}
-                            <div class="text-xs text-velmore-gold">📦 {{ product.reserved_qty }} reserved</div>
+                            <div class="text-xs text-velmore-gold mt-1">📦 {{ product.reserved_qty }} reserved</div>
                             {% endif %}
                         </td>
                         <td class="px-4 py-3 hidden sm:table-cell">
+                            {% with total_stock=product.total_size_stock %}
                             <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                                {% if product.status == 'in-stock' %}bg-green-100 text-green-800
-                                {% elif product.status == 'low-stock' %}bg-yellow-100 text-yellow-800
+                                {% if total_stock > 20 %}bg-green-100 text-green-800
+                                {% elif total_stock > 0 %}bg-yellow-100 text-yellow-800
                                 {% else %}bg-red-100 text-red-800{% endif %}">
-                                {{ product.status_display }}
+                                {% if total_stock > 20 %}In Stock{% elif total_stock > 0 %}Low Stock{% else %}Out of Stock{% endif %}
                             </span>
+                            {% endwith %}
                         </td>
-                        <td class="px-4 py-3 text-sm font-semibold text-gray-900">₱{{ product.price|floatformat:2 }}</td>
                         <td class="px-4 py-3">
                             <div class="flex gap-2">
                                 <button class="edit-btn px-3 py-1.5 bg-velmore-gold text-velmore-dark rounded-lg text-xs font-semibold hover:bg-yellow-400 transition-colors"
@@ -130,7 +142,8 @@
                                     data-stock="{{ product.stockquantity }}"
                                     data-price="{{ product.price }}"
                                     data-image="{% if product.image_url %}{{ product.image_url }}{% endif %}"
-                                    data-availability="{{ product.availability }}">Edit</button>
+                                    data-availability="{{ product.availability }}"
+                                    data-size-stocks="{{ product.size_stocks_json|default:'{}' }}">Edit</button>
                                 <form method="POST" action="{% url 'chat:admin_inventory_delete' product.productid %}" class="inline" onsubmit="return confirm('Delete this product?');">
                                     {% csrf_token %}
                                     <button type="submit" class="px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-xs font-semibold hover:bg-red-200 transition-colors">Delete</button>
@@ -158,6 +171,8 @@
         </div>
         <form id="addProductForm" method="POST" action="{% url 'chat:admin_inventory_add' %}" enctype="multipart/form-data" class="p-6 space-y-4">
             {% csrf_token %}
+            <input type="hidden" name="stockquantity" value="0">
+            <input type="hidden" name="price" value="0">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label>
@@ -173,16 +188,15 @@
                     </select>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Stock Quantity *</label>
-                    <input type="number" name="stockquantity" value="0" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Selling Price *</label>
-                    <input type="number" name="price" step="0.01" required placeholder="0.00" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+            <!-- Size Stock & Price Section (Add) -->
+            <div id="addSizeStockSection" class="hidden bg-gray-50 rounded-xl p-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Stock & Price per Size</label>
+                <p class="text-xs text-gray-500 mb-3">Enter stock quantity and price for each size</p>
+                <div id="addSizeStockInputs" class="space-y-3">
+                    <!-- Size inputs populated by JS -->
                 </div>
             </div>
+            <input type="hidden" name="size_stocks" id="addSizeStocksJson" value="{}">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Image</label>
                 <input type="file" name="image" accept="image/*" id="addImageInput" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm">
@@ -211,6 +225,8 @@
         <form id="editProductForm" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             {% csrf_token %}
             <input type="hidden" id="edit_product_id" name="product_id">
+            <input type="hidden" name="stockquantity" value="0">
+            <input type="hidden" name="price" value="0">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Name *</label>
@@ -226,16 +242,15 @@
                     </select>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Stock Quantity *</label>
-                    <input type="number" id="edit_stockquantity" name="stockquantity" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Selling Price *</label>
-                    <input type="number" id="edit_price" name="price" step="0.01" required class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
+            <!-- Size Stock & Price Section (Edit) -->
+            <div id="editSizeStockSection" class="hidden bg-gray-50 rounded-xl p-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Stock & Price per Size</label>
+                <p class="text-xs text-gray-500 mb-3">Enter stock quantity and price for each size</p>
+                <div id="editSizeStockInputs" class="space-y-3">
+                    <!-- Size inputs populated by JS -->
                 </div>
             </div>
+            <input type="hidden" name="size_stocks" id="editSizeStocksJson" value="{}">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Product Image</label>
                 <div id="editCurrentImage" class="mb-2"></div>
@@ -256,11 +271,112 @@
 </div>
 
 <script>
+// Category sizes data from server
+var categorySizes = {{ category_sizes_json|safe|default:"{}" }};
+var addSizeStocks = {};
+var editSizeStocks = {};
+
+function updateSizeStockInputs(containerId, jsonInputId, category, existingData, stocksObj) {
+    var container = document.getElementById(containerId);
+    var section = container.parentElement;
+    var jsonInput = document.getElementById(jsonInputId);
+    
+    container.innerHTML = '';
+    
+    if (!category || !categorySizes[category] || categorySizes[category].length === 0) {
+        section.classList.add('hidden');
+        return;
+    }
+    
+    section.classList.remove('hidden');
+    var sizes = categorySizes[category];
+    
+    // Clear and rebuild stocks object
+    for (var key in stocksObj) delete stocksObj[key];
+    
+    sizes.forEach(function(size) {
+        var row = document.createElement('div');
+        row.className = 'flex items-center gap-3 p-3 bg-white rounded-lg border border-gray-200';
+        
+        // Size name label
+        var label = document.createElement('div');
+        label.className = 'w-24 font-medium text-gray-700 text-sm';
+        label.textContent = size.name;
+        
+        // Stock input
+        var stockDiv = document.createElement('div');
+        stockDiv.className = 'flex-1';
+        var stockLabel = document.createElement('label');
+        stockLabel.className = 'block text-xs text-gray-500 mb-1';
+        stockLabel.textContent = 'Stock';
+        var stockInput = document.createElement('input');
+        stockInput.type = 'number';
+        stockInput.min = '0';
+        stockInput.placeholder = '0';
+        var existingStock = existingData[size.id] ? (existingData[size.id].stock || existingData[size.id]) : '';
+        stockInput.value = existingStock;
+        stockInput.className = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold';
+        stockInput.dataset.sizeId = size.id;
+        stockInput.dataset.field = 'stock';
+        stockDiv.appendChild(stockLabel);
+        stockDiv.appendChild(stockInput);
+        
+        // Price input
+        var priceDiv = document.createElement('div');
+        priceDiv.className = 'flex-1';
+        var priceLabel = document.createElement('label');
+        priceLabel.className = 'block text-xs text-gray-500 mb-1';
+        priceLabel.textContent = 'Price (₱)';
+        var priceInput = document.createElement('input');
+        priceInput.type = 'number';
+        priceInput.min = '0';
+        priceInput.step = '0.01';
+        priceInput.placeholder = '0.00';
+        var existingPrice = existingData[size.id] ? (existingData[size.id].price || '0') : '';
+        priceInput.value = existingPrice;
+        priceInput.className = 'w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold';
+        priceInput.dataset.sizeId = size.id;
+        priceInput.dataset.field = 'price';
+        priceDiv.appendChild(priceLabel);
+        priceDiv.appendChild(priceInput);
+        
+        // Initialize stocksObj for this size
+        stocksObj[size.id] = {
+            stock: existingStock || '0',
+            price: existingPrice || '0'
+        };
+        
+        // Event listeners
+        stockInput.addEventListener('input', function() {
+            if (!stocksObj[size.id]) stocksObj[size.id] = {};
+            stocksObj[size.id].stock = this.value || '0';
+            jsonInput.value = JSON.stringify(stocksObj);
+        });
+        
+        priceInput.addEventListener('input', function() {
+            if (!stocksObj[size.id]) stocksObj[size.id] = {};
+            stocksObj[size.id].price = this.value || '0';
+            jsonInput.value = JSON.stringify(stocksObj);
+        });
+        
+        row.appendChild(label);
+        row.appendChild(stockDiv);
+        row.appendChild(priceDiv);
+        container.appendChild(row);
+    });
+    
+    jsonInput.value = JSON.stringify(stocksObj);
+}
+
 function openAddProductModal() {
     document.getElementById('addProductModal').classList.remove('hidden');
     document.getElementById('addProductModal').classList.add('flex');
     document.getElementById('addProductForm').reset();
     document.getElementById('addImagePreview').innerHTML = '';
+    document.getElementById('addSizeStockSection').classList.add('hidden');
+    document.getElementById('addSizeStockInputs').innerHTML = '';
+    document.getElementById('addSizeStocksJson').value = '{}';
+    addSizeStocks = {};
 }
 
 function closeAddProductModal() {
@@ -268,14 +384,22 @@ function closeAddProductModal() {
     document.getElementById('addProductModal').classList.remove('flex');
 }
 
-function openEditModal(id, name, description, category, stock, price, imageUrl, availability) {
+function openEditModal(id, name, description, category, stock, price, imageUrl, availability, sizeStocksData) {
     document.getElementById('edit_product_id').value = id;
     document.getElementById('edit_prod_name').value = name;
     document.getElementById('edit_prod_description').value = description || '';
     document.getElementById('edit_category').value = category || '';
-    document.getElementById('edit_stockquantity').value = stock;
-    document.getElementById('edit_price').value = price;
     document.getElementById('edit_availability').checked = availability === 'True' || availability === true;
+    
+    // Parse size stocks
+    var existingStocks = {};
+    try {
+        existingStocks = JSON.parse(sizeStocksData || '{}');
+    } catch(e) {}
+    
+    // Update size stock inputs for edit modal
+    editSizeStocks = {};
+    updateSizeStockInputs('editSizeStockInputs', 'editSizeStocksJson', category, existingStocks, editSizeStocks);
     
     const currentImageDiv = document.getElementById('editCurrentImage');
     if (imageUrl) {
@@ -298,9 +422,77 @@ function closeEditProductModal() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Category change handler for Add modal
+    var addCategorySelect = document.querySelector('#addProductForm select[name="prod_type"]');
+    if (addCategorySelect) {
+        addCategorySelect.addEventListener('change', function() {
+            addSizeStocks = {};
+            updateSizeStockInputs('addSizeStockInputs', 'addSizeStocksJson', this.value, {}, addSizeStocks);
+        });
+    }
+    
+    // Form submit handler for Add modal - ensure JSON is updated
+    var addForm = document.getElementById('addProductForm');
+    if (addForm) {
+        addForm.addEventListener('submit', function(e) {
+            // Collect all size stock inputs and update JSON
+            var inputs = document.querySelectorAll('#addSizeStockInputs input[type="number"]');
+            var sizeData = {};
+            inputs.forEach(function(input) {
+                var sizeId = input.dataset.sizeId;
+                var field = input.dataset.field;
+                if (sizeId && field) {
+                    if (!sizeData[sizeId]) sizeData[sizeId] = {stock: '0', price: '0'};
+                    sizeData[sizeId][field] = input.value || '0';
+                }
+            });
+            document.getElementById('addSizeStocksJson').value = JSON.stringify(sizeData);
+            console.log('Submitting size stocks:', JSON.stringify(sizeData));
+        });
+    }
+    
+    // Category change handler for Edit modal
+    var editCategorySelect = document.getElementById('edit_category');
+    if (editCategorySelect) {
+        editCategorySelect.addEventListener('change', function() {
+            editSizeStocks = {};
+            updateSizeStockInputs('editSizeStockInputs', 'editSizeStocksJson', this.value, {}, editSizeStocks);
+        });
+    }
+    
+    // Form submit handler for Edit modal - ensure JSON is updated
+    var editForm = document.getElementById('editProductForm');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            // Collect all size stock inputs and update JSON
+            var inputs = document.querySelectorAll('#editSizeStockInputs input[type="number"]');
+            var sizeData = {};
+            inputs.forEach(function(input) {
+                var sizeId = input.dataset.sizeId;
+                var field = input.dataset.field;
+                if (sizeId && field) {
+                    if (!sizeData[sizeId]) sizeData[sizeId] = {stock: '0', price: '0'};
+                    sizeData[sizeId][field] = input.value || '0';
+                }
+            });
+            document.getElementById('editSizeStocksJson').value = JSON.stringify(sizeData);
+            console.log('Submitting size stocks:', JSON.stringify(sizeData));
+        });
+    }
+    
     document.querySelectorAll('.edit-btn').forEach(button => {
         button.addEventListener('click', function() {
-            openEditModal(this.dataset.id, this.dataset.name, this.dataset.description, this.dataset.category, this.dataset.stock, this.dataset.price, this.dataset.image, this.dataset.availability);
+            openEditModal(
+                this.dataset.id, 
+                this.dataset.name, 
+                this.dataset.description, 
+                this.dataset.category, 
+                this.dataset.stock, 
+                this.dataset.price, 
+                this.dataset.image, 
+                this.dataset.availability,
+                this.dataset.sizeStocks || '{}'
+            );
         });
     });
     
@@ -345,18 +537,20 @@ function closeCategoryModal() {
 </script>
 
 <!-- Category Management Modal -->
-<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal">
-    <div class="bg-white rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-        <div class="p-6 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white">
-            <h2 class="text-xl font-bold text-gray-900">Manage Categories</h2>
-            <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal" style="overflow-y: auto;">
+    <div class="bg-white rounded-2xl w-full max-w-lg flex flex-col" style="max-height: 85vh;">
+        <!-- Header (fixed) -->
+        <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
+            <h2 class="text-xl font-bold text-gray-900">Manage Categories & Sizes</h2>
+            <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
         </div>
         
-        <!-- Add Category Form -->
-        <form method="POST" action="{% url 'chat:admin_category_add' %}" class="p-6 border-b border-gray-100">
+        <!-- Add Category Form (fixed) -->
+        <form method="POST" action="{% url 'chat:admin_category_add' %}" class="p-4 border-b border-gray-100 flex-shrink-0 bg-gray-50">
             {% csrf_token %}
+            <label class="block text-xs font-semibold text-gray-500 uppercase mb-2">Add New Category</label>
             <div class="flex gap-2">
-                <input type="text" name="category_name" required placeholder="New category name" 
+                <input type="text" name="category_name" required placeholder="Category name" 
                     class="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-velmore-gold">
                 <button type="submit" class="px-4 py-2.5 bg-velmore-gold text-velmore-dark rounded-xl font-semibold hover:bg-yellow-400 transition-colors">
                     Add
@@ -364,23 +558,163 @@ function closeCategoryModal() {
             </div>
         </form>
         
-        <!-- Category List -->
-        <div class="p-6">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase mb-3">Categories</h3>
-            <div class="space-y-2">
+        <!-- Scrollable Category List -->
+        <div class="flex-1 p-4" style="overflow-y: auto; min-height: 0;">
+            <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Categories & Sizes</h3>
+            <div class="space-y-3">
                 {% for category in all_category_objects %}
-                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
-                    <span class="text-sm font-medium text-gray-700">{{ category.name }}</span>
-                    <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category?');">
-                        {% csrf_token %}
-                        <button type="submit" class="text-red-500 hover:text-red-700 text-sm font-medium">Delete</button>
-                    </form>
+                <div class="bg-gray-50 rounded-xl overflow-hidden border border-gray-200">
+                    <!-- Category Header -->
+                    <div class="flex items-center justify-between p-3 bg-gray-100">
+                        <span class="text-sm font-semibold text-gray-700">{{ category.name }}</span>
+                        <div class="flex items-center gap-3">
+                            <button type="button" class="toggle-sizes-btn text-blue-600 hover:text-blue-800 text-xs font-medium" data-category-id="{{ category.id }}">
+                                <span id="toggle-text-{{ category.id }}">▼ Sizes</span>
+                            </button>
+                            <form method="POST" action="{% url 'chat:admin_category_delete' category.id %}" class="inline" onsubmit="return confirm('Delete this category and all its sizes?');">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- Sizes Section (hidden by default) -->
+                    <div id="sizes-{{ category.id }}" class="hidden border-t border-gray-200">
+                        <!-- Existing Sizes -->
+                        <div class="p-3 space-y-2">
+                            {% for size in category.sizes.all %}
+                            <div class="flex items-center justify-between p-2 bg-white rounded-lg border border-gray-100 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium text-gray-800">{{ size.name }}</span>
+                                    {% if size.description %}<span class="text-gray-400 text-xs">({{ size.description }})</span>{% endif %}
+                                    {% if not size.is_active %}<span class="bg-red-100 text-red-600 text-xs px-1.5 py-0.5 rounded">Inactive</span>{% endif %}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" class="edit-size-btn text-blue-500 hover:text-blue-700 text-xs font-medium"
+                                        data-size-id="{{ size.sizeid }}"
+                                        data-name="{{ size.name }}"
+                                        data-description="{{ size.description|default:'' }}"
+                                        data-display-order="{{ size.display_order }}"
+                                        data-is-active="{{ size.is_active|yesno:'true,false' }}">Edit</button>
+                                    <form method="POST" action="{% url 'chat:admin_category_size_delete' size.sizeid %}" class="inline" onsubmit="return confirm('Delete this size?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="text-red-500 hover:text-red-700 text-xs font-medium">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-xs text-gray-400 text-center py-2">No sizes added yet</p>
+                            {% endfor %}
+                        </div>
+                        <!-- Add Size Form -->
+                        <form method="POST" action="{% url 'chat:admin_category_size_add' category.id %}" class="p-3 bg-gray-50 border-t border-gray-200">
+                            {% csrf_token %}
+                            <div class="grid grid-cols-12 gap-2">
+                                <input type="text" name="name" placeholder="Size (e.g., S, M, L)" required class="col-span-5 px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-1 focus:ring-velmore-gold">
+                                <input type="text" name="description" placeholder="Description (optional)" class="col-span-5 px-2 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-1 focus:ring-velmore-gold">
+                                <input type="hidden" name="display_order" value="0">
+                                <input type="hidden" name="is_active" value="on">
+                                <button type="submit" class="col-span-2 px-2 py-1.5 bg-velmore-gold text-black text-sm font-semibold rounded-lg hover:bg-yellow-400">Add</button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
                 {% empty %}
-                <p class="text-sm text-gray-400 text-center py-4">No categories yet. Add one above!</p>
+                <div class="text-center py-8">
+                    <div class="text-4xl mb-2">📁</div>
+                    <p class="text-sm text-gray-400">No categories yet</p>
+                    <p class="text-xs text-gray-400">Add your first category above!</p>
+                </div>
                 {% endfor %}
             </div>
         </div>
     </div>
 </div>
+
+<!-- Edit Size Modal -->
+<div id="editSizeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-full max-w-md mx-4">
+        <h2 class="text-xl font-bold mb-4">Edit Size</h2>
+        <form method="post" id="editSizeForm">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Size Name *</label>
+                    <input type="text" name="name" id="edit_size_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                    <input type="text" name="description" id="edit_size_description" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                </div>
+                <input type="hidden" name="display_order" id="edit_size_display_order" value="0">
+                <div class="flex items-center">
+                    <input type="checkbox" name="is_active" id="edit_size_is_active" class="w-4 h-4 text-velmore-gold border-gray-300 rounded">
+                    <label for="edit_size_is_active" class="ml-2 text-sm text-gray-700">Active</label>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeEditSizeModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                <button type="submit" class="px-4 py-2 bg-velmore-gold text-black font-semibold rounded-lg hover:bg-yellow-500">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleSizes(categoryId) {
+    var sizesDiv = document.getElementById('sizes-' + categoryId);
+    var toggleText = document.getElementById('toggle-text-' + categoryId);
+    if (sizesDiv.classList.contains('hidden')) {
+        sizesDiv.classList.remove('hidden');
+        toggleText.textContent = '▲ Sizes';
+    } else {
+        sizesDiv.classList.add('hidden');
+        toggleText.textContent = '▼ Sizes';
+    }
+}
+
+function openEditSizeModal(id, name, description, displayOrder, isActive) {
+    document.getElementById('editSizeForm').action = '/admin-dashboard/size/' + id + '/edit/';
+    document.getElementById('edit_size_name').value = name;
+    document.getElementById('edit_size_description').value = description;
+    document.getElementById('edit_size_display_order').value = displayOrder;
+    document.getElementById('edit_size_is_active').checked = isActive === 'true' || isActive === true;
+    document.getElementById('editSizeModal').classList.remove('hidden');
+    document.getElementById('editSizeModal').classList.add('flex');
+}
+
+function closeEditSizeModal() {
+    document.getElementById('editSizeModal').classList.add('hidden');
+    document.getElementById('editSizeModal').classList.remove('flex');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle sizes buttons
+    document.querySelectorAll('.toggle-sizes-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            toggleSizes(this.dataset.categoryId);
+        });
+    });
+    
+    // Edit size buttons
+    document.querySelectorAll('.edit-size-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            openEditSizeModal(
+                this.dataset.sizeId,
+                this.dataset.name,
+                this.dataset.description,
+                this.dataset.displayOrder,
+                this.dataset.isActive
+            );
+        });
+    });
+    
+    // Close modal on backdrop click
+    var editSizeModal = document.getElementById('editSizeModal');
+    if (editSizeModal) {
+        editSizeModal.addEventListener('click', function(e) {
+            if (e.target === this) closeEditSizeModal();
+        });
+    }
+});
+</script>
 {% endblock %}

@@ -115,15 +115,24 @@
 
 {% block content %}
     <!-- Hero Section -->
-    <section class="notifications-hero py-12">
-        <div class="max-w-4xl mx-auto px-5 relative z-10">
-            <h1 class="text-3xl font-bold text-white mb-2">🔔 Notifications</h1>
-            <p class="text-gray-400">Stay updated on your orders and messages</p>
+    <section class="py-20 bg-gradient-to-br from-amber-50 to-white">
+        <div class="max-w-7xl mx-auto px-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-5 text-velmore-dark">
+                        STAY<br><span class="text-velmore-gold">UPDATED.</span>
+                    </h1>
+                    <p class="text-lg text-gray-600">Keep track of your order status, updates, and important messages all in one place.</p>
+                </div>
+                <div class="flex justify-center">
+                    <img src="{% static 'images/notification_hero.png' %}" alt="Notifications" class="max-w-full h-auto rounded-2xl shadow-xl" onerror="this.style.display='none'">
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- Notifications List -->
-    <section class="py-8 bg-gray-50 min-h-[60vh]">
+    <section class="py-8 bg-white min-h-[60vh]">
         <div class="max-w-4xl mx-auto px-5">
             {% if notifications %}
                 <!-- Filter Tabs -->

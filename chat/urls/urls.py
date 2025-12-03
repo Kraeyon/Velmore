@@ -44,6 +44,9 @@ urlpatterns = [
     path('admin-dashboard/inventory/<int:product_id>/delete/', admin_views.admin_inventory_delete, name='admin_inventory_delete'),
     path('admin-dashboard/category/add/', admin_views.admin_category_add, name='admin_category_add'),
     path('admin-dashboard/category/<int:category_id>/delete/', admin_views.admin_category_delete, name='admin_category_delete'),
+    path('admin-dashboard/category/<int:category_id>/size/add/', admin_views.admin_category_size_add, name='admin_category_size_add'),
+    path('admin-dashboard/size/<int:size_id>/edit/', admin_views.admin_category_size_edit, name='admin_category_size_edit'),
+    path('admin-dashboard/size/<int:size_id>/delete/', admin_views.admin_category_size_delete, name='admin_category_size_delete'),
     path('admin-dashboard/history/', admin_views.admin_history, name='admin_history'),
     path('admin-dashboard/chat/', admin_views.admin_chat, name='admin_chat'),
     path('admin-dashboard/chatbot-settings/', chatbot_settings_view.chatbot_settings_view, name='chatbot_settings'),
@@ -76,8 +79,6 @@ urlpatterns = [
     path('admin-dashboard/products/<int:product_id>/delete/', account_login.admin_products_delete, name='admin_products_delete'),
     
     # Customer pages
-    path('my-orders/', account_login.customer_orders, name='customer_orders'),
-    path('my-orders/<int:order_id>/', account_login.customer_order_detail, name='customer_order_detail'),
     path('profile/', account_login.customer_profile, name='customer_profile'),
     
     # Customer chat API
@@ -100,4 +101,7 @@ urlpatterns = [
     
     # Notifications
     path('notifications/', account_login.user_notifications, name='user_notifications'),
+    
+    # Feedback/Testimonials
+    path('submit-feedback/', account_login.submit_feedback, name='submit_feedback'),
 ]

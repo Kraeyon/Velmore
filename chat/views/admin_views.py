@@ -139,8 +139,8 @@ def admin_inventory(request):
     """Admin inventory management"""
     from django.db.models import Sum as DjSum
     
-    # Get all products
-    products = InventoryProduct.objects.all()
+    # Get all products with size stocks
+    products = InventoryProduct.objects.prefetch_related('size_stocks__size').all()
     
     # Apply filters
     search_query = request.GET.get('search', '')
@@ -194,8 +194,18 @@ def admin_inventory(request):
     existing_categories = list(InventoryProduct.objects.values_list('prod_type', flat=True).distinct())
     all_categories = sorted(set(db_categories + [c for c in existing_categories if c]))
     
-    # Get all categories for management
-    all_category_objects = ProductCategory.objects.all().order_by('name')
+    # Get all categories for management with their sizes
+    from chat.models import ProductSize
+    import json
+    all_category_objects = ProductCategory.objects.prefetch_related('sizes').all().order_by('name')
+    
+    # Build category-sizes mapping for JavaScript
+    category_sizes = {}
+    for cat in all_category_objects:
+        category_sizes[cat.name] = [
+            {'id': size.sizeid, 'name': size.name}
+            for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+        ]
     
     context = {
         'products': products_list,
@@ -205,6 +215,7 @@ def admin_inventory(request):
         'total_reserved': total_reserved,
         'categories': all_categories,
         'all_category_objects': all_category_objects,
+        'category_sizes_json': json.dumps(category_sizes),
         'form': InventoryProductForm(),
     }
     return render(request, 'chat/admin_inventory.html', context)
@@ -214,11 +225,43 @@ def admin_inventory(request):
 def admin_inventory_add(request):
     """Add new inventory product"""
     if request.method == 'POST':
+        print(f"POST data: {request.POST}")  # Debug
         print(f"FILES received: {request.FILES}")  # Debug
         form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save()
             print(f"Product saved with image: {product.image}")  # Debug
+            
+            # Save size stocks and prices
+            from chat.models import ProductSize, ProductSizeStock
+            from decimal import Decimal
+            import json
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            print(f"Size stocks JSON received: {size_stocks_json}")  # Debug
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                print(f"Parsed size stocks: {size_stocks}")  # Debug
+                for size_id, data in size_stocks.items():
+                    print(f"Processing size {size_id}: {data}")  # Debug
+                    # Handle both old format (just stock) and new format (stock + price)
+                    if isinstance(data, dict):
+                        stock = int(data.get('stock', 0) or 0)
+                        price = Decimal(data.get('price', 0) or 0)
+                    else:
+                        stock = int(data or 0)
+                        price = Decimal(0)
+                    
+                    if stock > 0 or price > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=stock,
+                                price=price
+                            )
+            except (json.JSONDecodeError, ValueError) as e:
+                print(f"Error saving size stocks: {e}")
             
             # Log the action
             SystemLog.objects.create(
@@ -231,7 +274,10 @@ def admin_inventory_add(request):
             messages.success(request, 'Product added successfully!')
             return redirect('chat:admin_inventory')
         else:
-            messages.error(request, 'Please correct the errors below.')
+            print(f"Form errors: {form.errors}")  # Debug
+            for field, errors in form.errors.items():
+                for error in errors:
+                    messages.error(request, f'{field}: {error}')
     
     return redirect('chat:admin_inventory')
 
@@ -245,6 +291,37 @@ def admin_inventory_edit(request, product_id):
         form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             product = form.save()
+            
+            # Update size stocks and prices
+            from chat.models import ProductSize, ProductSizeStock
+            from decimal import Decimal
+            import json
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                # Delete existing size stocks for this product
+                ProductSizeStock.objects.filter(product=product).delete()
+                # Create new ones
+                for size_id, data in size_stocks.items():
+                    # Handle both old format (just stock) and new format (stock + price)
+                    if isinstance(data, dict):
+                        stock = int(data.get('stock', 0) or 0)
+                        price = Decimal(data.get('price', 0) or 0)
+                    else:
+                        stock = int(data or 0)
+                        price = Decimal(0)
+                    
+                    if stock > 0 or price > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=stock,
+                                price=price
+                            )
+            except (json.JSONDecodeError, ValueError) as e:
+                print(f"Error saving size stocks: {e}")
             
             # Log the action
             SystemLog.objects.create(
@@ -1234,10 +1311,10 @@ def view_booking_receipt(request, booking_id):
             customer = Customer.objects.get(email=request.user.email)
             if booking.customerid != customer:
                 messages.error(request, 'You do not have permission to view this receipt.')
-                return redirect('chat:customer_orders')
+                return redirect('chat:my_preorders')
         except Customer.DoesNotExist:
             messages.error(request, 'You do not have permission to view this receipt.')
-            return redirect('chat:customer_orders')
+            return redirect('chat:my_preorders')
     
     return render(request, 'chat/booking_receipt.html', {'booking': booking, 'order_type': 'booking'})
 
@@ -1437,3 +1514,115 @@ def send_message_with_file(request):
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+# Category Size Management Views
+@staff_member_required
+def admin_category_size_add(request, category_id):
+    """Add new size to a category"""
+    from chat.models import ProductSize
+    
+    category = get_object_or_404(ProductCategory, id=category_id)
+    
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        description = request.POST.get('description', '').strip()
+        display_order = request.POST.get('display_order', '0')
+        is_active = request.POST.get('is_active') == 'on'
+        
+        if name:
+            if ProductSize.objects.filter(category=category, name__iexact=name).exists():
+                messages.error(request, f'Size "{name}" already exists in {category.name}.')
+            else:
+                try:
+                    display_order = int(display_order)
+                except ValueError:
+                    display_order = 0
+                    
+                ProductSize.objects.create(
+                    category=category,
+                    name=name,
+                    description=description,
+                    display_order=display_order,
+                    is_active=is_active
+                )
+                
+                SystemLog.objects.create(
+                    actiontype='Created',
+                    usertype='admin',
+                    description=f'Size "{name}" added to category {category.name}',
+                    userid=request.user.id
+                )
+                
+                messages.success(request, f'Size "{name}" added to {category.name}!')
+        else:
+            messages.error(request, 'Size name is required.')
+    
+    return redirect('chat:admin_inventory')
+
+
+@staff_member_required
+def admin_category_size_edit(request, size_id):
+    """Edit a category size"""
+    from chat.models import ProductSize
+    
+    size = get_object_or_404(ProductSize, sizeid=size_id)
+    
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip()
+        description = request.POST.get('description', '').strip()
+        display_order = request.POST.get('display_order', '0')
+        is_active = request.POST.get('is_active') == 'on'
+        
+        if name:
+            # Check if name exists for another size in same category
+            if ProductSize.objects.filter(category=size.category, name__iexact=name).exclude(sizeid=size_id).exists():
+                messages.error(request, f'Size "{name}" already exists in {size.category.name}.')
+            else:
+                try:
+                    display_order = int(display_order)
+                except ValueError:
+                    display_order = 0
+                
+                size.name = name
+                size.description = description
+                size.display_order = display_order
+                size.is_active = is_active
+                size.save()
+                
+                SystemLog.objects.create(
+                    actiontype='Updated',
+                    usertype='admin',
+                    description=f'Size "{name}" updated in {size.category.name}',
+                    userid=request.user.id
+                )
+                
+                messages.success(request, f'Size "{name}" updated!')
+        else:
+            messages.error(request, 'Size name is required.')
+    
+    return redirect('chat:admin_inventory')
+
+
+@staff_member_required
+def admin_category_size_delete(request, size_id):
+    """Delete a category size"""
+    from chat.models import ProductSize
+    
+    size = get_object_or_404(ProductSize, sizeid=size_id)
+    
+    if request.method == 'POST':
+        size_name = size.name
+        category_name = size.category.name
+        size.delete()
+        
+        SystemLog.objects.create(
+            actiontype='Deleted',
+            usertype='admin',
+            description=f'Size "{size_name}" deleted from {category_name}',
+            userid=request.user.id
+        )
+        
+        messages.success(request, f'Size "{size_name}" deleted!')
+    
+    return redirect('chat:admin_inventory')

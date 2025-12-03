@@ -124,6 +124,12 @@
                     <span class="receipt-label">Unit Price</span>
                     <span class="receipt-value">₱{{ order.unit_price|floatformat:2 }}</span>
                 </div>
+                {% if order.product_size %}
+                <div class="receipt-row">
+                    <span class="receipt-label">Size</span>
+                    <span class="receipt-value">{{ order.product_size.name }}{% if order.product_size.description %} ({{ order.product_size.description }}){% endif %}</span>
+                </div>
+                {% endif %}
                 {% if order.variations %}
                 <div class="receipt-row">
                     <span class="receipt-label">Specifications</span>
