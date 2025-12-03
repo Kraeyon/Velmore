@@ -70,14 +70,14 @@
                     class="absolute top-full right-0 mt-2.5 bg-white rounded-lg shadow-xl min-w-[180px] opacity-0 invisible -translate-y-2.5 transition-all duration-300 z-50 user-dropdown">
                     <a href="{% url 'chat:customer_profile' %}"
                         class="flex items-center gap-2.5 py-3 px-5 text-gray-700 no-underline transition-colors duration-200 rounded-t-lg hover:bg-gray-100 hover:text-velmore-gold">
-                        <span>⚙️</span> Profile Settings
+                        <span></span> Profile Settings
                     </a>
                     <div class="h-px bg-gray-200 my-1"></div>
                     <form method="post" action="{% url 'chat:logout' %}" class="m-0">
                         {% csrf_token %}
                         <button type="submit"
                             class="w-full text-left bg-transparent border-none cursor-pointer py-3 px-5 flex items-center gap-2.5 text-gray-700 text-sm font-sans rounded-b-lg transition-colors duration-200 hover:bg-gray-100 hover:text-velmore-gold">
-                            <span>🚪</span> Logout
+                            <span></span> Logout
                         </button>
                     </form>
                 </div>
@@ -111,13 +111,13 @@
             <div class="border-t border-gray-100 my-2"></div>
             <a href="{% url 'chat:customer_profile' %}"
                 class="py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2">
-                <span>⚙️</span> Profile Settings
+                <span></span> Profile Settings
             </a>
             <form method="post" action="{% url 'chat:logout' %}" class="m-0">
                 {% csrf_token %}
                 <button type="submit"
                     class="w-full text-left py-3 px-4 text-velmore-dark font-medium hover:bg-gray-50 hover:text-velmore-gold rounded-lg transition-colors flex items-center gap-2 bg-transparent border-none cursor-pointer text-base">
-                    <span>🚪</span> Logout
+                    <span></span> Logout
                 </button>
             </form>
             {% else %}
@@ -304,15 +304,15 @@
                 <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Contact Us</h3>
                 <ul class="list-none p-0 m-0 text-gray-400 text-sm">
                     <li class="mb-3 flex items-start gap-2">
-                        <span>📱</span>
+                        <span></span>
                         <span>0906 0014 763</span>
                     </li>
                     <li class="mb-3 flex items-start gap-2">
-                        <span>📞</span>
+                        <span></span>
                         <span>032 340 9487</span>
                     </li>
                     <li class="mb-3 flex items-start gap-2">
-                        <span>✉️</span>
+                        <span></span>
                         <a href="mailto:velmoreartsprintingservices@gmail.com"
                             class="text-gray-400 hover:text-velmore-gold transition-colors break-all">velmoreartsprintingservices@gmail.com</a>
                     </li>
@@ -324,7 +324,7 @@
                 <h3 class="text-lg mb-5 text-velmore-gold font-semibold">Visit Us</h3>
                 <ul class="list-none p-0 m-0 text-gray-400 text-sm">
                     <li class="mb-3 flex items-start gap-2">
-                        <span>📍</span>
+                        <span></span>
                         <span>Velmore Arts & Printing Services<br>116 V. Gullas Street<br>Cebu City, Philippines</span>
                     </li>
                 </ul>
