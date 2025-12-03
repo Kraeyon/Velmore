@@ -405,44 +405,130 @@ def admin_chat(request):
 
 @staff_member_required
 def admin_products(request):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
-    products = InventoryProduct.objects.all()
+    products = InventoryProduct.objects.prefetch_related('size_stocks__size').all()
     form = InventoryProductForm()
-    return render(request, 'chat/admin_products.html', {'products': products, 'form': form})
+    
+    # Get categories with their sizes for the size stock section
+    categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+    
+    # Build category-sizes mapping for JavaScript
+    import json
+    category_sizes = {}
+    for cat in categories:
+        category_sizes[cat.name] = [
+            {'id': size.sizeid, 'name': size.name}
+            for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+        ]
+    
+    return render(request, 'chat/admin_products.html', {
+        'products': products,
+        'form': form,
+        'categories': categories,
+        'category_sizes_json': json.dumps(category_sizes),
+    })
 
 
 @staff_member_required
 def admin_products_add(request):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
+    import json
+    
     if request.method == 'POST':
         form = InventoryProductForm(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            product = form.save()
+            
+            # Save size stocks
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                for size_id, stock in size_stocks.items():
+                    if stock and int(stock) > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=int(stock)
+                            )
+            except (json.JSONDecodeError, ValueError):
+                pass
+            
             messages.success(request, 'Product added successfully.')
             return redirect('chat:admin_products')
         else:
             products = InventoryProduct.objects.all()
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'add'})
+            categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+            category_sizes = {}
+            for cat in categories:
+                category_sizes[cat.name] = [
+                    {'id': size.sizeid, 'name': size.name}
+                    for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+                ]
+            return render(request, 'chat/admin_products.html', {
+                'products': products,
+                'form': form,
+                'show_modal': 'add',
+                'categories': categories,
+                'category_sizes_json': json.dumps(category_sizes),
+            })
 
     return redirect('chat:admin_products')
 
 
 @staff_member_required
 def admin_products_edit(request, product_id):
-    from chat.models import InventoryProduct
+    from chat.models import InventoryProduct, ProductCategory, ProductSize, ProductSizeStock
     from chat.forms import InventoryProductForm
+    import json
+    
     product = get_object_or_404(InventoryProduct, pk=product_id)
     if request.method == 'POST':
         form = InventoryProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
+            
+            # Update size stocks
+            size_stocks_json = request.POST.get('size_stocks', '{}')
+            try:
+                size_stocks = json.loads(size_stocks_json)
+                # Delete existing size stocks for this product
+                ProductSizeStock.objects.filter(product=product).delete()
+                # Create new ones
+                for size_id, stock in size_stocks.items():
+                    if stock and int(stock) > 0:
+                        size = ProductSize.objects.filter(sizeid=int(size_id)).first()
+                        if size:
+                            ProductSizeStock.objects.create(
+                                product=product,
+                                size=size,
+                                stock=int(stock)
+                            )
+            except (json.JSONDecodeError, ValueError):
+                pass
+            
             messages.success(request, 'Product updated successfully.')
             return redirect('chat:admin_products')
         else:
             products = InventoryProduct.objects.all()
-            return render(request, 'chat/admin_products.html', {'products': products, 'form': form, 'show_modal': 'edit', 'edit_product_id': product.productid})
+            categories = ProductCategory.objects.filter(is_active=True).prefetch_related('sizes')
+            category_sizes = {}
+            for cat in categories:
+                category_sizes[cat.name] = [
+                    {'id': size.sizeid, 'name': size.name}
+                    for size in cat.sizes.filter(is_active=True).order_by('display_order', 'name')
+                ]
+            return render(request, 'chat/admin_products.html', {
+                'products': products,
+                'form': form,
+                'show_modal': 'edit',
+                'edit_product_id': product.productid,
+                'categories': categories,
+                'category_sizes_json': json.dumps(category_sizes),
+            })
 
     return redirect('chat:admin_products')
 

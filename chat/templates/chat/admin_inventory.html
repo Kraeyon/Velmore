@@ -345,8 +345,8 @@ function closeCategoryModal() {
 </script>
 
 <!-- Category Management Modal -->
-<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal">
-    <div class="bg-white rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col">
+<div class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4" id="categoryModal" style="overflow-y: auto;">
+    <div class="bg-white rounded-2xl w-full max-w-lg flex flex-col" style="max-height: 85vh;">
         <!-- Header (fixed) -->
         <div class="p-6 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
             <h2 class="text-xl font-bold text-gray-900">Manage Categories & Sizes</h2>
@@ -367,7 +367,7 @@ function closeCategoryModal() {
         </form>
         
         <!-- Scrollable Category List -->
-        <div class="flex-1 overflow-y-auto p-4">
+        <div class="flex-1 p-4" style="overflow-y: auto; min-height: 0;">
             <h3 class="text-xs font-semibold text-gray-500 uppercase mb-3">Categories & Sizes</h3>
             <div class="space-y-3">
                 {% for category in all_category_objects %}
