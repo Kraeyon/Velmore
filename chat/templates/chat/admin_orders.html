@@ -127,10 +127,25 @@
             <table class="w-full">
                 <thead class="bg-gray-50"><tr><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">ID</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Type</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Price</th><th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Actions</th></tr></thead>
                 <tbody class="divide-y divide-gray-100">
+                    {% for order in completed_preorders %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium"><span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded">PRE</span> #{{ order.orderid }}</td>
+                        <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Pre-Order</span></td>
+                        <td class="px-4 py-3 text-sm">{{ order.full_name }}</td>
+                        <td class="px-4 py-3 text-sm font-semibold text-green-600">₱{{ order.total_price|floatformat:2 }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex gap-1 flex-wrap">
+                                <button onclick="viewPreorderDetails({{ order.orderid }}, '{{ order.product.prod_name|escapejs }}', '{{ order.full_name|escapejs }}', '{{ order.email }}', '{{ order.phone }}', {{ order.quantity }}, '{{ order.unit_price }}', '{{ order.total_price }}', '{{ order.variations|default:''|escapejs }}', '{{ order.notes|default:''|escapejs }}', '{{ order.status }}', '{{ order.pickup_date|date:'M d, Y'|default:'Not set' }}', '{{ order.created_at|date:'M d, Y H:i' }}', '', '', '{{ order.payment_status|default:'unpaid' }}', '{{ order.product_size.name|default:'' }}', '{{ order.product.prod_type|default:'' }}')" class="px-2 py-1 bg-gray-100 text-gray-700 rounded text-xs font-semibold hover:bg-gray-200">👁 View</button>
+                                <button onclick="showPreorderReceipt({{ order.orderid }}, '{{ order.full_name|escapejs }}', '{{ order.created_at|date:'M d, Y' }}', '{{ order.total_price }}', {{ order.quantity }}, '{{ order.product.prod_name|escapejs }}')" class="px-2 py-1 bg-green-100 text-green-700 rounded text-xs font-semibold hover:bg-green-200">📄 Receipt</button>
+                                <button onclick="deleteOrder('preorder', {{ order.orderid }})" class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs font-semibold hover:bg-red-200">🗑️ Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
                     {% for booking in completed_bookings %}
                     <tr class="hover:bg-gray-50">
-                        <td class="px-4 py-3 font-medium">#{{ booking.bookingid }}</td>
-                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Contact Form</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Product Order</span>{% endif %}</td>
+                        <td class="px-4 py-3 font-medium"><span class="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded">BOOK</span> #{{ booking.bookingid }}</td>
+                        <td class="px-4 py-3">{% if booking.source == 'custom' %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Contact Form</span>{% else %}<span class="px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">Customization</span>{% endif %}</td>
                         <td class="px-4 py-3 text-sm">{{ booking.customer_name }}</td>
                         <td class="px-4 py-3 text-sm font-semibold text-green-600">₱{{ booking.price|floatformat:2|default:"0.00" }}</td>
                         <td class="px-4 py-3">
@@ -141,7 +156,8 @@
                             </div>
                         </td>
                     </tr>
-                    {% empty %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed orders.</td></tr>{% endfor %}
+                    {% endfor %}
+                    {% if not completed_preorders and not completed_bookings %}<tr><td colspan="5" class="px-4 py-12 text-center text-gray-400">No completed orders.</td></tr>{% endif %}
                 </tbody>
             </table>
         </div>
@@ -216,7 +232,7 @@
             <div id="preorder-tab">
                 <form method="POST" action="{% url 'chat:admin_add_order' %}" class="space-y-4" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="order_type" value="preorder">
                     <div><label class="block text-sm font-semibold mb-1">Category</label><select id="preorderCategory" onchange="filterProductsByCategory()" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="">All Categories</option>{% for cat in categories %}<option value="{{ cat.name }}">{{ cat.name }}</option>{% endfor %}</select></div>
-                    <div><label class="block text-sm font-semibold mb-1">Product *</label><select name="product_id" id="preorderProduct" required onchange="onProductChange(this)" class="w-full px-4 py-2.5 border rounded-xl text-sm"><option value="">Select product</option>{% for product in products %}<option value="{{ product.productid }}" data-price="{{ product.price }}" data-stock="{{ product.stockquantity }}" data-category="{{ product.prod_type }}">{{ product.prod_name }} - ₱{{ product.price }}</option>{% endfor %}</select></div>
+                    <div><label class="block text-sm font-semibold mb-1">Product *</label><select name="product_id" id="preorderProduct" required onchange="onProductChange(this)" class="w-full px-4 py-2.5 border rounded-xl text-sm"><option value="">Select product</option></select></div>
                     <div id="sizeSelectContainer" class="hidden"><label class="block text-sm font-semibold mb-1">Size</label><select name="size_id" id="preorderSize" onchange="onSizeChange()" class="w-full px-4 py-2.5 border rounded-xl text-sm bg-white"><option value="">Select size</option></select></div>
                     <div class="grid grid-cols-2 gap-4">
                         <div><label class="block text-sm font-semibold mb-1">Stock Available</label><div id="stockDisplay" class="px-4 py-2.5 bg-gray-100 rounded-xl text-sm font-semibold text-gray-600">-</div></div>
@@ -405,8 +421,12 @@ function closeConfirmModal() { document.getElementById('confirmModal').classList
 
 // Receipt Functions
 function showReceipt(id, customer, date, price, items, source) {
-    const typeLabel = source === 'custom' ? 'Contact Form' : 'Product Order';
+    const typeLabel = source === 'custom' ? 'Contact Form' : 'Customization';
     document.getElementById('receiptDetails').innerHTML = `<div class="space-y-3"><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Booking ID</span><span class="font-semibold">#${id}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Type</span><span class="font-semibold">${typeLabel}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Customer</span><span class="font-semibold">${customer}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Date</span><span class="font-semibold">${date}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Items</span><span class="font-semibold">${items}</span></div><div class="flex justify-between py-3 bg-gray-50 rounded-lg px-3"><span class="text-gray-700 font-semibold">Total</span><span class="text-velmore-gold font-bold text-lg">₱${parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div></div>`;
+    document.getElementById('receiptModal').classList.remove('hidden'); document.getElementById('receiptModal').classList.add('flex');
+}
+function showPreorderReceipt(id, customer, date, price, qty, product) {
+    document.getElementById('receiptDetails').innerHTML = `<div class="space-y-3"><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Order ID</span><span class="font-semibold">#${id}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Type</span><span class="font-semibold">Pre-Order</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Product</span><span class="font-semibold">${product}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Customer</span><span class="font-semibold">${customer}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Date</span><span class="font-semibold">${date}</span></div><div class="flex justify-between py-2 border-b"><span class="text-gray-500">Quantity</span><span class="font-semibold">${qty} pcs</span></div><div class="flex justify-between py-3 bg-gray-50 rounded-lg px-3"><span class="text-gray-700 font-semibold">Total</span><span class="text-velmore-gold font-bold text-lg">₱${parseFloat(price).toLocaleString('en-PH', {minimumFractionDigits: 2})}</span></div></div>`;
     document.getElementById('receiptModal').classList.remove('hidden'); document.getElementById('receiptModal').classList.add('flex');
 }
 function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); document.getElementById('receiptModal').classList.remove('flex'); }
@@ -418,14 +438,16 @@ function closeAddOrderModal() { document.getElementById('addOrderModal').classLi
 function switchTab(tab) { document.getElementById('preorder-tab').classList.toggle('hidden', tab !== 'preorder'); document.getElementById('booking-tab').classList.toggle('hidden', tab !== 'booking'); document.querySelectorAll('.tab-btn').forEach((btn, i) => { btn.classList.toggle('border-velmore-gold', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('bg-yellow-50', (tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1)); btn.classList.toggle('border-gray-200', !((tab === 'preorder' && i === 0) || (tab === 'booking' && i === 1))); }); }
 
 // Product data from server
-const productsData = {{ products_json|safe }};
+const productsData = {{ products_json|safe|default:"[]" }};
 let selectedPrice = 0;
 let selectedStock = 0;
 let currentProductSizes = {};
 
+// Debug: Log products data
+console.log('Products loaded:', productsData.length, 'products');
+
 function resetAddOrderForm() {
     document.getElementById('preorderCategory').value = '';
-    document.getElementById('preorderProduct').value = '';
     document.getElementById('preorderSize').innerHTML = '<option value="">Select size</option>';
     document.getElementById('sizeSelectContainer').classList.add('hidden');
     document.getElementById('stockDisplay').textContent = '-';
@@ -435,17 +457,15 @@ function resetAddOrderForm() {
     selectedPrice = 0;
     selectedStock = 0;
     currentProductSizes = {};
-    filterProductsByCategory();
+    populateProducts('');
 }
 
-function filterProductsByCategory() {
-    const category = document.getElementById('preorderCategory').value;
+function populateProducts(categoryFilter) {
     const productSelect = document.getElementById('preorderProduct');
-    const currentValue = productSelect.value;
-    
     productSelect.innerHTML = '<option value="">Select product</option>';
+    
     productsData.forEach(product => {
-        if (!category || product.category === category) {
+        if (!categoryFilter || product.category === categoryFilter) {
             const option = document.createElement('option');
             option.value = product.id;
             option.dataset.price = product.price;
@@ -455,15 +475,24 @@ function filterProductsByCategory() {
             productSelect.appendChild(option);
         }
     });
+}
+
+function filterProductsByCategory() {
+    const category = document.getElementById('preorderCategory').value;
+    populateProducts(category);
     
     // Reset size and displays
+    document.getElementById('preorderSize').innerHTML = '<option value="">Select size</option>';
     document.getElementById('sizeSelectContainer').classList.add('hidden');
     document.getElementById('stockDisplay').textContent = '-';
     document.getElementById('priceDisplay').textContent = '₱0.00';
     selectedPrice = 0;
     selectedStock = 0;
+    currentProductSizes = {};
     calculateTotal();
 }
+
+
 
 function onProductChange(select) {
     const productId = select.value;
@@ -562,13 +591,17 @@ function closeBookingUpdateModal() { document.getElementById('bookingUpdateModal
     document.getElementById(id).addEventListener('click', function(e) { if (e.target === this) { this.classList.add('hidden'); this.classList.remove('flex'); } }); 
 });
 
-// Set minimum date for pickup date fields to today
+// Set minimum date for pickup date fields to today and populate products
 document.addEventListener('DOMContentLoaded', function() {
     const today = new Date().toISOString().split('T')[0];
     const addOrderPickupDate = document.getElementById('addOrderPickupDate');
     const preorderModalPickupDate = document.getElementById('preorderModalPickupDate');
     if (addOrderPickupDate) addOrderPickupDate.min = today;
     if (preorderModalPickupDate) preorderModalPickupDate.min = today;
+    
+    // Populate products dropdown on page load
+    populateProducts('');
+    console.log('Products populated on page load, count:', productsData.length);
 });
 </script>
 {% endblock %}

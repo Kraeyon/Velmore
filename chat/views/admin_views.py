@@ -517,16 +517,24 @@ def admin_orders(request):
     order_type = request.GET.get('type', '')
     
     # Pre-Orders: Product orders WITHOUT design/logo files
-    all_preorders = PreOrder.objects.select_related('product', 'user', 'booking').filter(
+    # Pre-Orders: Product orders WITHOUT design/logo files (exclude completed only, show cancelled)
+    all_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
         Q(design_file='') | Q(design_file__isnull=True),
         Q(logo_file='') | Q(logo_file__isnull=True)
+    ).exclude(status='completed')
+    
+    # Completed Pre-Orders (without design files) - for the Completed section
+    completed_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
+        Q(design_file='') | Q(design_file__isnull=True),
+        Q(logo_file='') | Q(logo_file__isnull=True),
+        status='completed'
     )
     
-    # Customizations from Products: Orders WITH design/logo files
-    custom_preorders = PreOrder.objects.select_related('product', 'user', 'booking').filter(
+    # Customizations from Products: Orders WITH design/logo files (exclude completed only, show cancelled)
+    custom_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
         Q(design_file__isnull=False) & ~Q(design_file='') |
         Q(logo_file__isnull=False) & ~Q(logo_file='')
-    )
+    ).exclude(status='completed')
     
     # Active Bookings from Contact form (source='custom')
     active_bookings = Booking.objects.select_related('customerid', 'adminid').filter(
@@ -590,8 +598,8 @@ def admin_orders(request):
     elif order_type == 'customization':
         all_preorders = PreOrder.objects.none()
     
-    # Get products for add order modal
-    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True).prefetch_related('size_stocks__size')
+    # Get products for add order modal (include all available products, admin can order even if stock is low)
+    products = InventoryProduct.objects.filter(availability=True).prefetch_related('size_stocks__size')
     
     # Get categories and sizes for add order modal
     from chat.models.category import ProductCategory
@@ -653,9 +661,13 @@ def admin_orders(request):
         status__in=['Pending', 'For Layout', 'For Approval', 'For Printing', 'QC']
     ).count()
     
+    # Total completed = completed bookings + completed pre-orders (all types)
+    completed_preorders_count = PreOrder.objects.filter(status='completed').count()
+    completed_bookings_count = Booking.objects.filter(status='Completed').count()
+    
     customization_stats = {
         'active': custom_preorder_active + booking_active,
-        'completed': Booking.objects.filter(status='Completed').count(),
+        'completed': completed_bookings_count + completed_preorders_count,
     }
     
     # Total sales = completed bookings + completed preorders
@@ -668,6 +680,7 @@ def admin_orders(request):
         'custom_preorders': custom_preorders,
         'active_bookings': active_bookings,
         'completed_bookings': completed_bookings,
+        'completed_preorders': completed_preorders,
         'products': products,
         'products_json': products_json,
         'categories': categories,
