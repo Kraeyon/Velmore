@@ -147,6 +147,7 @@
             const panel = document.getElementById('notificationPanel');
             panel.classList.toggle('hidden');
             if (!panel.classList.contains('hidden')) {
+                notificationsLoaded = true;
                 loadNotifications();
             }
         }
@@ -374,9 +375,14 @@
         }
         
         // Load notifications on page load and refresh every 30 seconds
+        // Load notifications - deferred to reduce initial page load time
+        let notificationsLoaded = false;
         document.addEventListener('DOMContentLoaded', function() {
-            loadNotifications();
-            setInterval(loadNotifications, 30000);
+            // Load badge count after a short delay (doesn't block page render)
+            setTimeout(loadNotifications, 1000);
+            notificationsLoaded = true;
+            // Refresh every 60 seconds
+            setInterval(loadNotifications, 60000);
         });
     </script>
     {% block extra_js %}{% endblock %}
