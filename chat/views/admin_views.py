@@ -1277,18 +1277,22 @@ def admin_preorder_delete(request, order_id):
 
 @staff_member_required
 def admin_preorder_reject(request, order_id):
-    """Reject a pre-order (set status to cancelled)"""
+    """Reject a pre-order (set status to cancelled) with reason"""
     preorder = get_object_or_404(PreOrder, orderid=order_id)
     
     if request.method == 'POST':
+        rejection_reason = request.POST.get('rejection_reason', '').strip()
+        
         preorder.status = 'cancelled'
-        preorder.admin_notes = (preorder.admin_notes or '') + '\n[REJECTED by admin]'
+        # Store rejection reason in admin_notes
+        rejection_note = f'\n[REJECTED by admin]\nReason: {rejection_reason}' if rejection_reason else '\n[REJECTED by admin]'
+        preorder.admin_notes = (preorder.admin_notes or '') + rejection_note
         preorder.save()
         
         SystemLog.objects.create(
             actiontype='PreOrder Rejected',
             usertype='admin',
-            description=f'Pre-order #{order_id} ({preorder.product.prod_name}) rejected by admin',
+            description=f'Pre-order #{order_id} ({preorder.product.prod_name}) rejected by admin. Reason: {rejection_reason or "No reason provided"}',
             userid=request.user.id
         )
         messages.warning(request, f'Pre-order #{order_id} has been rejected.')
@@ -1316,17 +1320,22 @@ def admin_booking_delete(request, booking_id):
 
 @staff_member_required
 def admin_booking_reject(request, booking_id):
-    """Reject a booking (set status to Cancelled)"""
+    """Reject a booking (set status to Cancelled) with reason"""
     booking = get_object_or_404(Booking, bookingid=booking_id)
     
     if request.method == 'POST':
+        rejection_reason = request.POST.get('rejection_reason', '').strip()
+        
         booking.status = 'Cancelled'
+        # Store rejection reason in description
+        rejection_note = f'\n[REJECTED by admin]\nReason: {rejection_reason}' if rejection_reason else '\n[REJECTED by admin]'
+        booking.description = (booking.description or '') + rejection_note
         booking.save()
         
         SystemLog.objects.create(
             actiontype='Booking Rejected',
             usertype='admin',
-            description=f'Booking #{booking_id} ({booking.customer_name}) rejected by admin',
+            description=f'Booking #{booking_id} ({booking.customer_name}) rejected by admin. Reason: {rejection_reason or "No reason provided"}',
             userid=request.user.id
         )
         messages.warning(request, f'Booking #{booking_id} has been rejected.')

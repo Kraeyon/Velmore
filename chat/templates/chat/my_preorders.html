@@ -191,9 +191,26 @@
                                         🧾 View Receipt
                                     </a>
                                     {% elif order.status == 'Cancelled' %}
-                                    <span class="inline-flex items-center gap-2 text-red-600 text-sm">
-                                        ❌ Order Cancelled
-                                    </span>
+                                    <div class="w-full">
+                                        <span class="inline-flex items-center gap-2 text-red-600 text-sm font-semibold">
+                                            ❌ Order Cancelled
+                                        </span>
+                                        {% if order.description and 'REJECTED' in order.description %}
+                                        <div class="mt-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                                            <div class="flex items-start gap-3">
+                                                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                                    <span class="text-xl">❌</span>
+                                                </div>
+                                                <div class="flex-1">
+                                                    <p class="font-semibold text-red-800 mb-1">Order Rejected</p>
+                                                    {% with order.description|cut:"[REJECTED by admin]" as clean_desc %}
+                                                    <p class="text-sm text-red-700">{{ clean_desc|striptags|linebreaksbr }}</p>
+                                                    {% endwith %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
                                     {% else %}
                                     <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when order is completed">
                                         🧾 Receipt (Not Ready)
@@ -304,6 +321,26 @@
                                     </span>
                                     {% endif %}
                                 </div>
+                                
+                                {% if order.status == 'cancelled' and order.admin_notes and 'REJECTED' in order.admin_notes %}
+                                <div class="mt-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                            <span class="text-xl">❌</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="font-semibold text-red-800 mb-1">Order Rejected</p>
+                                            {% if 'Reason:' in order.admin_notes %}
+                                                {% with order.admin_notes|cut:"[REJECTED by admin]" as clean_notes %}
+                                                <p class="text-sm text-red-700">{{ clean_notes|striptags|linebreaksbr }}</p>
+                                                {% endwith %}
+                                            {% else %}
+                                            <p class="text-sm text-red-600">Your order has been rejected. Please contact us for more information.</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
