@@ -33,7 +33,13 @@
     .print-btn { background: #F5B800; color: #1a1a1a; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
     .design-link { color: #F5B800; text-decoration: none; font-weight: 600; }
     .design-link:hover { text-decoration: underline; }
-    @media print { .no-print { display: none; } .receipt-card { box-shadow: none; } }
+    @media print { 
+        .no-print { display: none; } 
+        .receipt-card { box-shadow: none; }
+        nav { display: none !important; }
+        footer { display: none !important; }
+        .chatbot-widget, .chatbot-trigger { display: none !important; }
+    }
 </style>
 {% endblock %}
 
@@ -143,13 +149,13 @@
                 </div>
                 {% endif %}
                 {% if order.design_file %}
-                <div class="receipt-row">
+                <div class="receipt-row no-print">
                     <span class="receipt-label">Design File</span>
                     <span class="receipt-value"><a href="{{ order.design_file.url }}" class="design-link" target="_blank">📎 View Design</a></span>
                 </div>
                 {% endif %}
                 {% if order.logo_file %}
-                <div class="receipt-row">
+                <div class="receipt-row no-print">
                     <span class="receipt-label">Logo File</span>
                     <span class="receipt-value"><a href="{{ order.logo_file.url }}" class="design-link" target="_blank">🖼️ View Logo</a></span>
                 </div>
@@ -201,7 +207,7 @@
         </div>
     </div>
     
-    <p style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
+    <p class="no-print" style="text-align: center; color: #999; font-size: 12px; margin-top: 20px;">
         Thank you for your order! • velmore@gmail.com • (123) 456-7890
     </p>
 </div>
