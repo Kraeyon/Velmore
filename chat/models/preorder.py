@@ -31,6 +31,11 @@ class PreOrder(models.Model):
         ('bank_transfer', 'Bank Transfer'),
         ('other', 'Other'),
     ]
+    
+    PAYMENT_STATUS_CHOICES = [
+        ('unpaid', 'Unpaid'),
+        ('paid', 'Paid'),
+    ]
 
     orderid = models.AutoField(primary_key=True)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='preorders')
@@ -73,20 +78,16 @@ class PreOrder(models.Model):
     notes = models.TextField(blank=True, null=True)
 
     # Payment tracking
-    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Amount already paid")
+    payment_status = models.CharField(max_length=10, choices=PAYMENT_STATUS_CHOICES, default='unpaid')
+    amount_paid = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Amount already paid (legacy)")
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, blank=True, null=True)
     payment_date = models.DateTimeField(blank=True, null=True, help_text="Date and time of last payment")
     payment_proof = models.ImageField(upload_to='payment_proofs/', blank=True, null=True, help_text="Screenshot or photo of payment receipt")
     
     @property
-    def remaining_balance(self):
-        """Calculate remaining balance"""
-        return max(0, self.total_price - self.amount_paid)
-    
-    @property
-    def is_fully_paid(self):
-        """Check if order is fully paid"""
-        return self.amount_paid >= self.total_price
+    def is_paid(self):
+        """Check if order is paid"""
+        return self.payment_status == 'paid'
 
     # Status and timestamps
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
