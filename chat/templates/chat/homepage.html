@@ -21,13 +21,9 @@
                 <p class="text-lg text-gray-600 mb-8">Transform your ideas into reality with our premium printing
                     services</p>
                 <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-10">
-<<<<<<< HEAD
-                    <a href="{% url 'chat:register' %}" class="btn-primary text-center">Get Started</a>
-=======
                     {% if not user.is_authenticated %}
                     <a href="{% url 'chat:register' %}" class="btn-primary text-center">Get Started</a>
                     {% endif %}
->>>>>>> 7144f2f33c9bc3ebe6cd455ad00064d6c4c0f5d3
                     <a href="{% url 'chat:products' %}" class="btn-secondary text-center">View Services</a>
                 </div>
             </div>
@@ -89,11 +85,7 @@
                 <h2 class="text-4xl mb-5 text-velmore-dark font-bold">Print your product</h2>
                 <p class="text-lg text-gray-600 mb-8 leading-relaxed">From t-shirts to mugs, we print on a variety of
                     products with exceptional quality and attention to detail.</p>
-<<<<<<< HEAD
-                <a href="{% url 'chat:register' %}" class="btn-primary">Contact Us</a>
-=======
                 <a href="{% url 'chat:contact' %}" class="btn-primary">Contact Us</a>
->>>>>>> 7144f2f33c9bc3ebe6cd455ad00064d6c4c0f5d3
             </div>
             <div class="flex justify-center">
                 <img src="{% static 'images/product-mockup.png' %}" alt="Print products"
