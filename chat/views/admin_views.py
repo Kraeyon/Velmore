@@ -591,7 +591,36 @@ def admin_orders(request):
         all_preorders = PreOrder.objects.none()
     
     # Get products for add order modal
-    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True)
+    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True).prefetch_related('size_stocks__size')
+    
+    # Get categories and sizes for add order modal
+    from chat.models.category import ProductCategory
+    from chat.models.sublimation_size import ProductSize
+    from chat.models.product_size_stock import ProductSizeStock
+    
+    categories = ProductCategory.objects.filter(is_active=True)
+    sizes = ProductSize.objects.filter(is_active=True).select_related('category')
+    
+    # Build product data with size stocks for JavaScript
+    import json
+    products_data = []
+    for product in products:
+        size_stocks = {}
+        for ss in product.size_stocks.all():
+            size_stocks[str(ss.size.sizeid)] = {
+                'stock': ss.stock,
+                'price': float(ss.price),
+                'size_name': ss.size.name
+            }
+        products_data.append({
+            'id': product.productid,
+            'name': product.prod_name,
+            'price': float(product.price) if product.price else 0,
+            'stock': product.stockquantity,
+            'category': product.prod_type or '',
+            'size_stocks': size_stocks
+        })
+    products_json = json.dumps(products_data)
     
     # Add linked preorder info to bookings
     for booking in completed_bookings:
@@ -640,6 +669,9 @@ def admin_orders(request):
         'active_bookings': active_bookings,
         'completed_bookings': completed_bookings,
         'products': products,
+        'products_json': products_json,
+        'categories': categories,
+        'sizes': sizes,
         'preorder_stats': preorder_stats,
         'customization_stats': customization_stats,
         'total_sales': total_sales,
@@ -1062,6 +1094,7 @@ def admin_add_order(request):
         if order_type == 'preorder':
             # Create a pre-order
             product_id = request.POST.get('product_id')
+            size_id = request.POST.get('size_id') or None
             full_name = request.POST.get('full_name')
             email = request.POST.get('email')
             phone = request.POST.get('phone', '')
@@ -1083,7 +1116,20 @@ def admin_add_order(request):
                     pass
             
             product = get_object_or_404(InventoryProduct, productid=product_id)
+            
+            # Get price based on size if selected, otherwise use product price
             unit_price = product.price or 0
+            product_size = None
+            if size_id:
+                from chat.models.product_size_stock import ProductSizeStock
+                from chat.models.sublimation_size import ProductSize
+                try:
+                    size_stock = ProductSizeStock.objects.get(product=product, size_id=size_id)
+                    unit_price = size_stock.price
+                    product_size = size_stock.size
+                except ProductSizeStock.DoesNotExist:
+                    pass
+            
             total_price = unit_price * quantity
             
             # Create admin user reference or use existing
@@ -1092,6 +1138,7 @@ def admin_add_order(request):
             preorder = PreOrder.objects.create(
                 user=admin_user,
                 product=product,
+                product_size=product_size,
                 full_name=full_name,
                 email=email,
                 phone=phone,
