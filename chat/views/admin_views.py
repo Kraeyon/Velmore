@@ -8,7 +8,7 @@ from django.utils import timezone
 from datetime import timedelta
 from chat.models import (
     InventoryProduct, Booking, SystemLog, Customer, 
-    Message, Room, PreOrder, ProductCategory
+    Message, Room, PreOrder, ProductCategory, AdminNotificationDismissal
 )
 from chat.forms import InventoryProductForm
 
@@ -517,16 +517,24 @@ def admin_orders(request):
     order_type = request.GET.get('type', '')
     
     # Pre-Orders: Product orders WITHOUT design/logo files
-    all_preorders = PreOrder.objects.select_related('product', 'user', 'booking').filter(
+    # Pre-Orders: Product orders WITHOUT design/logo files (exclude completed only, show cancelled)
+    all_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
         Q(design_file='') | Q(design_file__isnull=True),
         Q(logo_file='') | Q(logo_file__isnull=True)
+    ).exclude(status='completed')
+    
+    # Completed Pre-Orders (without design files) - for the Completed section
+    completed_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
+        Q(design_file='') | Q(design_file__isnull=True),
+        Q(logo_file='') | Q(logo_file__isnull=True),
+        status='completed'
     )
     
-    # Customizations from Products: Orders WITH design/logo files
-    custom_preorders = PreOrder.objects.select_related('product', 'user', 'booking').filter(
+    # Customizations from Products: Orders WITH design/logo files (exclude completed only, show cancelled)
+    custom_preorders = PreOrder.objects.select_related('product', 'user', 'booking', 'product_size').filter(
         Q(design_file__isnull=False) & ~Q(design_file='') |
         Q(logo_file__isnull=False) & ~Q(logo_file='')
-    )
+    ).exclude(status='completed')
     
     # Active Bookings from Contact form (source='custom')
     active_bookings = Booking.objects.select_related('customerid', 'adminid').filter(
@@ -590,8 +598,37 @@ def admin_orders(request):
     elif order_type == 'customization':
         all_preorders = PreOrder.objects.none()
     
-    # Get products for add order modal
-    products = InventoryProduct.objects.filter(stockquantity__gt=0, availability=True)
+    # Get products for add order modal (include all available products, admin can order even if stock is low)
+    products = InventoryProduct.objects.filter(availability=True).prefetch_related('size_stocks__size')
+    
+    # Get categories and sizes for add order modal
+    from chat.models.category import ProductCategory
+    from chat.models.sublimation_size import ProductSize
+    from chat.models.product_size_stock import ProductSizeStock
+    
+    categories = ProductCategory.objects.filter(is_active=True)
+    sizes = ProductSize.objects.filter(is_active=True).select_related('category')
+    
+    # Build product data with size stocks for JavaScript
+    import json
+    products_data = []
+    for product in products:
+        size_stocks = {}
+        for ss in product.size_stocks.all():
+            size_stocks[str(ss.size.sizeid)] = {
+                'stock': ss.stock,
+                'price': float(ss.price),
+                'size_name': ss.size.name
+            }
+        products_data.append({
+            'id': product.productid,
+            'name': product.prod_name,
+            'price': float(product.price) if product.price else 0,
+            'stock': product.stockquantity,
+            'category': product.prod_type or '',
+            'size_stocks': size_stocks
+        })
+    products_json = json.dumps(products_data)
     
     # Add linked preorder info to bookings
     for booking in completed_bookings:
@@ -624,9 +661,13 @@ def admin_orders(request):
         status__in=['Pending', 'For Layout', 'For Approval', 'For Printing', 'QC']
     ).count()
     
+    # Total completed = completed bookings + completed pre-orders (all types)
+    completed_preorders_count = PreOrder.objects.filter(status='completed').count()
+    completed_bookings_count = Booking.objects.filter(status='Completed').count()
+    
     customization_stats = {
         'active': custom_preorder_active + booking_active,
-        'completed': Booking.objects.filter(status='Completed').count(),
+        'completed': completed_bookings_count + completed_preorders_count,
     }
     
     # Total sales = completed bookings + completed preorders
@@ -639,7 +680,11 @@ def admin_orders(request):
         'custom_preorders': custom_preorders,
         'active_bookings': active_bookings,
         'completed_bookings': completed_bookings,
+        'completed_preorders': completed_preorders,
         'products': products,
+        'products_json': products_json,
+        'categories': categories,
+        'sizes': sizes,
         'preorder_stats': preorder_stats,
         'customization_stats': customization_stats,
         'total_sales': total_sales,
@@ -980,6 +1025,169 @@ def mark_conversation_read(request, user_id):
 
 
 @staff_member_required
+@require_http_methods(["GET"])
+def get_admin_notifications(request):
+    """Get all admin notifications for the notification bell"""
+    try:
+        from chat.models import ContactAgentRequest
+        
+        # Get dismissed counts for this admin
+        dismissals = {d.notification_type: d.dismissed_count 
+                      for d in AdminNotificationDismissal.objects.filter(admin=request.user)}
+        
+        # 1. Chat notifications - unread messages from customers
+        chat_unread = Message.objects.filter(
+            room__name__startswith='Support - ',
+            is_ai_response=False,
+            read_by_admin=False
+        ).exclude(user__is_staff=True).count()
+        chat_dismissed = dismissals.get('chat', 0)
+        chat_display = max(0, chat_unread - chat_dismissed) if chat_unread > chat_dismissed else 0
+        
+        # 2. Live agent requests - pending requests
+        try:
+            live_agent_count = ContactAgentRequest.objects.filter(
+                status='pending'
+            ).count()
+        except Exception:
+            live_agent_count = 0
+        live_agent_dismissed = dismissals.get('live_agent', 0)
+        live_agent_display = max(0, live_agent_count - live_agent_dismissed) if live_agent_count > live_agent_dismissed else 0
+        
+        # 3. New orders - pending pre-orders and bookings
+        pending_preorders = PreOrder.objects.filter(status='pending').count()
+        pending_bookings = Booking.objects.filter(status='Pending').count()
+        new_orders_count = pending_preorders + pending_bookings
+        new_orders_dismissed = dismissals.get('new_orders', 0)
+        new_orders_display = max(0, new_orders_count - new_orders_dismissed) if new_orders_count > new_orders_dismissed else 0
+        
+        # 4. Low stock items (stock < 20 but > 0)
+        low_stock_count = InventoryProduct.objects.filter(
+            stockquantity__gt=0,
+            stockquantity__lt=20,
+            availability=True
+        ).count()
+        low_stock_dismissed = dismissals.get('low_stock', 0)
+        low_stock_display = max(0, low_stock_count - low_stock_dismissed) if low_stock_count > low_stock_dismissed else 0
+        
+        # 5. Out of stock items
+        out_of_stock_count = InventoryProduct.objects.filter(
+            stockquantity=0,
+            availability=True
+        ).count()
+        out_of_stock_dismissed = dismissals.get('out_of_stock', 0)
+        out_of_stock_display = max(0, out_of_stock_count - out_of_stock_dismissed) if out_of_stock_count > out_of_stock_dismissed else 0
+        
+        return JsonResponse({
+            'success': True,
+            'chat_notifications': {
+                'count': chat_display,
+                'total': chat_unread,
+                'label': 'Unread Messages'
+            },
+            'live_agent_requests': {
+                'count': live_agent_display,
+                'total': live_agent_count,
+                'label': 'Live Agent Requests'
+            },
+            'new_orders': {
+                'count': new_orders_display,
+                'total': new_orders_count,
+                'label': 'Pending Orders'
+            },
+            'low_stock': {
+                'count': low_stock_display,
+                'total': low_stock_count,
+                'label': 'Low Stock Items'
+            },
+            'out_of_stock': {
+                'count': out_of_stock_display,
+                'total': out_of_stock_count,
+                'label': 'Out of Stock'
+            }
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def dismiss_notification(request):
+    """Dismiss a notification type for the current admin"""
+    try:
+        data = json.loads(request.body)
+        notification_type = data.get('type')
+        count = data.get('count', 0)
+        
+        valid_types = ['chat', 'live_agent', 'new_orders', 'low_stock', 'out_of_stock']
+        if notification_type not in valid_types:
+            return JsonResponse({'success': False, 'error': 'Invalid notification type'}, status=400)
+        
+        # Update or create dismissal record
+        dismissal, created = AdminNotificationDismissal.objects.update_or_create(
+            admin=request.user,
+            notification_type=notification_type,
+            defaults={'dismissed_count': count}
+        )
+        
+        return JsonResponse({'success': True, 'dismissed': notification_type})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def clear_all_notifications(request):
+    """Clear/dismiss all notifications for the current admin"""
+    try:
+        from chat.models import ContactAgentRequest
+        
+        # Get current counts
+        chat_unread = Message.objects.filter(
+            room__name__startswith='Support - ',
+            is_ai_response=False,
+            read_by_admin=False
+        ).exclude(user__is_staff=True).count()
+        
+        try:
+            live_agent_count = ContactAgentRequest.objects.filter(status='pending').count()
+        except Exception:
+            live_agent_count = 0
+        
+        pending_preorders = PreOrder.objects.filter(status='pending').count()
+        pending_bookings = Booking.objects.filter(status='Pending').count()
+        new_orders_count = pending_preorders + pending_bookings
+        
+        low_stock_count = InventoryProduct.objects.filter(
+            stockquantity__gt=0, stockquantity__lt=20, availability=True
+        ).count()
+        
+        out_of_stock_count = InventoryProduct.objects.filter(
+            stockquantity=0, availability=True
+        ).count()
+        
+        # Update all dismissals
+        counts = {
+            'chat': chat_unread,
+            'live_agent': live_agent_count,
+            'new_orders': new_orders_count,
+            'low_stock': low_stock_count,
+            'out_of_stock': out_of_stock_count,
+        }
+        
+        for notif_type, count in counts.items():
+            AdminNotificationDismissal.objects.update_or_create(
+                admin=request.user,
+                notification_type=notif_type,
+                defaults={'dismissed_count': count}
+            )
+        
+        return JsonResponse({'success': True})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
 def admin_preorders(request):
     """Admin pre-orders management - Redirects to unified Order Management page"""
     # Redirect to the unified order management page with preorder filter
@@ -995,6 +1203,7 @@ def admin_add_order(request):
         if order_type == 'preorder':
             # Create a pre-order
             product_id = request.POST.get('product_id')
+            size_id = request.POST.get('size_id') or None
             full_name = request.POST.get('full_name')
             email = request.POST.get('email')
             phone = request.POST.get('phone', '')
@@ -1016,7 +1225,20 @@ def admin_add_order(request):
                     pass
             
             product = get_object_or_404(InventoryProduct, productid=product_id)
+            
+            # Get price based on size if selected, otherwise use product price
             unit_price = product.price or 0
+            product_size = None
+            if size_id:
+                from chat.models.product_size_stock import ProductSizeStock
+                from chat.models.sublimation_size import ProductSize
+                try:
+                    size_stock = ProductSizeStock.objects.get(product=product, size_id=size_id)
+                    unit_price = size_stock.price
+                    product_size = size_stock.size
+                except ProductSizeStock.DoesNotExist:
+                    pass
+            
             total_price = unit_price * quantity
             
             # Create admin user reference or use existing
@@ -1025,6 +1247,7 @@ def admin_add_order(request):
             preorder = PreOrder.objects.create(
                 user=admin_user,
                 product=product,
+                product_size=product_size,
                 full_name=full_name,
                 email=email,
                 phone=phone,
@@ -1277,18 +1500,22 @@ def admin_preorder_delete(request, order_id):
 
 @staff_member_required
 def admin_preorder_reject(request, order_id):
-    """Reject a pre-order (set status to cancelled)"""
+    """Reject a pre-order (set status to cancelled) with reason"""
     preorder = get_object_or_404(PreOrder, orderid=order_id)
     
     if request.method == 'POST':
+        rejection_reason = request.POST.get('rejection_reason', '').strip()
+        
         preorder.status = 'cancelled'
-        preorder.admin_notes = (preorder.admin_notes or '') + '\n[REJECTED by admin]'
+        # Store rejection reason in admin_notes
+        rejection_note = f'\n[REJECTED by admin]\nReason: {rejection_reason}' if rejection_reason else '\n[REJECTED by admin]'
+        preorder.admin_notes = (preorder.admin_notes or '') + rejection_note
         preorder.save()
         
         SystemLog.objects.create(
             actiontype='PreOrder Rejected',
             usertype='admin',
-            description=f'Pre-order #{order_id} ({preorder.product.prod_name}) rejected by admin',
+            description=f'Pre-order #{order_id} ({preorder.product.prod_name}) rejected by admin. Reason: {rejection_reason or "No reason provided"}',
             userid=request.user.id
         )
         messages.warning(request, f'Pre-order #{order_id} has been rejected.')
@@ -1316,17 +1543,22 @@ def admin_booking_delete(request, booking_id):
 
 @staff_member_required
 def admin_booking_reject(request, booking_id):
-    """Reject a booking (set status to Cancelled)"""
+    """Reject a booking (set status to Cancelled) with reason"""
     booking = get_object_or_404(Booking, bookingid=booking_id)
     
     if request.method == 'POST':
+        rejection_reason = request.POST.get('rejection_reason', '').strip()
+        
         booking.status = 'Cancelled'
+        # Store rejection reason in description
+        rejection_note = f'\n[REJECTED by admin]\nReason: {rejection_reason}' if rejection_reason else '\n[REJECTED by admin]'
+        booking.description = (booking.description or '') + rejection_note
         booking.save()
         
         SystemLog.objects.create(
             actiontype='Booking Rejected',
             usertype='admin',
-            description=f'Booking #{booking_id} ({booking.customer_name}) rejected by admin',
+            description=f'Booking #{booking_id} ({booking.customer_name}) rejected by admin. Reason: {rejection_reason or "No reason provided"}',
             userid=request.user.id
         )
         messages.warning(request, f'Booking #{booking_id} has been rejected.')

@@ -10,4 +10,5 @@ from .category import ProductCategory
 from .sublimation_size import ProductSize, SublimationSize
 from .testimonial import Testimonial
 from .product_size_stock import ProductSizeStock
+from .notification import AdminNotificationDismissal
 

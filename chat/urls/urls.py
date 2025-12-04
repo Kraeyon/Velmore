@@ -67,6 +67,11 @@ urlpatterns = [
     path('api/chat/notifications/', admin_views.get_chat_notifications, name='api_chat_notifications'),
     path('api/chat/mark-read/<int:user_id>/', admin_views.mark_conversation_read, name='api_mark_conversation_read'),
     
+    # Admin Notifications API
+    path('api/admin/notifications/', admin_views.get_admin_notifications, name='api_admin_notifications'),
+    path('api/admin/notifications/dismiss/', admin_views.dismiss_notification, name='api_dismiss_notification'),
+    path('api/admin/notifications/clear-all/', admin_views.clear_all_notifications, name='api_clear_all_notifications'),
+    
     # Contact Agent API endpoints
     path('api/chat/contact-agent/', admin_views.request_contact_agent, name='api_contact_agent'),
     path('api/chat/agent-requests/', admin_views.get_agent_requests, name='api_agent_requests'),
