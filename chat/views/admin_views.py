@@ -980,6 +980,73 @@ def mark_conversation_read(request, user_id):
 
 
 @staff_member_required
+@require_http_methods(["GET"])
+def get_admin_notifications(request):
+    """Get all admin notifications for the notification bell"""
+    try:
+        from chat.models import ContactAgentRequest
+        
+        # 1. Chat notifications - unread messages from customers
+        chat_unread = Message.objects.filter(
+            room__name__startswith='Support - ',
+            is_ai_response=False,
+            read_by_admin=False
+        ).exclude(user__is_staff=True).count()
+        
+        # 2. Live agent requests - pending requests
+        try:
+            live_agent_count = ContactAgentRequest.objects.filter(
+                status='pending'
+            ).count()
+        except Exception:
+            live_agent_count = 0
+        
+        # 3. New orders - pending pre-orders and bookings
+        pending_preorders = PreOrder.objects.filter(status='pending').count()
+        pending_bookings = Booking.objects.filter(status='Pending').count()
+        new_orders_count = pending_preorders + pending_bookings
+        
+        # 4. Low stock items (stock < 20 but > 0)
+        low_stock_count = InventoryProduct.objects.filter(
+            stockquantity__gt=0,
+            stockquantity__lt=20,
+            availability=True
+        ).count()
+        
+        # 5. Out of stock items
+        out_of_stock_count = InventoryProduct.objects.filter(
+            stockquantity=0,
+            availability=True
+        ).count()
+        
+        return JsonResponse({
+            'success': True,
+            'chat_notifications': {
+                'count': chat_unread,
+                'label': 'Unread Messages'
+            },
+            'live_agent_requests': {
+                'count': live_agent_count,
+                'label': 'Live Agent Requests'
+            },
+            'new_orders': {
+                'count': new_orders_count,
+                'label': 'Pending Orders'
+            },
+            'low_stock': {
+                'count': low_stock_count,
+                'label': 'Low Stock Items'
+            },
+            'out_of_stock': {
+                'count': out_of_stock_count,
+                'label': 'Out of Stock'
+            }
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
 def admin_preorders(request):
     """Admin pre-orders management - Redirects to unified Order Management page"""
     # Redirect to the unified order management page with preorder filter

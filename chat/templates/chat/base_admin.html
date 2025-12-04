@@ -39,7 +39,7 @@
         
         <!-- Main Content Area -->
         <div class="flex-1 lg:ml-64">
-            <!-- Mobile Header -->
+            <!-- Mobile Header (only on mobile) -->
             <div class="lg:hidden bg-white shadow-sm sticky top-0 z-30 px-4 py-3 flex items-center justify-between">
                 <button onclick="toggleAdminSidebar()" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
                     <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,6 +51,29 @@
                     <span class="font-bold text-sm text-gray-800">VELMORE ARTS</span>
                 </div>
                 <div class="w-10"></div>
+            </div>
+            
+            <!-- Floating Notification Bell (Top Right of Content Area) -->
+            <div id="notificationContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+                <div class="relative">
+                    <button onclick="toggleNotificationPanel()" id="notificationBtn" style="width: 48px; height: 48px; background: #F5B800; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)';">
+                        <svg style="width: 24px; height: 24px; color: #1a1a1a;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span id="totalNotificationBadge" style="display: none; position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; background: #ef4444; color: white; font-size: 11px; font-weight: bold; border-radius: 50%; align-items: center; justify-content: center; animation: pulse 2s infinite;">0</span>
+                    </button>
+                    
+                    <!-- Notification Dropdown Panel -->
+                    <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+                        <div class="p-3 bg-velmore-dark flex items-center justify-between">
+                            <h3 class="font-bold text-white">🔔 Notifications</h3>
+                            <button onclick="toggleNotificationPanel()" class="text-gray-300 hover:text-white text-xl">&times;</button>
+                        </div>
+                        <div class="max-h-96 overflow-y-auto" id="notificationList">
+                            <div class="p-4 text-center text-gray-400 text-sm">Loading...</div>
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <!-- Page Content -->
@@ -114,6 +137,162 @@
                     toggleAdminSidebar();
                 }
             });
+        });
+        
+        // Notification System
+        function toggleNotificationPanel() {
+            const panel = document.getElementById('notificationPanel');
+            panel.classList.toggle('hidden');
+            if (!panel.classList.contains('hidden')) {
+                loadNotifications();
+            }
+        }
+        
+        // Close notification panel when clicking outside
+        document.addEventListener('click', function(e) {
+            const panel = document.getElementById('notificationPanel');
+            const btn = document.getElementById('notificationBtn');
+            if (!panel.contains(e.target) && !btn.contains(e.target)) {
+                panel.classList.add('hidden');
+            }
+        });
+        
+        function loadNotifications() {
+            fetch('/api/admin/notifications/')
+                .then(response => response.json())
+                .then(data => {
+                    renderNotifications(data);
+                })
+                .catch(error => {
+                    document.getElementById('notificationList').innerHTML = `
+                        <div class="p-4 text-center text-gray-400 text-sm">Unable to load notifications</div>
+                    `;
+                });
+        }
+        
+        function renderNotifications(data) {
+            const list = document.getElementById('notificationList');
+            const badge = document.getElementById('totalNotificationBadge');
+            
+            let html = '';
+            let totalCount = 0;
+            
+            // Chat notifications
+            if (data.chat_notifications && data.chat_notifications.count > 0) {
+                totalCount += data.chat_notifications.count;
+                html += `
+                    <a href="/admin-dashboard/chat/" class="block p-3 hover:bg-gray-50 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">💬</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Chat Messages</p>
+                                <p class="text-xs text-gray-500">${data.chat_notifications.count} unread message(s)</p>
+                            </div>
+                            <span class="w-6 h-6 bg-blue-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.chat_notifications.count}</span>
+                        </div>
+                    </a>
+                `;
+            }
+            
+            // Live agent requests
+            if (data.live_agent_requests && data.live_agent_requests.count > 0) {
+                totalCount += data.live_agent_requests.count;
+                html += `
+                    <a href="/admin-dashboard/chat/" class="block p-3 hover:bg-gray-50 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">🧑‍💼</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Live Agent Requests</p>
+                                <p class="text-xs text-gray-500">${data.live_agent_requests.count} pending request(s)</p>
+                            </div>
+                            <span class="w-6 h-6 bg-orange-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.live_agent_requests.count}</span>
+                        </div>
+                    </a>
+                `;
+            }
+            
+            // New orders
+            if (data.new_orders && data.new_orders.count > 0) {
+                totalCount += data.new_orders.count;
+                html += `
+                    <a href="/admin-dashboard/orders/" class="block p-3 hover:bg-gray-50 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">📦</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">New Orders</p>
+                                <p class="text-xs text-gray-500">${data.new_orders.count} pending order(s)</p>
+                            </div>
+                            <span class="w-6 h-6 bg-green-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.new_orders.count}</span>
+                        </div>
+                    </a>
+                `;
+            }
+            
+            // Low stock alerts
+            if (data.low_stock && data.low_stock.count > 0) {
+                totalCount += data.low_stock.count;
+                html += `
+                    <a href="/admin-dashboard/inventory/" class="block p-3 hover:bg-gray-50 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">⚠️</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Low Stock Alert</p>
+                                <p class="text-xs text-gray-500">${data.low_stock.count} item(s) running low</p>
+                            </div>
+                            <span class="w-6 h-6 bg-yellow-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.low_stock.count}</span>
+                        </div>
+                    </a>
+                `;
+            }
+            
+            // Out of stock alerts
+            if (data.out_of_stock && data.out_of_stock.count > 0) {
+                totalCount += data.out_of_stock.count;
+                html += `
+                    <a href="/admin-dashboard/inventory/" class="block p-3 hover:bg-gray-50 border-b">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">🚫</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-semibold text-gray-800">Out of Stock</p>
+                                <p class="text-xs text-gray-500">${data.out_of_stock.count} item(s) out of stock</p>
+                            </div>
+                            <span class="w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.out_of_stock.count}</span>
+                        </div>
+                    </a>
+                `;
+            }
+            
+            if (html === '') {
+                html = '<div class="p-6 text-center text-gray-400"><div class="text-3xl mb-2">✅</div><p class="text-sm">All caught up!</p></div>';
+            }
+            
+            list.innerHTML = html;
+            
+            // Update badge
+            if (totalCount > 0) {
+                badge.textContent = totalCount > 99 ? '99+' : totalCount;
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+            }
+        }
+        
+        // Load notifications on page load and refresh every 30 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications();
+            setInterval(loadNotifications, 30000);
         });
     </script>
     {% block extra_js %}{% endblock %}
