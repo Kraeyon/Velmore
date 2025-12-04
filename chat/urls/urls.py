@@ -69,6 +69,8 @@ urlpatterns = [
     
     # Admin Notifications API
     path('api/admin/notifications/', admin_views.get_admin_notifications, name='api_admin_notifications'),
+    path('api/admin/notifications/dismiss/', admin_views.dismiss_notification, name='api_dismiss_notification'),
+    path('api/admin/notifications/clear-all/', admin_views.clear_all_notifications, name='api_clear_all_notifications'),
     
     # Contact Agent API endpoints
     path('api/chat/contact-agent/', admin_views.request_contact_agent, name='api_contact_agent'),

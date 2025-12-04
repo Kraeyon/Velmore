@@ -8,7 +8,7 @@ from django.utils import timezone
 from datetime import timedelta
 from chat.models import (
     InventoryProduct, Booking, SystemLog, Customer, 
-    Message, Room, PreOrder, ProductCategory
+    Message, Room, PreOrder, ProductCategory, AdminNotificationDismissal
 )
 from chat.forms import InventoryProductForm
 
@@ -1031,12 +1031,18 @@ def get_admin_notifications(request):
     try:
         from chat.models import ContactAgentRequest
         
+        # Get dismissed counts for this admin
+        dismissals = {d.notification_type: d.dismissed_count 
+                      for d in AdminNotificationDismissal.objects.filter(admin=request.user)}
+        
         # 1. Chat notifications - unread messages from customers
         chat_unread = Message.objects.filter(
             room__name__startswith='Support - ',
             is_ai_response=False,
             read_by_admin=False
         ).exclude(user__is_staff=True).count()
+        chat_dismissed = dismissals.get('chat', 0)
+        chat_display = max(0, chat_unread - chat_dismissed) if chat_unread > chat_dismissed else 0
         
         # 2. Live agent requests - pending requests
         try:
@@ -1045,11 +1051,15 @@ def get_admin_notifications(request):
             ).count()
         except Exception:
             live_agent_count = 0
+        live_agent_dismissed = dismissals.get('live_agent', 0)
+        live_agent_display = max(0, live_agent_count - live_agent_dismissed) if live_agent_count > live_agent_dismissed else 0
         
         # 3. New orders - pending pre-orders and bookings
         pending_preorders = PreOrder.objects.filter(status='pending').count()
         pending_bookings = Booking.objects.filter(status='Pending').count()
         new_orders_count = pending_preorders + pending_bookings
+        new_orders_dismissed = dismissals.get('new_orders', 0)
+        new_orders_display = max(0, new_orders_count - new_orders_dismissed) if new_orders_count > new_orders_dismissed else 0
         
         # 4. Low stock items (stock < 20 but > 0)
         low_stock_count = InventoryProduct.objects.filter(
@@ -1057,36 +1067,122 @@ def get_admin_notifications(request):
             stockquantity__lt=20,
             availability=True
         ).count()
+        low_stock_dismissed = dismissals.get('low_stock', 0)
+        low_stock_display = max(0, low_stock_count - low_stock_dismissed) if low_stock_count > low_stock_dismissed else 0
         
         # 5. Out of stock items
         out_of_stock_count = InventoryProduct.objects.filter(
             stockquantity=0,
             availability=True
         ).count()
+        out_of_stock_dismissed = dismissals.get('out_of_stock', 0)
+        out_of_stock_display = max(0, out_of_stock_count - out_of_stock_dismissed) if out_of_stock_count > out_of_stock_dismissed else 0
         
         return JsonResponse({
             'success': True,
             'chat_notifications': {
-                'count': chat_unread,
+                'count': chat_display,
+                'total': chat_unread,
                 'label': 'Unread Messages'
             },
             'live_agent_requests': {
-                'count': live_agent_count,
+                'count': live_agent_display,
+                'total': live_agent_count,
                 'label': 'Live Agent Requests'
             },
             'new_orders': {
-                'count': new_orders_count,
+                'count': new_orders_display,
+                'total': new_orders_count,
                 'label': 'Pending Orders'
             },
             'low_stock': {
-                'count': low_stock_count,
+                'count': low_stock_display,
+                'total': low_stock_count,
                 'label': 'Low Stock Items'
             },
             'out_of_stock': {
-                'count': out_of_stock_count,
+                'count': out_of_stock_display,
+                'total': out_of_stock_count,
                 'label': 'Out of Stock'
             }
         })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def dismiss_notification(request):
+    """Dismiss a notification type for the current admin"""
+    try:
+        data = json.loads(request.body)
+        notification_type = data.get('type')
+        count = data.get('count', 0)
+        
+        valid_types = ['chat', 'live_agent', 'new_orders', 'low_stock', 'out_of_stock']
+        if notification_type not in valid_types:
+            return JsonResponse({'success': False, 'error': 'Invalid notification type'}, status=400)
+        
+        # Update or create dismissal record
+        dismissal, created = AdminNotificationDismissal.objects.update_or_create(
+            admin=request.user,
+            notification_type=notification_type,
+            defaults={'dismissed_count': count}
+        )
+        
+        return JsonResponse({'success': True, 'dismissed': notification_type})
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@staff_member_required
+@require_http_methods(["POST"])
+def clear_all_notifications(request):
+    """Clear/dismiss all notifications for the current admin"""
+    try:
+        from chat.models import ContactAgentRequest
+        
+        # Get current counts
+        chat_unread = Message.objects.filter(
+            room__name__startswith='Support - ',
+            is_ai_response=False,
+            read_by_admin=False
+        ).exclude(user__is_staff=True).count()
+        
+        try:
+            live_agent_count = ContactAgentRequest.objects.filter(status='pending').count()
+        except Exception:
+            live_agent_count = 0
+        
+        pending_preorders = PreOrder.objects.filter(status='pending').count()
+        pending_bookings = Booking.objects.filter(status='Pending').count()
+        new_orders_count = pending_preorders + pending_bookings
+        
+        low_stock_count = InventoryProduct.objects.filter(
+            stockquantity__gt=0, stockquantity__lt=20, availability=True
+        ).count()
+        
+        out_of_stock_count = InventoryProduct.objects.filter(
+            stockquantity=0, availability=True
+        ).count()
+        
+        # Update all dismissals
+        counts = {
+            'chat': chat_unread,
+            'live_agent': live_agent_count,
+            'new_orders': new_orders_count,
+            'low_stock': low_stock_count,
+            'out_of_stock': out_of_stock_count,
+        }
+        
+        for notif_type, count in counts.items():
+            AdminNotificationDismissal.objects.update_or_create(
+                admin=request.user,
+                notification_type=notif_type,
+                defaults={'dismissed_count': count}
+            )
+        
+        return JsonResponse({'success': True})
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 

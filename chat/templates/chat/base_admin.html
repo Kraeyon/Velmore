@@ -53,8 +53,8 @@
                 <div class="w-10"></div>
             </div>
             
-            <!-- Floating Notification Bell (Top Right of Content Area) -->
-            <div id="notificationContainer" style="position: fixed; top: 20px; right: 20px; z-index: 9999;">
+            <!-- Floating Notification Bell (Bottom Right of Content Area) -->
+            <div id="notificationContainer" style="position: fixed; bottom: 24px; right: 24px; z-index: 50;">
                 <div class="relative">
                     <button onclick="toggleNotificationPanel()" id="notificationBtn" style="width: 48px; height: 48px; background: #F5B800; border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='scale(1.1)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.3)';" onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 15px rgba(0,0,0,0.2)';">
                         <svg style="width: 24px; height: 24px; color: #1a1a1a;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -63,11 +63,14 @@
                         <span id="totalNotificationBadge" style="display: none; position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; background: #ef4444; color: white; font-size: 11px; font-weight: bold; border-radius: 50%; align-items: center; justify-content: center; animation: pulse 2s infinite;">0</span>
                     </button>
                     
-                    <!-- Notification Dropdown Panel -->
-                    <div id="notificationPanel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
+                    <!-- Notification Dropdown Panel (opens upward) -->
+                    <div id="notificationPanel" class="hidden absolute w-80 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden" style="right: 0; bottom: 56px;">
                         <div class="p-3 bg-velmore-dark flex items-center justify-between">
-                            <h3 class="font-bold text-white">🔔 Notifications</h3>
-                            <button onclick="toggleNotificationPanel()" class="text-gray-300 hover:text-white text-xl">&times;</button>
+                            <h3 class="font-bold text-white">Notifications</h3>
+                            <div class="flex items-center gap-2">
+                                <button onclick="clearAllNotifications()" class="text-xs text-gray-300 hover:text-white px-2 py-1 rounded hover:bg-white/10" title="Mark all as seen">Clear All</button>
+                                <button onclick="toggleNotificationPanel()" class="text-gray-300 hover:text-white text-xl">&times;</button>
+                            </div>
                         </div>
                         <div class="max-h-96 overflow-y-auto" id="notificationList">
                             <div class="p-4 text-center text-gray-400 text-sm">Loading...</div>
@@ -170,7 +173,11 @@
                 });
         }
         
+        // Store notification data globally for dismiss functionality
+        let currentNotificationData = {};
+        
         function renderNotifications(data) {
+            currentNotificationData = data;
             const list = document.getElementById('notificationList');
             const badge = document.getElementById('totalNotificationBadge');
             
@@ -181,18 +188,23 @@
             if (data.chat_notifications && data.chat_notifications.count > 0) {
                 totalCount += data.chat_notifications.count;
                 html += `
-                    <a href="/admin-dashboard/chat/" class="block p-3 hover:bg-gray-50 border-b">
+                    <div class="block p-3 hover:bg-gray-50 border-b group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                <span class="text-lg">💬</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800">Chat Messages</p>
-                                <p class="text-xs text-gray-500">${data.chat_notifications.count} unread message(s)</p>
-                            </div>
+                            <a href="/admin-dashboard/chat/" class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <span class="text-lg">💬</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Chat Messages</p>
+                                    <p class="text-xs text-gray-500">${data.chat_notifications.count} unread message(s)</p>
+                                </div>
+                            </a>
                             <span class="w-6 h-6 bg-blue-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.chat_notifications.count}</span>
+                            <button onclick="dismissNotification('chat', ${data.chat_notifications.total})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 p-1" title="Mark as seen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </div>
-                    </a>
+                    </div>
                 `;
             }
             
@@ -200,18 +212,23 @@
             if (data.live_agent_requests && data.live_agent_requests.count > 0) {
                 totalCount += data.live_agent_requests.count;
                 html += `
-                    <a href="/admin-dashboard/chat/" class="block p-3 hover:bg-gray-50 border-b">
+                    <div class="block p-3 hover:bg-gray-50 border-b group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
-                                <span class="text-lg">🧑‍💼</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800">Live Agent Requests</p>
-                                <p class="text-xs text-gray-500">${data.live_agent_requests.count} pending request(s)</p>
-                            </div>
+                            <a href="/admin-dashboard/chat/" class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                                    <span class="text-lg">🧑‍💼</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Live Agent Requests</p>
+                                    <p class="text-xs text-gray-500">${data.live_agent_requests.count} pending request(s)</p>
+                                </div>
+                            </a>
                             <span class="w-6 h-6 bg-orange-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.live_agent_requests.count}</span>
+                            <button onclick="dismissNotification('live_agent', ${data.live_agent_requests.total})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 p-1" title="Mark as seen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </div>
-                    </a>
+                    </div>
                 `;
             }
             
@@ -219,18 +236,23 @@
             if (data.new_orders && data.new_orders.count > 0) {
                 totalCount += data.new_orders.count;
                 html += `
-                    <a href="/admin-dashboard/orders/" class="block p-3 hover:bg-gray-50 border-b">
+                    <div class="block p-3 hover:bg-gray-50 border-b group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                <span class="text-lg">📦</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800">New Orders</p>
-                                <p class="text-xs text-gray-500">${data.new_orders.count} pending order(s)</p>
-                            </div>
+                            <a href="/admin-dashboard/orders/" class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <span class="text-lg">📦</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">New Orders</p>
+                                    <p class="text-xs text-gray-500">${data.new_orders.count} pending order(s)</p>
+                                </div>
+                            </a>
                             <span class="w-6 h-6 bg-green-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.new_orders.count}</span>
+                            <button onclick="dismissNotification('new_orders', ${data.new_orders.total})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 p-1" title="Mark as seen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </div>
-                    </a>
+                    </div>
                 `;
             }
             
@@ -238,18 +260,23 @@
             if (data.low_stock && data.low_stock.count > 0) {
                 totalCount += data.low_stock.count;
                 html += `
-                    <a href="/admin-dashboard/inventory/" class="block p-3 hover:bg-gray-50 border-b">
+                    <div class="block p-3 hover:bg-gray-50 border-b group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
-                                <span class="text-lg">⚠️</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800">Low Stock Alert</p>
-                                <p class="text-xs text-gray-500">${data.low_stock.count} item(s) running low</p>
-                            </div>
+                            <a href="/admin-dashboard/inventory/" class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center">
+                                    <span class="text-lg">⚠️</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Low Stock Alert</p>
+                                    <p class="text-xs text-gray-500">${data.low_stock.count} item(s) running low</p>
+                                </div>
+                            </a>
                             <span class="w-6 h-6 bg-yellow-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.low_stock.count}</span>
+                            <button onclick="dismissNotification('low_stock', ${data.low_stock.total})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 p-1" title="Mark as seen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </div>
-                    </a>
+                    </div>
                 `;
             }
             
@@ -257,23 +284,28 @@
             if (data.out_of_stock && data.out_of_stock.count > 0) {
                 totalCount += data.out_of_stock.count;
                 html += `
-                    <a href="/admin-dashboard/inventory/" class="block p-3 hover:bg-gray-50 border-b">
+                    <div class="block p-3 hover:bg-gray-50 border-b group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                                <span class="text-lg">🚫</span>
-                            </div>
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800">Out of Stock</p>
-                                <p class="text-xs text-gray-500">${data.out_of_stock.count} item(s) out of stock</p>
-                            </div>
+                            <a href="/admin-dashboard/inventory/" class="flex items-center gap-3 flex-1">
+                                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                                    <span class="text-lg">🚫</span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-semibold text-gray-800">Out of Stock</p>
+                                    <p class="text-xs text-gray-500">${data.out_of_stock.count} item(s) out of stock</p>
+                                </div>
+                            </a>
                             <span class="w-6 h-6 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">${data.out_of_stock.count}</span>
+                            <button onclick="dismissNotification('out_of_stock', ${data.out_of_stock.total})" class="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-gray-600 p-1" title="Mark as seen">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </button>
                         </div>
-                    </a>
+                    </div>
                 `;
             }
             
             if (html === '') {
-                html = '<div class="p-6 text-center text-gray-400"><div class="text-3xl mb-2">✅</div><p class="text-sm">All caught up!</p></div>';
+                html = '<div class="p-5 text-center text-gray-500"><p class="text-sm">All caught up!</p></div>';
             }
             
             list.innerHTML = html;
@@ -287,6 +319,58 @@
                 badge.classList.add('hidden');
                 badge.classList.remove('flex');
             }
+        }
+        
+        function dismissNotification(type, count) {
+            fetch('/api/admin/notifications/dismiss/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: JSON.stringify({ type: type, count: count })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                }
+            })
+            .catch(error => console.error('Error dismissing notification:', error));
+        }
+        
+        function clearAllNotifications() {
+            fetch('/api/admin/notifications/clear-all/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                }
+            })
+            .catch(error => console.error('Error clearing notifications:', error));
+        }
+        
+        function getCsrfToken() {
+            // Try to get from cookie
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
         }
         
         // Load notifications on page load and refresh every 30 seconds
