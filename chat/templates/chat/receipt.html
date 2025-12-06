@@ -193,11 +193,23 @@
                 </div>
                 <div class="receipt-row paid-row">
                     <span class="receipt-label">Amount Paid</span>
+                    {% if order.status == 'completed' or order.payment_status == 'paid' %}
+                    <span class="receipt-value">₱{{ order.total_price|floatformat:2 }}</span>
+                    {% elif order.amount_paid %}
                     <span class="receipt-value">₱{{ order.amount_paid|floatformat:2 }}</span>
+                    {% else %}
+                    <span class="receipt-value">₱0.00</span>
+                    {% endif %}
                 </div>
                 <div class="receipt-row balance-row">
                     <span class="receipt-label">Remaining Balance</span>
-                    <span class="receipt-value">₱{{ order.remaining_balance|floatformat:2 }}</span>
+                    {% if order.status == 'completed' or order.payment_status == 'paid' %}
+                    <span class="receipt-value" style="color: #16a34a;">₱0.00 (PAID)</span>
+                    {% elif order.amount_paid %}
+                    <span class="receipt-value">₱{{ order.total_price|add:order.amount_paid|floatformat:2 }}</span>
+                    {% else %}
+                    <span class="receipt-value">₱{{ order.total_price|floatformat:2 }}</span>
+                    {% endif %}
                 </div>
                 <div class="receipt-row total-row" style="margin-top: 12px; padding-top: 12px; border-top: 2px solid #ddd;">
                     <span class="receipt-label" style="font-size: 16px;">Total Amount</span>

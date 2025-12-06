@@ -430,7 +430,98 @@ function showPreorderReceipt(id, customer, date, price, qty, product) {
     document.getElementById('receiptModal').classList.remove('hidden'); document.getElementById('receiptModal').classList.add('flex');
 }
 function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); document.getElementById('receiptModal').classList.remove('flex'); }
-function printReceipt() { const content = document.getElementById('receiptContent').innerHTML; const w = window.open('', '_blank'); w.document.write('<html><head><title>Receipt</title><style>body{font-family:Arial;padding:20px;max-width:400px;margin:auto;}</style></head><body>' + content + '</body></html>'); w.document.close(); w.print(); }
+function printReceipt() { 
+    const details = document.getElementById('receiptDetails').innerHTML; 
+    const w = window.open('', '_blank'); 
+    w.document.write(`
+        <html>
+        <head>
+            <title>Receipt - Velmore Arts</title>
+            <style>
+                * { margin: 0; padding: 0; box-sizing: border-box; }
+                body { 
+                    font-family: 'Segoe UI', Arial, sans-serif; 
+                    padding: 40px 20px; 
+                    max-width: 450px; 
+                    margin: auto; 
+                    background: #fff;
+                    color: #1a1a1a;
+                }
+                .receipt-container {
+                    border: 2px solid #1a1a1a;
+                    border-radius: 16px;
+                    padding: 30px;
+                    background: #fff;
+                }
+                .header {
+                    text-align: center;
+                    margin-bottom: 24px;
+                    padding-bottom: 20px;
+                    border-bottom: 2px dashed #e5e7eb;
+                }
+                .header .logo {
+                    font-size: 24px;
+                    font-weight: 800;
+                    color: #F5B800;
+                    letter-spacing: 1px;
+                }
+                .header .tagline {
+                    color: #6b7280;
+                    font-size: 13px;
+                    margin-top: 4px;
+                }
+                .space-y-3 > div {
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 0;
+                    border-bottom: 1px solid #f3f4f6;
+                }
+                .space-y-3 > div:last-child {
+                    border-bottom: none;
+                    background: #f9fafb;
+                    border-radius: 8px;
+                    padding: 16px 12px;
+                    margin-top: 8px;
+                }
+                .text-gray-500 { color: #6b7280; font-size: 14px; }
+                .font-semibold { font-weight: 600; font-size: 14px; }
+                .text-velmore-gold { color: #F5B800; }
+                .font-bold { font-weight: 700; }
+                .text-lg { font-size: 18px; }
+                .text-gray-700 { color: #374151; }
+                .footer {
+                    text-align: center;
+                    margin-top: 24px;
+                    padding-top: 20px;
+                    border-top: 2px dashed #e5e7eb;
+                    color: #9ca3af;
+                    font-size: 12px;
+                }
+                .footer p { margin: 4px 0; }
+                @media print {
+                    body { padding: 0; }
+                    .receipt-container { border: 1px solid #ccc; }
+                }
+            </style>
+        </head>
+        <body>
+            <div class="receipt-container">
+                <div class="header">
+                    <div class="logo">VELMORE ARTS</div>
+                    <p class="tagline">& Printing Services</p>
+                </div>
+                ${details}
+                <div class="footer">
+                    <p>Thank you for your order!</p>
+                    <p style="margin-top: 8px;">📍 Velmore Arts & Printing Services</p>
+                </div>
+            </div>
+        </body>
+        </html>
+    `); 
+    w.document.close(); 
+    w.print(); 
+}
 
 // Modal Functions
 function openAddOrderModal() { document.getElementById('addOrderModal').classList.remove('hidden'); document.getElementById('addOrderModal').classList.add('flex'); resetAddOrderForm(); }

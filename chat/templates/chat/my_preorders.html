@@ -302,22 +302,23 @@
                                 
                                 <!-- Action Buttons -->
                                 <div class="mt-4 pt-4 border-t border-gray-100 flex gap-3">
-                                    {% if order.booking and order.booking.status == 'Completed' %}
-                                    <a href="{% url 'chat:view_booking_receipt' order.booking.bookingid %}" class="inline-flex items-center gap-2 bg-green-500 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-green-600">
-                                        🧾 View Receipt
-                                    </a>
-                                    {% elif order.booking %}
-                                    <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when customization is completed">
-                                        🧾 Receipt (Pending)
+                                    {% if order.status == 'completed' %}
+                                        {% if order.booking %}
+                                        <a href="{% url 'chat:view_booking_receipt' order.booking.bookingid %}" class="inline-flex items-center gap-2 bg-green-500 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-green-600">
+                                            🧾 View Receipt
+                                        </a>
+                                        {% else %}
+                                        <a href="{% url 'chat:view_receipt' order.orderid %}" class="inline-flex items-center gap-2 bg-green-500 text-white py-2 px-4 rounded-lg font-semibold text-sm transition-all hover:bg-green-600">
+                                            🧾 View Receipt
+                                        </a>
+                                        {% endif %}
+                                    {% elif order.status == 'cancelled' %}
+                                    <span class="inline-flex items-center gap-2 text-red-600 text-sm">
+                                        ❌ Order Cancelled
                                     </span>
                                     {% else %}
                                     <span class="inline-flex items-center gap-2 bg-gray-100 text-gray-500 py-2 px-4 rounded-lg font-semibold text-sm cursor-not-allowed" title="Receipt available when order is completed">
                                         🧾 Receipt (Not Ready)
-                                    </span>
-                                    {% endif %}
-                                    {% if order.status == 'cancelled' %}
-                                    <span class="inline-flex items-center gap-2 text-red-600 text-sm">
-                                        ❌ Order Cancelled
                                     </span>
                                     {% endif %}
                                 </div>

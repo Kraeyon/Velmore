@@ -1613,13 +1613,7 @@ def admin_booking_update(request, booking_id):
 
 
 def view_receipt(request, order_id):
-    """View receipt for a pre-order - redirects to booking receipt if available
-    
-    Receipt Logic:
-    - Only Bookings can generate receipts
-    - Finished Pre-Orders must not show "Receipt" until converted into Bookings
-    - If pre-order has a linked booking, redirect to booking receipt
-    """
+    """View receipt for a pre-order"""
     order = get_object_or_404(PreOrder, orderid=order_id)
     
     # Check access: admin or order owner
@@ -1631,8 +1625,12 @@ def view_receipt(request, order_id):
     if order.booking:
         return redirect('chat:view_booking_receipt', booking_id=order.booking.bookingid)
     
-    # If no booking yet, show info message
-    messages.info(request, 'Receipt will be available once the pre-order is completed and the booking is completed.')
+    # Show receipt for completed preorders
+    if order.status == 'completed':
+        return render(request, 'chat/receipt.html', {'order': order, 'order_type': 'preorder'})
+    
+    # If not completed yet, show info message
+    messages.info(request, 'Receipt will be available once the order is completed.')
     return redirect('chat:my_preorders')
 
 
