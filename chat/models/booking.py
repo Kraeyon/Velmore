@@ -81,6 +81,9 @@ class Booking(models.Model):
     # Deadline
     deadline = models.DateField(blank=True, null=True)
     
+    # Attachment/Logo uploaded by customer (from contact form)
+    attachment = models.FileField(upload_to='booking_attachments/', blank=True, null=True, help_text="Logo or design file uploaded by customer")
+    
     class Meta:
         db_table = 'booking'
         managed = True
@@ -105,6 +108,13 @@ class Booking(models.Model):
         """Get the linked pre-order if this booking was converted from one"""
         if self.source == 'preorder':
             return self.preorders.first()
+        return None
+    
+    @property
+    def attachment_url(self):
+        """Get the URL of the attachment if it exists"""
+        if self.attachment:
+            return self.attachment.url
         return None
 
 

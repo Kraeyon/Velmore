@@ -203,6 +203,9 @@ def contact_page(request):
                 except ValueError:
                     pass
             
+            # Handle logo/attachment upload
+            logo_file = request.FILES.get('logo')
+            
             # Create booking as Custom Order (source='custom')
             booking = Booking.objects.create(
                 customerid=customer,
@@ -213,7 +216,8 @@ def contact_page(request):
                 source='custom',  # Custom order from contact form
                 description=description,
                 deadline=deadline_date,
-                total_items=int(quantity) if quantity.isdigit() else 1
+                total_items=int(quantity) if quantity.isdigit() else 1,
+                attachment=logo_file  # Save the uploaded logo/attachment
             )
             
             # Create system log
