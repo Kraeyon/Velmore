@@ -1,8 +1,73 @@
 # Migration to finalize ProductSize model
-# Syncs Django state with existing database tables
+# Handles both fresh databases and existing databases
 
 from django.db import migrations, models
 import django.db.models.deletion
+
+
+def create_product_size_table_if_needed(apps, schema_editor):
+    """Create product_size table if it doesn't exist (fresh database)"""
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT EXISTS (
+                SELECT FROM information_schema.tables 
+                WHERE table_name = 'product_size'
+            );
+        """)
+        exists = cursor.fetchone()[0]
+        
+        if not exists:
+            cursor.execute("""
+                CREATE TABLE product_size (
+                    sizeid SERIAL PRIMARY KEY,
+                    name VARCHAR(50) NOT NULL,
+                    description VARCHAR(200),
+                    display_order INTEGER DEFAULT 0,
+                    is_active BOOLEAN DEFAULT TRUE,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+                    category_id INTEGER REFERENCES product_category(categoryid) ON DELETE CASCADE
+                );
+                CREATE UNIQUE INDEX product_size_category_name ON product_size(category_id, name);
+            """)
+
+
+def add_product_size_to_preorder(apps, schema_editor):
+    """Add product_size_id column to preorder if it doesn't exist"""
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT EXISTS (
+                SELECT 1 FROM information_schema.columns 
+                WHERE table_name = 'preorder' AND column_name = 'product_size_id'
+            );
+        """)
+        exists = cursor.fetchone()[0]
+        
+        if not exists:
+            # Check if product_size table exists first
+            cursor.execute("""
+                SELECT EXISTS (
+                    SELECT FROM information_schema.tables 
+                    WHERE table_name = 'product_size'
+                );
+            """)
+            product_size_exists = cursor.fetchone()[0]
+            
+            if product_size_exists:
+                cursor.execute("""
+                    ALTER TABLE preorder 
+                    ADD COLUMN product_size_id INTEGER REFERENCES product_size(sizeid) ON DELETE SET NULL;
+                """)
+
+
+def cleanup_old_tables(apps, schema_editor):
+    """Remove old sublimation_size references"""
+    from django.db import connection
+    with connection.cursor() as cursor:
+        cursor.execute("ALTER TABLE preorder DROP COLUMN IF EXISTS sublimation_size_id;")
+        cursor.execute("DROP TABLE IF EXISTS sublimation_size CASCADE;")
 
 
 class Migration(migrations.Migration):
@@ -12,7 +77,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Step 1: Create ProductSize model in Django state (table already exists)
+        # Step 1: Create ProductSize table if needed (fresh database)
+        migrations.RunPython(create_product_size_table_if_needed, migrations.RunPython.noop),
+        
+        # Step 2: Register ProductSize model in Django state
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.CreateModel(
@@ -40,10 +108,12 @@ class Migration(migrations.Migration):
                     },
                 ),
             ],
-            database_operations=[],  # Table already exists
+            database_operations=[],
         ),
         
-        # Step 2: Add product_size field to PreOrder (column may already exist)
+        # Step 3: Add product_size field to PreOrder
+        migrations.RunPython(add_product_size_to_preorder, migrations.RunPython.noop),
+        
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.AddField(
@@ -59,25 +129,10 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            database_operations=[
-                migrations.RunSQL(
-                    sql="""
-                        DO $$ 
-                        BEGIN
-                            IF NOT EXISTS (
-                                SELECT 1 FROM information_schema.columns 
-                                WHERE table_name = 'preorder' AND column_name = 'product_size_id'
-                            ) THEN
-                                ALTER TABLE preorder ADD COLUMN product_size_id INTEGER REFERENCES product_size(sizeid) ON DELETE SET NULL;
-                            END IF;
-                        END $$;
-                    """,
-                    reverse_sql="ALTER TABLE preorder DROP COLUMN IF EXISTS product_size_id;",
-                ),
-            ],
+            database_operations=[],
         ),
         
-        # Step 3: Update ProductSizeStock to reference ProductSize
+        # Step 4: Update ProductSizeStock to reference ProductSize
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.AlterField(
@@ -91,10 +146,12 @@ class Migration(migrations.Migration):
                     ),
                 ),
             ],
-            database_operations=[],  # FK already points to product_size from migration 0026
+            database_operations=[],
         ),
         
-        # Step 4: Remove sublimation_size field from PreOrder state
+        # Step 5: Cleanup old tables and remove sublimation_size from PreOrder
+        migrations.RunPython(cleanup_old_tables, migrations.RunPython.noop),
+        
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.RemoveField(
@@ -102,27 +159,16 @@ class Migration(migrations.Migration):
                     name='sublimation_size',
                 ),
             ],
-            database_operations=[
-                migrations.RunSQL(
-                    sql="ALTER TABLE preorder DROP COLUMN IF EXISTS sublimation_size_id;",
-                    reverse_sql="SELECT 1;",
-                ),
-            ],
+            database_operations=[],
         ),
         
-        # Step 5: Delete SublimationSize model from Django state
+        # Step 6: Delete SublimationSize model from Django state
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.DeleteModel(
                     name='SublimationSize',
                 ),
             ],
-            database_operations=[
-                # Drop old table if it exists
-                migrations.RunSQL(
-                    sql="DROP TABLE IF EXISTS sublimation_size CASCADE;",
-                    reverse_sql="SELECT 1;",
-                ),
-            ],
+            database_operations=[],
         ),
     ]
