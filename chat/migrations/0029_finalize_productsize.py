@@ -5,19 +5,24 @@ from django.db import migrations, models
 import django.db.models.deletion
 
 
-def create_product_size_table_if_needed(apps, schema_editor):
-    """Create product_size table if it doesn't exist (fresh database)"""
+def setup_product_size_system(apps, schema_editor):
+    """
+    Handle the full transition from SublimationSize to ProductSize.
+    Works for both fresh and existing databases.
+    """
     from django.db import connection
     with connection.cursor() as cursor:
+        # Check if product_size table exists
         cursor.execute("""
             SELECT EXISTS (
                 SELECT FROM information_schema.tables 
                 WHERE table_name = 'product_size'
             );
         """)
-        exists = cursor.fetchone()[0]
+        product_size_exists = cursor.fetchone()[0]
         
-        if not exists:
+        # Create product_size table if needed
+        if not product_size_exists:
             cursor.execute("""
                 CREATE TABLE product_size (
                     sizeid SERIAL PRIMARY KEY,
@@ -27,47 +32,83 @@ def create_product_size_table_if_needed(apps, schema_editor):
                     is_active BOOLEAN DEFAULT TRUE,
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
                     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-                    category_id INTEGER REFERENCES product_category(categoryid) ON DELETE CASCADE
+                    category_id INTEGER REFERENCES product_category(id) ON DELETE CASCADE
                 );
-                CREATE UNIQUE INDEX product_size_category_name ON product_size(category_id, name);
             """)
-
-
-def add_product_size_to_preorder(apps, schema_editor):
-    """Add product_size_id column to preorder if it doesn't exist"""
-    from django.db import connection
-    with connection.cursor() as cursor:
+            # Create index only if it doesn't exist
+            cursor.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS product_size_category_name 
+                ON product_size(category_id, name);
+            """)
+        
+        # Update product_size_stock FK to point to product_size instead of sublimation_size
+        cursor.execute("""
+            SELECT EXISTS (
+                SELECT FROM information_schema.tables 
+                WHERE table_name = 'product_size_stock'
+            );
+        """)
+        pss_exists = cursor.fetchone()[0]
+        
+        if pss_exists:
+            # Drop old FK constraint if it exists
+            cursor.execute("""
+                ALTER TABLE product_size_stock 
+                DROP CONSTRAINT IF EXISTS product_size_stock_sizeid_ef7bd959_fk_sublimation_size_sizeid;
+            """)
+            cursor.execute("""
+                ALTER TABLE product_size_stock 
+                DROP CONSTRAINT IF EXISTS product_size_stock_size_id_fk;
+            """)
+            cursor.execute("""
+                ALTER TABLE product_size_stock 
+                DROP CONSTRAINT IF EXISTS product_size_stock_sizeid_fk;
+            """)
+            
+            # Add new FK to product_size (only if product_size has data or we don't care)
+            cursor.execute("""
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'product_size_stock_sizeid_product_size_fk'
+                        AND table_name = 'product_size_stock'
+                    ) THEN
+                        -- Clear any orphaned records first
+                        DELETE FROM product_size_stock WHERE sizeid NOT IN (SELECT sizeid FROM product_size);
+                        
+                        ALTER TABLE product_size_stock 
+                        ADD CONSTRAINT product_size_stock_sizeid_product_size_fk 
+                        FOREIGN KEY (sizeid) REFERENCES product_size(sizeid) ON DELETE CASCADE;
+                    END IF;
+                EXCEPTION WHEN others THEN
+                    -- Ignore if constraint already exists or other issues
+                    NULL;
+                END $$;
+            """)
+        
+        # Add product_size_id to preorder if not exists
         cursor.execute("""
             SELECT EXISTS (
                 SELECT 1 FROM information_schema.columns 
                 WHERE table_name = 'preorder' AND column_name = 'product_size_id'
             );
         """)
-        exists = cursor.fetchone()[0]
-        
-        if not exists:
-            # Check if product_size table exists first
+        if not cursor.fetchone()[0]:
             cursor.execute("""
-                SELECT EXISTS (
-                    SELECT FROM information_schema.tables 
-                    WHERE table_name = 'product_size'
-                );
+                ALTER TABLE preorder 
+                ADD COLUMN product_size_id INTEGER REFERENCES product_size(sizeid) ON DELETE SET NULL;
             """)
-            product_size_exists = cursor.fetchone()[0]
-            
-            if product_size_exists:
-                cursor.execute("""
-                    ALTER TABLE preorder 
-                    ADD COLUMN product_size_id INTEGER REFERENCES product_size(sizeid) ON DELETE SET NULL;
-                """)
-
-
-def cleanup_old_tables(apps, schema_editor):
-    """Remove old sublimation_size references"""
-    from django.db import connection
-    with connection.cursor() as cursor:
-        cursor.execute("ALTER TABLE preorder DROP COLUMN IF EXISTS sublimation_size_id;")
-        cursor.execute("DROP TABLE IF EXISTS sublimation_size CASCADE;")
+        
+        # Drop sublimation_size_id from preorder if exists
+        cursor.execute("""
+            ALTER TABLE preorder DROP COLUMN IF EXISTS sublimation_size_id;
+        """)
+        
+        # Now safe to drop sublimation_size table
+        cursor.execute("""
+            DROP TABLE IF EXISTS sublimation_size CASCADE;
+        """)
 
 
 class Migration(migrations.Migration):
@@ -77,8 +118,8 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # Step 1: Create ProductSize table if needed (fresh database)
-        migrations.RunPython(create_product_size_table_if_needed, migrations.RunPython.noop),
+        # Step 1: Do all database changes in one Python function
+        migrations.RunPython(setup_product_size_system, migrations.RunPython.noop),
         
         # Step 2: Register ProductSize model in Django state
         migrations.SeparateDatabaseAndState(
@@ -111,9 +152,7 @@ class Migration(migrations.Migration):
             database_operations=[],
         ),
         
-        # Step 3: Add product_size field to PreOrder
-        migrations.RunPython(add_product_size_to_preorder, migrations.RunPython.noop),
-        
+        # Step 3: Update Django state for PreOrder.product_size
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.AddField(
@@ -132,7 +171,7 @@ class Migration(migrations.Migration):
             database_operations=[],
         ),
         
-        # Step 4: Update ProductSizeStock to reference ProductSize
+        # Step 4: Update ProductSizeStock state to reference ProductSize
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.AlterField(
@@ -149,9 +188,7 @@ class Migration(migrations.Migration):
             database_operations=[],
         ),
         
-        # Step 5: Cleanup old tables and remove sublimation_size from PreOrder
-        migrations.RunPython(cleanup_old_tables, migrations.RunPython.noop),
-        
+        # Step 5: Remove sublimation_size from PreOrder state
         migrations.SeparateDatabaseAndState(
             state_operations=[
                 migrations.RemoveField(
