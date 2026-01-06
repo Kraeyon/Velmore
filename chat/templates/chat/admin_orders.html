@@ -292,12 +292,32 @@
 </div>
 
 <script>
+// Force download function
+function forceDownload(url, filename) {
+    fetch(url)
+        .then(response => response.blob())
+        .then(blob => {
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename || url.split('/').pop();
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+        })
+        .catch(() => {
+            // Fallback: open in new tab if fetch fails
+            window.open(url, '_blank');
+        });
+}
+
 // View Details Functions
 function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, totalPrice, variations, notes, status, pickupDate, createdAt, designUrl, logoUrl, paymentStatus, sizeName, category) {
     let filesHtml = '';
     if (designUrl || logoUrl) {
         filesHtml = '<div class="mt-4 border-t pt-4"><h4 class="font-semibold mb-3">📎 Uploaded Files for Printing</h4><div class="grid grid-cols-2 gap-4">';
         if (designUrl) {
+            const designFilename = 'design_order_' + id + '_' + designUrl.split('/').pop();
             filesHtml += `<div class="border rounded-lg overflow-hidden">
                 <p class="text-xs text-gray-500 p-2 bg-gray-50 border-b">Design File</p>
                 <a href="${designUrl}" target="_blank" class="block">
@@ -306,11 +326,12 @@ function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, to
                 </a>
                 <div class="p-2 bg-gray-50 border-t flex gap-2">
                     <a href="${designUrl}" target="_blank" class="flex-1 text-center py-1.5 bg-blue-500 text-white rounded text-xs font-semibold hover:bg-blue-600">👁 View</a>
-                    <a href="${designUrl}" download class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600">⬇️ Download</a>
+                    <button onclick="forceDownload('${designUrl}', '${designFilename}')" class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600 cursor-pointer">⬇️ Download</button>
                 </div>
             </div>`;
         }
         if (logoUrl) {
+            const logoFilename = 'logo_order_' + id + '_' + logoUrl.split('/').pop();
             filesHtml += `<div class="border rounded-lg overflow-hidden">
                 <p class="text-xs text-gray-500 p-2 bg-gray-50 border-b">Logo File</p>
                 <a href="${logoUrl}" target="_blank" class="block">
@@ -319,7 +340,7 @@ function viewPreorderDetails(id, product, name, email, phone, qty, unitPrice, to
                 </a>
                 <div class="p-2 bg-gray-50 border-t flex gap-2">
                     <a href="${logoUrl}" target="_blank" class="flex-1 text-center py-1.5 bg-blue-500 text-white rounded text-xs font-semibold hover:bg-blue-600">👁 View</a>
-                    <a href="${logoUrl}" download class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600">⬇️ Download</a>
+                    <button onclick="forceDownload('${logoUrl}', '${logoFilename}')" class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600 cursor-pointer">⬇️ Download</button>
                 </div>
             </div>`;
         }
@@ -366,6 +387,7 @@ function viewBookingDetails(id, name, email, phone, price, items, status, descri
     // Build attachment HTML if there's an uploaded file
     let attachmentHtml = '';
     if (attachmentUrl) {
+        const attachmentFilename = 'booking_' + id + '_' + attachmentUrl.split('/').pop();
         attachmentHtml = `<div class="mt-4 border-t pt-4">
             <h4 class="font-semibold mb-3">📎 Uploaded File</h4>
             <div class="border rounded-lg overflow-hidden max-w-xs">
@@ -376,7 +398,7 @@ function viewBookingDetails(id, name, email, phone, price, items, status, descri
                 </a>
                 <div class="p-2 bg-gray-50 border-t flex gap-2">
                     <a href="${attachmentUrl}" target="_blank" class="flex-1 text-center py-1.5 bg-blue-500 text-white rounded text-xs font-semibold hover:bg-blue-600">👁 View</a>
-                    <a href="${attachmentUrl}" download class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600">⬇️ Download</a>
+                    <button onclick="forceDownload('${attachmentUrl}', '${attachmentFilename}')" class="flex-1 text-center py-1.5 bg-green-500 text-white rounded text-xs font-semibold hover:bg-green-600 cursor-pointer">⬇️ Download</button>
                 </div>
             </div>
         </div>`;

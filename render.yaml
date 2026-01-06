@@ -1,0 +1,31 @@
+databases:
+  - name: velmore-db
+    databaseName: velmore
+    user: velmore
+    plan: free
+
+services:
+  - type: web
+    name: velmore-arts
+    runtime: python
+    plan: free
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+      python manage.py migrate
+    startCommand: gunicorn mysite.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: velmore-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: PYTHON_VERSION
+        value: "3.11.4"
+      - key: CLOUDINARY_URL
+        sync: false
